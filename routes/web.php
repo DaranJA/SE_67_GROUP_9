@@ -18,13 +18,13 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('admin/home',[admincontroller::class,'user']);
+Route::get('admin/home',[AdminController::class,'user']);
 
-Route::get('admin/chefmanage',[admincontroller::class,'chefmanage']);
+Route::get('admin/chefmanage',[AdminController::class,'chefmanage']);
 
-Route::get('admin/shopmanage',[admincontroller::class,'shopmanage']);
+Route::get('admin/shopmanage',[AdminController::class,'shopmanage']);
 
-Route::get('admin/studiomanage',[admincontroller::class,'studiomanage']);
+Route::get('admin/studiomanage',[AdminController::class,'studiomanage']);
 
 Route::get('admin/confirmchef', function () {
     return view('admin/confirmchef');
