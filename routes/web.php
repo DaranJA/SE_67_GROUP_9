@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AdminController;
 
 /*
 |--------------------------------------------------------------------------
@@ -15,4 +16,32 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
+});
+
+Route::get('admin/home',[admincontroller::class,'user']);
+
+Route::get('admin/chefmanage',[admincontroller::class,'chefmanage']);
+
+Route::get('admin/shopmanage',[admincontroller::class,'shopmanage']);
+
+Route::get('admin/studiomanage',[admincontroller::class,'studiomanage']);
+
+Route::get('admin/confirmchef', function () {
+    return view('admin/confirmchef');
+});
+
+Route::get('admin/confirmshop', function () {
+    return view('admin/confirmshop');
+});
+
+Route::get('admin/confirmstudio', function () {
+    return view('admin/confirmstudio');
+});
+
+Route::get('admin/edituser', function () {
+    return view('admin/edituser');
+});
+
+Route::fallback(function () {
+    return "<h1>มึงพิมพ์อะไรของมึง</h1>";
 });
