@@ -1,0 +1,19 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
+
+class ShopModel extends Model
+{
+    use HasFactory;
+    protected $table = 'Shop'; // เชื่อมกับตาราง Shop
+    protected $fillable = ['idShop','name','logo','pic_idcard','pic_dbd','status','description_status']; // ระบุคอลัมน์ที่แก้ไขได้
+
+    public static function getAllShop() {
+        return DB::table('Shop')->get();
+    }
+
+}
