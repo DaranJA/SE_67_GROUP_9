@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\LoginController;
 
 /*
 |--------------------------------------------------------------------------
@@ -14,11 +15,22 @@ use App\Http\Controllers\AdminController;
 |
 */
 
+
+
+
 Route::get('/', function () {
-    return view('welcome');
+    return view('form_login');
 });
 
-Route::get('admin/home',[AdminController::class,'user']);
+Route::post('/form_login', [LoginController::class, 'login'])->name('login.login');
+// Route::get('/form_login', [LoginController::class, 'login'])->name('login.login');
+
+Route::get('/form_login', [LoginController::class, 'form_login'])->name('login.form_login');
+
+
+Route::get('/form_register', [LoginController::class, 'form_register'])->name('login.form_register');
+
+Route::get('admin/home',[AdminController::class,'user'])->name('admin.home');
 
 Route::get('admin/chefmanage',[AdminController::class,'chefmanage']);
 
