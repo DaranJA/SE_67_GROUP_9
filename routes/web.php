@@ -15,12 +15,16 @@ use App\Http\Controllers\LoginController;
 |
 */
 
-
+Route::get('/aa', [LoginController::class, 'hashAllPasswords']);
 
 
 Route::get('/', function () {
     return view('form_login');
 });
+
+Route::post('/form_register/register', [LoginController::class, 'register'])->name('login.register');
+
+
 
 Route::post('/form_login', [LoginController::class, 'login'])->name('login.login');
 // Route::get('/form_login', [LoginController::class, 'login'])->name('login.login');

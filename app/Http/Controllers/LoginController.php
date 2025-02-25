@@ -60,6 +60,21 @@ class LoginController  extends Controller
         auth()->logout();
         return redirect('/'); 
     }
+
+    public function register(Request $request)
+    {
+        // $credentials = $request->only('fname', 'lname','username','email','password','phonenumber');
+        // dd( $credentials);
+        $company = new Account;
+        $company->fname = $request->fname;
+        $company->lname = $request->lname;
+        $company->username = $request->username;
+        $company->password = Hash::make($request->password);
+        $company->email = $request->email;
+        $company->phonenumber = $request->phonenumber;
+        $company->save();
+        return redirect('/user.main'); 
+    }
     
     
 }
