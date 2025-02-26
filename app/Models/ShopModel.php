@@ -10,7 +10,8 @@ class ShopModel extends Model
 {
     use HasFactory;
     protected $table = 'Shop'; // เชื่อมกับตาราง Shop
-    protected $fillable = ['idShop','name','logo','pic_idcard','pic_dbd','status','description_status']; // ระบุคอลัมน์ที่แก้ไขได้
+    protected $primaryKey = 'idShop';
+    protected $fillable = ['name','logo','pic_idcard','pic_dbd','status','description_status']; // ระบุคอลัมน์ที่แก้ไขได้
 
     public static function getAllShop() {
         return DB::table('Shop')->get();
