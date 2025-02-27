@@ -27,22 +27,23 @@ class LoginController  extends Controller
         }
     }
    public function login(Request $request)
-{
-    $credentials = $request->only('username', 'password');
+    {
+       
+        $credentials = $request->only('username', 'password');
 
-    if (Auth::attempt($credentials)) {
+        if (Auth::attempt($credentials))  {
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Authenticated',
+                'redirect' => url('/admin/home')
+            ]);
+        }
+
         return response()->json([
-            'status' => 'success',
-            'message' => 'Authenticated',
-            'redirect' => url('/admin/home')
-        ]);
+            'status' => 'error',
+            'message' => 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง'
+        ], 401);
     }
-
-    return response()->json([
-        'status' => 'error',
-        'message' => 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง'
-    ], 401);
-}
 
 
     public function form_login()
