@@ -15,6 +15,25 @@ use App\Http\Controllers\LoginController;
 |
 */
 
+//ของ neo
+Route::get('/nav', function () {
+    return view('layouts/navbaruser');
+});
+
+Route::get('/studio', function () {
+    return view('studio/main');
+});
+
+Route::get('/chef', function () {
+    return view('chef/navbarchef');
+});
+
+Route::get('/chef/mymenu', function () {
+    return view('chef/mymenu');
+});
+
+
+
 Route::get('/aa', [LoginController::class, 'hashAllPasswords']);
 
 Route::get('/logout', [LoginController::class, 'logout'])->name('login.logout');
