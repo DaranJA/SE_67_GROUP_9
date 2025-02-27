@@ -13,10 +13,8 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('Ingredient', function (Blueprint $table) {
-            $table->integer('idIngredeint', true);
-            $table->string('name', 45);
-            $table->enum('type', ['meat', 'fruit/vat', 'seasoning', 'seafood']);
+        Schema::table('Studio_picture', function (Blueprint $table) {
+            $table->foreign(['idStudio_Kitchen'], 'Studio_picture_ibfk_1')->references(['idStudio_Kitchen'])->on('Studio_Kitchen')->onUpdate('NO ACTION')->onDelete('NO ACTION');
         });
     }
 
@@ -27,6 +25,8 @@ return new class extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('Ingredient');
+        Schema::table('Studio_picture', function (Blueprint $table) {
+            $table->dropForeign('Studio_picture_ibfk_1');
+        });
     }
 };

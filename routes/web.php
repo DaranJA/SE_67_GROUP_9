@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\LoginController;
 
 /*
 |--------------------------------------------------------------------------
@@ -14,34 +15,73 @@ use App\Http\Controllers\AdminController;
 |
 */
 
+//ของ neo
+Route::get('/nav', function () {
+    return view('layouts/navbaruser');
+});
+
+Route::get('/studio', function () {
+    return view('studio/main');
+});
+
+Route::get('/chef', function () {
+    return view('chef/navbarchef');
+});
+
+Route::get('/chef/mymenu', function () {
+    return view('chef/mymenu');
+});
+
+
+
+Route::get('/aa', [LoginController::class, 'hashAllPasswords']);
+
+Route::get('/logout', [LoginController::class, 'logout'])->name('login.logout');
+
 Route::get('/', function () {
-    return view('welcome');
+    return view('form_login');
 });
 
-Route::get('admin/home',[AdminController::class,'user']);
+Route::post('/form_register/register', [LoginController::class, 'register'])->name('login.register');
 
-Route::get('admin/chefmanage',[AdminController::class,'chefmanage']);
 
-Route::get('admin/shopmanage',[AdminController::class,'shopmanage']);
 
-Route::get('admin/studiomanage',[AdminController::class,'studiomanage']);
+Route::post('/form_login', [LoginController::class, 'login'])->name('login.login');
+// Route::get('/form_login', [LoginController::class, 'login'])->name('login.login');
 
-Route::get('admin/confirmchef', function () {
-    return view('admin/confirmchef');
-});
+Route::get('/form_login', [LoginController::class, 'form_login'])->name('login.form_login');
 
-Route::get('admin/confirmshop', function () {
-    return view('admin/confirmshop');
-});
 
-Route::get('admin/confirmstudio', function () {
-    return view('admin/confirmstudio');
-});
+Route::get('/form_register', [LoginController::class, 'form_register'])->name('login.form_register');
 
-Route::get('admin/edituser', function () {
-    return view('admin/edituser');
-});
+Route::middleware(['auth'])->group(function () {    
 
-Route::fallback(function () {
-    return "<h1>มึงพิมพ์อะไรของมึง</h1>";
-});
+        Route::get('admin/home',[AdminController::class,'user'])->name('admin.home');
+
+        Route::get('admin/chefmanage',[AdminController::class,'chefmanage']);
+
+        Route::get('admin/shopmanage',[AdminController::class,'shopmanage']);
+
+        Route::get('admin/studiomanage',[AdminController::class,'studiomanage']);
+
+        Route::get('admin/confirmchef', function () {
+            return view('admin/confirmchef');
+        });
+
+        Route::get('admin/confirmshop', function () {
+            return view('admin/confirmshop');
+        });
+
+        Route::get('admin/confirmstudio', function () {
+            return view('admin/confirmstudio');
+        });
+
+        Route::get('admin/edituser', function () {
+            return view('admin/edituser');
+        });
+
+        Route::fallback(function () {
+            return view('user/main');
+        });
+
+    });
