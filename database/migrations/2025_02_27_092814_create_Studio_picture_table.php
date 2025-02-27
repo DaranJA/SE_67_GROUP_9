@@ -13,12 +13,10 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('Location', function (Blueprint $table) {
-            $table->integer('idLocation', true);
-            $table->string('location', 45);
-            $table->string('name', 45);
-            $table->string('phonenumber', 45);
-            $table->integer('idAccount')->index('fk_Location_Account1_idx');
+        Schema::create('Studio_picture', function (Blueprint $table) {
+            $table->integer('idStudio_picture', true);
+            $table->integer('idStudio_Kitchen')->index('Studio_Kitchen_idStudio_Kitchen');
+            $table->integer('picture');
         });
     }
 
@@ -29,6 +27,6 @@ return new class extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('Location');
+        Schema::dropIfExists('Studio_picture');
     }
 };
