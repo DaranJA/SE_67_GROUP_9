@@ -1,57 +1,44 @@
 <?php
 namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class MenuModel extends Model
 {
     protected $table = 'Menu';
     protected $primaryKey = 'idMenu';
-    protected $allowedFields = ['name', 'description', 'picture', 'idChef'];
+    public $timestamps = false;
 
-    public function getAllMenus() {
-        return $this->findAll();
+    protected $fillable = ['name', 'description', 'picture', 'idChef'];
+
+    public static function getAll() {
+        return DB::table('Menu')->get();
     }
 
-    public function getMenu($id) {
-        return $this->find($id);
+    public static function get($id) {
+        return DB::table('Menu')->where('idMenu', $id)->first();
     }
 
-    public function createMenu($data) {
-        return $this->insert($data);
+    public static function insert($data) {
+        return DB::table('Menu')->insertGetId($data);
     }
 
-    public function updateMenu($id, $data) {
-        return $this->update($id, $data);
+    public static function updateMenu($id, $data) {
+        return DB::table('Menu')->where('idMenu', $id)->update($data);
     }
 
-    public function deleteMenu($id) {
-        return $this->delete($id);
+    public static function search($keyword) {
+        return DB::table('Menu')
+            ->where('name', 'LIKE', "%{$keyword}%")
+            ->orWhere('description', 'LIKE', "%{$keyword}%")
+            ->get();
     }
 
-    public function searchMenus($keyword) {
-        return $this->like('name', $keyword)
-                    ->orLike('description', $keyword)
-                    ->findAll();
+    public static function remove($id) {
+        return DB::table('Menu')->where('idMenu', $id)->delete();
     }
 
-    public function getMenusByChef($chefId) {
-        return $this->where('idChef', $chefId)->findAll();
-    }
-
-    public function getPopularMenus() {
-        return $this->select('Menu.*, COUNT(Course_Menu.idMenu) as course_count')
-                    ->join('Course_Menu', 'Course_Menu.idMenu = Menu.idMenu')
-                    ->groupBy('Menu.idMenu')
-                    ->orderBy('course_count', 'DESC')
-                    ->findAll();
-    }
-
-    public function getMenuWithIngredients($menuId) {
-        return $this->select('Menu.*, GROUP_CONCAT(Ingredient.name) as ingredients')
-                    ->join('Menu_Ingredient', 'Menu_Ingredient.idMenu = Menu.idMenu')
-                    ->join('Ingredient', 'Ingredient.idIngredeint = Menu_Ingredient.idIngredeint')
-                    ->where('Menu.idMenu', $menuId)
-                    ->groupBy('Menu.idMenu')
-                    ->first();
+    public static function getByChef($chefId) {
+        return DB::table('Menu')->where('idChef', $chefId)->get();
     }
 }
