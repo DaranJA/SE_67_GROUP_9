@@ -26,16 +26,14 @@ Route::get('admin/shopmanage',[admincontroller::class,'shopmanage']);
 
 Route::get('admin/studiomanage',[admincontroller::class,'studiomanage']);
 
-Route::get('admin/confirmchef', function () {
-    return view('admin/confirmchef');
-});
+Route::get('admin/confirmchef',[admincontroller::class,'chefconfirm']);
 
-Route::get('admin/confirmshop', function () {
-    return view('admin/confirmshop');
-});
+Route::get('admin/confirmshop',[admincontroller::class,'shopconfirm']);
 
-Route::get('admin/confirmstudio', function () {
-    return view('admin/confirmstudio');
+Route::get('admin/confirmstudio',[admincontroller::class,'studioconfirm']);
+
+Route::get('admin/checkchef', function () {
+    return view('admin/checkchef');
 });
 
 Route::get('admin/edituser', function () {

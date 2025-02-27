@@ -97,7 +97,7 @@
 <body>
     <div class="sidebar">
         <h2>รายชื่อสตูดิโอ</h2>
-        <button>อนุมัติการลงทะเบียนสตูดิโอ</button>
+        <button onclick="location.href='confirmstudio'">อนุมัติการลงทะเบียนสตูดิโอ</button>
         <button onclick="location.href='home'">กลับหน้าหลัก</button>
     </div>
     <div class="content">

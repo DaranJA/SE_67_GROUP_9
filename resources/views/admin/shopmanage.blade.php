@@ -97,7 +97,7 @@
 <body>
     <div class="sidebar">
         <h2>รายชื่อร้านค้า</h2>
-        <button>อนุมัติการลงทะเบียนร้านค้า</button>
+        <button onclick="location.href='confirmshop'">อนุมัติการลงทะเบียนร้านค้า</button>
         <button onclick="location.href='home'">กลับหน้าหลัก</button>
     </div>
     <div class="content">

@@ -18,15 +18,12 @@ class AdminController extends Controller
                 'description_status' => 'chef sanji',
                 'idAccount' => 3
             ],
-            [
-                'idChef' => 2,
-                'name' => 'B',
-                'pic_idcard' => 'picidcard2.exe',
-                'pic_certificate' => 'piccer2.exe',
-                'status' => 'decline',
-                'description_status' => 'chef soma',
-                'idAccount' => 4
-            ],
+        ];
+        return view('admin.chefmanage',compact('dataChef'));
+    }
+
+    function chefconfirm() {
+        $dataChef['Chef'] = [
             [
                 'idChef' => 3,
                 'name' => 'C',
@@ -37,10 +34,17 @@ class AdminController extends Controller
                 'idAccount' => 1
             ],
         ];
-        return view('admin.chefmanage',compact('dataChef'));
+        return view('admin.confirmchef',compact('dataChef'));
     }
 
     function shopmanage() {
+        $dataShop['Shop'] = [
+
+        ];
+        return view('admin.shopmanage',compact('dataShop'));
+    }
+
+    function shopconfirm() {
         $dataShop['Shop'] = [
             [
                 'idShop' => 1,
@@ -63,38 +67,11 @@ class AdminController extends Controller
                 'idAccount' => 6
             ],
         ];
-        return view('admin.shopmanage',compact('dataShop'));
+        return view('admin.confirmshop',compact('dataShop'));
     }
 
     function studiomanage() {
         $dataStudio['Studio'] = [
-            [
-                'idtable1' => 1,
-                'name' => 'aStudio',
-                'pic_idcard' => '',
-                'pic_dbd' => '',
-                'status' => 'pending',
-                'description_status' => '',
-                'idAccount' => 1
-            ],
-            [
-                'idtable1' => 2,
-                'name' => 'bStudio',
-                'pic_idcard' => '',
-                'pic_dbd' => '',
-                'status' => 'decline',
-                'description_status' => 'wrong id card',
-                'idAccount' => 2
-            ],
-            [
-                'idtable1' => 3,
-                'name' => 'bStudio',
-                'pic_idcard' => '',
-                'pic_dbd' => '',
-                'status' => 'pending',
-                'description_status' => '',
-                'idAccount' => 2
-            ],
             [
                 'idtable1' => 4,
                 'name' => 'IMIM Studio',
@@ -115,6 +92,30 @@ class AdminController extends Controller
             ],
         ];
         return view('admin.studiomanage',compact('dataStudio'));
+    }
+
+    function studioconfirm() {
+        $dataStudio['Studio'] = [
+            [
+                'idtable1' => 1,
+                'name' => 'aStudio',
+                'pic_idcard' => '',
+                'pic_dbd' => '',
+                'status' => 'pending',
+                'description_status' => '',
+                'idAccount' => 1
+            ],
+            [
+                'idtable1' => 3,
+                'name' => 'bStudio',
+                'pic_idcard' => '',
+                'pic_dbd' => '',
+                'status' => 'pending',
+                'description_status' => '',
+                'idAccount' => 2
+            ],
+        ];
+        return view('admin.confirmstudio',compact('dataStudio'));
     }
 
     function user() {
