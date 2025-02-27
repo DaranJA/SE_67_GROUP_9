@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('username', 45);
             $table->string('phonenumber', 45);
             $table->string('email', 45);
-            $table->string('password', 45);
+            $table->string('password', 100);
             $table->string('fname', 45);
             $table->string('lname', 45);
             $table->string('picture', 100)->nullable();
