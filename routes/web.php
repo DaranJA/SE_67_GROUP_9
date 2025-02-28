@@ -3,7 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\LoginController;
-
+use App\Http\Controllers\StudioController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -20,9 +20,16 @@ Route::get('/nav', function () {
     return view('layouts/navbaruser');
 });
 
-Route::get('/studio', function () {
-    return view('studio/main');
-});
+Route::get('/studio', [StudioController::class, 'index']);
+
+Route::get('/studio/detail/{id}', [StudioController::class, 'detail'])->name('studiodetail');
+
+Route::get('/mystudios', [StudioController::class, 'myStudios'])->name('studio.mystudios');
+Route::get('/studio/create', [StudioController::class, 'create'])->name('studio.create');
+Route::post('/studio/store', [StudioController::class, 'store'])->name('studio.store');
+Route::get('/studio/edit/{id}', [StudioController::class, 'edit'])->name('studio.edit');
+Route::post('/studio/update/{id}', [StudioController::class, 'update'])->name('studio.update');
+Route::delete('/studio/delete/{id}', [StudioController::class, 'destroy'])->name('studio.delete');
 
 Route::get('/chef', function () {
     return view('chef/navbarchef');
