@@ -1,54 +1,44 @@
 <?php
 namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class CourseModel extends Model
 {
     protected $table = 'Course';
     protected $primaryKey = 'idCourse';
-    protected $allowedFields = ['price', 'dataclose', 'maxpeople', 'idChef'];
-    
-    public function getAllCourses() {
-        return $this->findAll();
-    }
-    
-    public function getCourse($id) {
-        return $this->find($id);
+    public $timestamps = false;
+
+    protected $fillable = ['price', 'dataclose', 'maxpeople', 'idChef'];
+
+    public static function getAll() {
+        return DB::table('Course')->get();
     }
 
-    public function createCourse($data) {
-        return $this->insert($data);
+    public static function get($id) {
+        return DB::table('Course')->where('idCourse', $id)->first();
     }
 
-    public function updateCourse($id, $data) {
-        return $this->update($id, $data);
+    public static function insert($data) {
+        return DB::table('Course')->insertGetId($data);
     }
 
-    public function deleteCourse($id) {
-        return $this->delete($id);
+    public static function updateCourse($id, $data) {
+        return DB::table('Course')->where('idCourse', $id)->update($data);
     }
 
-    public function searchCourses($keyword) {
-        return $this->like('price', $keyword)
-                    ->orLike('dataclose', $keyword)
-                    ->findAll();
+    public static function search($keyword) {
+        return DB::table('Course')
+            ->where('price', 'LIKE', "%{$keyword}%")
+            ->orWhere('dataclose', 'LIKE', "%{$keyword}%")
+            ->get();
     }
 
-    public function getAvailableCourses() {
-        return $this->where('dataclose >', date('Y-m-d'))
-                    ->where('maxpeople >', 0)
-                    ->findAll();
+    public static function remove($id) {
+        return DB::table('Course')->where('idCourse', $id)->delete();
     }
 
-    public function getCoursesByChef($chefId) {
-        return $this->where('idChef', $chefId)->findAll();
-    }
-
-    public function getPopularCourses() {
-        return $this->select('Course.*, COUNT(Course_Student.idCourse) as student_count')
-                    ->join('Course_Student', 'Course_Student.idCourse = Course.idCourse')
-                    ->groupBy('Course.idCourse')
-                    ->orderBy('student_count', 'DESC')
-                    ->findAll();
+    public static function getByChef($chefId) {
+        return DB::table('Course')->where('idChef', $chefId)->get();
     }
 }

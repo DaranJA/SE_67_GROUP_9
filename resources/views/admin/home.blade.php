@@ -104,17 +104,17 @@
                     <th>แก้ไข</th>
                     <th>ลบ</th>
                 </tr>
-                @foreach ($dataUser['Account'] as $user)
+                @foreach ($dataUser as $user)
                 <tr>
-                    <td>{{ $user['idAccount'] }}</td>
-                    <td>{{ $user['username'] }}</td>
-                    <td>{{ $user['phonenumber'] }}</td>
-                    <td>{{ $user['email'] }}</td>
-                    <td>{{ $user['password'] }}</td>
-                    <td>{{ $user['fname'] }}</td>
-                    <td>{{ $user['lname'] }}</td>
-                    <td>{{ $user['picture'] }}</td>
-                    <td>{{ $user['description'] }}</td>
+                    <td>{{ $user->idAccount }}</td>
+                    <td>{{ $user->username }}</td>
+                    <td>{{ $user->phonenumber }}</td>
+                    <td>{{ $user->email }}</td>
+                    <td>{{ $user->password }}</td>
+                    <td>{{ $user->fname }}</td>
+                    <td>{{ $user->lname }}</td>
+                    <td>{{ $user->picture }}</td>
+                    <td>{{ $user->description }}</td>
                     <td><button class="action-btn">แก้ไข</button></td>
                     <td><button class="action-btn">ลบ</button></td>
                 </tr>

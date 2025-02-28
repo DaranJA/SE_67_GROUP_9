@@ -117,14 +117,14 @@
                     <th>แก้ไข</th>
                     <th>ลบ</th>
                 </tr>
-                @foreach ($dataChef['Chef'] as $chef)
+                @foreach ($dataChef as $chef)
                 <tr>
-                    <td>{{ $chef['idChef'] }}</td>
-                    <td>{{ $chef['name'] }}</td>
-                    <td>{{ $chef['pic_idcard'] }}</td>
-                    <td>{{ $chef['pic_certificate'] }}</td>
-                    <td>{{ $chef['description_status'] }}</td>
-                    <td>{{ $chef['status'] }}</td>
+                    <td>{{ $chef->idChef }}</td>
+                    <td>{{ $chef->name }}</td>
+                    <td>{{ $chef->pic_idcard }}</td>
+                    <td>{{ $chef->pic_certificate }}</td>
+                    <td>{{ $chef->description_status }}</td>
+                    <td>{{ $chef->status }}</td>
                     <td><button class="action-btn">แก้ไข</button></td>
                     <td><button class="action-btn">ลบ</button></td>
                 </tr>
