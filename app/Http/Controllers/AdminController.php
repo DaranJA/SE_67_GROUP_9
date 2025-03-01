@@ -22,7 +22,7 @@ class AdminController extends Controller
     }
 
     function studiomanage() {
-        $dataStudio = StudioModel::getAllStudio();
+        $dataStudio = StudioModel::getAllStudios();
         return view('admin.studiomanage',compact('dataStudio'));
     }
 

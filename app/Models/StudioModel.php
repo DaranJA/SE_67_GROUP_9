@@ -1,6 +1,7 @@
 <?php
 namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class StudioModel extends Model
 {
@@ -8,8 +9,8 @@ class StudioModel extends Model
     protected $primaryKey = 'idtable1';
     protected $allowedFields = ['name', 'pic_idcard', 'pic_dbd', 'status', 'description_status', 'idAccount'];
 
-    public function getAllStudios() {
-        return $this->findAll();
+    public static function getAllStudios() {
+        return DB::table('Studio')->get();
     }
 
     public function getStudio($id) {
