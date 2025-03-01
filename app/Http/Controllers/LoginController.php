@@ -30,6 +30,7 @@ class LoginController  extends Controller
     {
        
         $credentials = $request->only('username', 'password');
+        $_SESSION['role'] = "user";
 
         if (Auth::attempt($credentials))  {
             return response()->json([
