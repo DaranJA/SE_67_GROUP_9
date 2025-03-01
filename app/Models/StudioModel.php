@@ -29,10 +29,8 @@ class StudioModel extends Model
         return $this->delete($id);
     }
 
-    public function searchStudios($keyword) {
-        return $this->like('name', $keyword)
-                    ->orLike('status', $keyword)
-                    ->findAll();
+    public static function searchStudios($keyword) {
+        return DB::select("SELECT * FROM Studio WHERE name like '$keyword' or status like '$keyword'");
     }
 
     public function getStudiosByStatus($status) {

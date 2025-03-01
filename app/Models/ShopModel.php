@@ -17,4 +17,7 @@ class ShopModel extends Model
         return DB::table('Shop')->get();
     }
 
+    public static function searchShop($keyword) {
+        return DB::select("SELECT * FROM Shop WHERE name like '$keyword' or status like '$keyword'");
+    }
 }

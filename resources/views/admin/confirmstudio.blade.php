@@ -123,14 +123,14 @@
                     <th>ยืนยัน</th>
                     <th>ลบ</th>
                 </tr>
-                @foreach ($dataStudio['Studio'] as $studio)
+                @foreach ($dataStudio as $studio)
                 <tr>
-                    <td>{{ $studio['idtable1'] }}</td>
-                    <td>{{ $studio['name'] }}</td>
-                    <td>{{ $studio['pic_idcard'] }}</td>
-                    <td>{{ $studio['pic_dbd'] }}</td>
-                    <td>{{ $studio['status'] }}</td>
-                    <td>{{ $studio['description_status'] }}</td>
+                    <td>{{ $studio->idtable1 }}</td>
+                    <td>{{ $studio->name }}</td>
+                    <td>{{ $studio->pic_idcard }}</td>
+                    <td>{{ $studio->pic_dbd }}</td>
+                    <td>{{ $studio->status }}</td>
+                    <td>{{ $studio->description_status }}</td>
                     <td><button class="action-btn" onclick="location.href='checkstudio'">ตรวจสอบ</button></td>
                     <td><button class="action-btn">ยืนยัน</button></td>
                     <td><button class="action-btn">ลบ</button></td>

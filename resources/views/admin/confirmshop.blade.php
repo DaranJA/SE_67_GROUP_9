@@ -124,15 +124,15 @@
                     <th>ยืนยัน</th>
                     <th>ลบ</th>
                 </tr>
-                @foreach ($dataShop['Shop'] as $shop)
+                @foreach ($dataShop as $shop)
                 <tr>
-                    <td>{{ $shop['idShop'] }}</td>
-                    <td>{{ $shop['name'] }}</td>
-                    <td>{{ $shop['logo'] }}</td>
-                    <td>{{ $shop['pic_idcard'] }}</td>
-                    <td>{{ $shop['pic_dbd'] }}</td>
-                    <td>{{ $shop['status'] }}</td>
-                    <td>{{ $shop['description_status'] }}</td>
+                    <td>{{ $shop->idShop }}</td>
+                    <td>{{ $shop->name }}</td>
+                    <td>{{ $shop->logo }}</td>
+                    <td>{{ $shop->pic_idcard }}</td>
+                    <td>{{ $shop->pic_dbd }}</td>
+                    <td>{{ $shop->status }}</td>
+                    <td>{{ $shop->description_status }}</td>
                     <td><button class="action-btn" onclick="location.href='checkstudio'">ตรวจสอบ</button></td>
                     <td><button class="action-btn">ยืนยัน</button></td>
                     <td><button class="action-btn">ลบ</button></td>

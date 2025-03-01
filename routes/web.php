@@ -64,17 +64,11 @@ Route::middleware(['auth'])->group(function () {
 
         Route::get('admin/studiomanage',[AdminController::class,'studiomanage']);
 
-        Route::get('admin/confirmchef', function () {
-            return view('admin/confirmchef');
-        });
+        Route::get('admin/confirmchef', [AdminController::class,'chefconfirm']);
 
-        Route::get('admin/confirmshop', function () {
-            return view('admin/confirmshop');
-        });
+        Route::get('admin/confirmshop', [AdminController::class,'shopconfirm']);
 
-        Route::get('admin/confirmstudio', function () {
-            return view('admin/confirmstudio');
-        });
+        Route::get('admin/confirmstudio', [AdminController::class,'studioconfirm']);
 
         Route::get('admin/edituser', function () {
             return view('admin/edituser');

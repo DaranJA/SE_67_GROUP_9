@@ -16,5 +16,7 @@ class ChefModel extends Model
     public static function getAllChef() {
         return DB::table('Chef')->get();
     }
-
+    public static function searchChef($keyword) {
+        return DB::select("SELECT * FROM Chef WHERE name like '$keyword' or status like '$keyword'");
+    }
 }
