@@ -56,6 +56,19 @@ Route::get('/form_register', [LoginController::class, 'form_register'])->name('l
 
 Route::middleware(['auth'])->group(function () {    
 
+
+    Route::get('user/maincourse', function () {
+        // สร้าง Role เองเป็น Array
+        $roles = [
+            ['id' => 1, 'name' => 'Chef'],
+            ['id' => 2, 'name' => 'Shop'],
+            ['id' => 3, 'name' => 'Studio'],
+        ];
+    
+        // ส่งไปยัง View
+        return view('user/maincourse', compact('roles'));
+    });
+
         Route::get('admin/home',[AdminController::class,'user'])->name('admin.home');
 
         Route::get('admin/chefmanage',[AdminController::class,'chefmanage']);
@@ -80,17 +93,7 @@ Route::middleware(['auth'])->group(function () {
             return view('admin/edituser');
         });
 
-        Route::get('user/main', function () {
-            // สร้าง Role เองเป็น Array
-            $roles = [
-                ['id' => 1, 'name' => 'Chef'],
-                ['id' => 2, 'name' => 'Shop'],
-                ['id' => 3, 'name' => 'Studio'],
-            ];
         
-            // ส่งไปยัง View
-            return view('user.maincourse', compact('roles'));
-        });
 
         Route::get('studio/main', function () {
             // สร้าง Role เองเป็น Array

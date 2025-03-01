@@ -167,7 +167,7 @@
                     setTimeout(() => {
                         popupModal.style.display = "none";
                         if (data.status === "success") {
-                            window.location.href = data.redirect;
+                            window.location.href ="/user/maincourse";
                         }
                     }, 500);
                 })
