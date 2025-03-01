@@ -46,14 +46,14 @@
     <div class="flex pt-16">
         <!-- แถบด้านข้าง (Sidebar) -->
         <div x-show="sidebarOpen"style="margin-top: 3%"  class="fixed inset-y-0 left-0 w-64 bg-red-800 text-white p-4 space-y-2 z-40">
-            <a href="#" class="block py-2 hover:bg-red-700"><p class="font" >คอร์ส</p></a>
-            <a class="font" href="#" class="block py-2 hover:bg-red-700">ร้านค้า</a>
-            <a class="font" href="#" class="block py-2 hover:bg-red-700">สมัครบทบาท</a>
+            <a href="#" class="block py-2 hover:bg-red-700">คอร์ส</a>
+            <a href="#" class="block py-2 hover:bg-red-700">ร้านค้า</a>
+            <a href="#" class="block py-2 hover:bg-red-700">สมัครบทบาท</a>
             @if(session('role') == ["chef","studio"])
-            <a class="font" href="#" class="block py-2 hover:bg-red-700">การเช่าสตูดิโอ</a>
-            <a class="font" href="#" class="block py-2 hover:bg-red-700">สตูดิโอ</a>
+            <a  href="#" class="block py-2 hover:bg-red-700">การเช่าสตูดิโอ</a>
+            <a  href="#" class="block py-2 hover:bg-red-700">สตูดิโอ</a>
             @endif
-            <a class="font" href="#" class="block py-2 hover:bg-red-700">ออกจากระบบ</a>
+            <a  href="#" class="block py-2 hover:bg-red-700">ออกจากระบบ</a>
         </div>
         
         <!-- เนื้อหาหลัก -->
