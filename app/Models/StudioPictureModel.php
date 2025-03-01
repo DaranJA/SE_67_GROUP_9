@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\DB;
 
 class StudioPictureModel extends Model
 {
-    protected $table = 'Studio_Picture';
+    protected $table = 'Studio_picture';
     protected $primaryKey = 'idStudio_Picture';
     public $timestamps = false;
 
@@ -13,6 +13,12 @@ class StudioPictureModel extends Model
         'picture',
         'idStudio_Kitchen'
     ];
+
+    // เชื่อมกับ StudioKitchen
+    public function kitchen()
+    {
+        return $this->belongsTo(StudioKitchenModel::class, 'idStudio_Kitchen');
+    }
 
     public static function getAll() {
         return DB::table('Studio_Picture')

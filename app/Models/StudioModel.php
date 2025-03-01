@@ -11,6 +11,11 @@ class StudioModel extends Model
 
     protected $fillable = ['name', 'pic_idcard', 'pic_dbd', 'status', 'description_status', 'idAccount'];
 
+    public function kitchens()
+    {
+        return $this->hasMany(StudioKitchenModel::class, 'idtable1');
+    }
+
     public static function getAll() {
         return DB::table('Studio')->get();
     }

@@ -14,6 +14,11 @@ class EquipmentModel extends Model
         'size'
     ];
 
+    public function kitchens()
+    {
+        return $this->belongsToMany(StudioKitchenModel::class, 'Studio_Kitchen_Equipment', 'idEquipment', 'idStudio_Kitchen');
+    }
+    
     public static function getAll() {
         return DB::table('Equipment')
             ->select('idEquipment', 'name', 'size')

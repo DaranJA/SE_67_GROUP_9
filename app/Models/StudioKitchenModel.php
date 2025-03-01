@@ -11,6 +11,23 @@ class StudioKitchenModel extends Model
 
     protected $fillable = ['capacity', 'location', 'halfdayprice', 'fulldayprice', 'roomname', 'idtable1'];
 
+    public function studio()
+    {
+        return $this->belongsTo(StudioModel::class, 'idtable1');
+    }
+
+     // เชื่อมกับ StudioPicture
+     public function pictures()
+     {
+         return $this->hasMany(StudioPictureModel::class, 'idStudio_Kitchen');
+     }
+ 
+     // เชื่อมกับ StudioKitchenEquipment เพื่อดึงอุปกรณ์
+     public function equipments()
+     {
+         return $this->belongsToMany(EquipmentModel::class, 'Studio_Kitchen_Equipment', 'idStudio_Kitchen', 'idEquipment');
+     }
+
     public static function getAll() {
         return DB::table('Studio_Kitchen')->get();
     }
