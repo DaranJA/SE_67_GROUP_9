@@ -1,0 +1,23 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
+
+class ShopModel extends Model
+{
+    use HasFactory;
+    protected $table = 'Shop'; // เชื่อมกับตาราง Shop
+    protected $primaryKey = 'idShop';
+    protected $fillable = ['name','logo','pic_idcard','pic_dbd','status','description_status']; // ระบุคอลัมน์ที่แก้ไขได้
+
+    public static function getAllShop() {
+        return DB::table('Shop')->get();
+    }
+
+    public static function searchShop($keyword) {
+        return DB::select("SELECT * FROM Shop WHERE name like '$keyword' or status like '$keyword'");
+    }
+}

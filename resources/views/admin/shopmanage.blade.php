@@ -97,7 +97,7 @@
 <body>
     <div class="sidebar">
         <h2>รายชื่อร้านค้า</h2>
-        <button>อนุมัติการลงทะเบียนร้านค้า</button>
+        <button onclick="location.href='confirmshop'">อนุมัติการลงทะเบียนร้านค้า</button>
         <button onclick="location.href='home'">กลับหน้าหลัก</button>
     </div>
     <div class="content">
@@ -117,15 +117,15 @@
                     <th>แก้ไข</th>
                     <th>ลบ</th>
                 </tr>
-                @foreach ($dataShop['Shop'] as $shop)
+                @foreach ($dataShop as $shop)
                 <tr>
-                    <td>{{ $shop['idShop'] }}</td>
-                    <td>{{ $shop['name'] }}</td>
-                    <td>{{ $shop['logo'] }}</td>
-                    <td>{{ $shop['pic_idcard'] }}</td>
-                    <td>{{ $shop['pic_dbd'] }}</td>
-                    <td>{{ $shop['status'] }}</td>
-                    <td>{{ $shop['description_status'] }}</td>
+                    <td>{{ $shop->idShop }}</td>
+                    <td>{{ $shop->name }}</td>
+                    <td>{{ $shop->logo }}</td>
+                    <td>{{ $shop->pic_idcard }}</td>
+                    <td>{{ $shop->pic_dbd }}</td>
+                    <td>{{ $shop->status }}</td>
+                    <td>{{ $shop->description_status }}</td>
                     <td><button class="action-btn">แก้ไข</button></td>
                     <td><button class="action-btn">ลบ</button></td>
                 </tr>

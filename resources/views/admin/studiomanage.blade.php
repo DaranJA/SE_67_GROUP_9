@@ -97,7 +97,7 @@
 <body>
     <div class="sidebar">
         <h2>รายชื่อสตูดิโอ</h2>
-        <button>อนุมัติการลงทะเบียนสตูดิโอ</button>
+        <button onclick="location.href='confirmstudio'">อนุมัติการลงทะเบียนสตูดิโอ</button>
         <button onclick="location.href='home'">กลับหน้าหลัก</button>
     </div>
     <div class="content">
@@ -116,14 +116,14 @@
                     <th>แก้ไข</th>
                     <th>ลบ</th>
                 </tr>
-                @foreach ($dataStudio['Studio'] as $studio)
+                @foreach ($dataStudio as $studio)
                 <tr>
-                    <td>{{ $studio['idtable1'] }}</td>
-                    <td>{{ $studio['name'] }}</td>
-                    <td>{{ $studio['pic_idcard'] }}</td>
-                    <td>{{ $studio['pic_dbd'] }}</td>
-                    <td>{{ $studio['status'] }}</td>
-                    <td>{{ $studio['description_status'] }}</td>
+                    <td>{{ $studio->idtable1 }}</td>
+                    <td>{{ $studio->name }}</td>
+                    <td>{{ $studio->pic_idcard }}</td>
+                    <td>{{ $studio->pic_dbd }}</td>
+                    <td>{{ $studio->status }}</td>
+                    <td>{{ $studio->description_status }}</td>
                     <td><button class="action-btn">แก้ไข</button></td>
                     <td><button class="action-btn">ลบ</button></td>
                 </tr>
