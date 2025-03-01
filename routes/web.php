@@ -74,8 +74,29 @@ Route::middleware(['auth'])->group(function () {
             return view('admin/edituser');
         });
 
-        Route::fallback(function () {
-            return view('user/main');
+        Route::get('user/main', function () {
+            // สร้าง Role เองเป็น Array
+            $roles = [
+                ['id' => 1, 'name' => 'Chef'],
+                ['id' => 2, 'name' => 'Shop'],
+                ['id' => 3, 'name' => 'Studio'],
+            ];
+        
+            // ส่งไปยัง View
+            return view('user.maincourse', compact('roles'));
         });
+
+        Route::get('studio/main', function () {
+            // สร้าง Role เองเป็น Array
+            $roles = [
+                ['id' => 1, 'name' => 'Chef'],
+                ['id' => 2, 'name' => 'Shop'],
+                ['id' => 3, 'name' => 'Studio'],
+            ];
+        
+            // ส่งไปยัง View
+            return view('studio.main', compact('roles'));
+        });
+        
 
     });
