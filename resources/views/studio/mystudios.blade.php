@@ -3,7 +3,18 @@
     
 @section('content')
 <div class="container mx-auto p-6">
-    <h1 class="text-3xl font-bold text-center mb-6">ห้องครัวของฉัน</h1>
+    <div class="flex justify-center gap-4 mb-6">
+        <!-- ปุ่มรายการสตูดิโอทั้งหมด (Inactive) -->
+        <a href="{{ route('studio.index') }}" 
+           class="bg-gray-400 text-white px-4 py-2 rounded-lg shadow-md text-sm font-semibold hover:bg-gray-500">
+             สตูดิโอทั้งหมด
+        </a>
+
+        <!-- ปุ่มสตูดิโอของฉัน (Active) -->
+        <button class="bg-red-500 text-white px-4 py-2 rounded-lg shadow-md text-sm font-semibold cursor-default">
+            สตูดิโอของฉัน
+        </button>
+    </div>
 
     <!-- ปุ่มเพิ่มห้องครัว -->
     <div class="mb-6 text-right">
@@ -13,45 +24,43 @@
         </a>
     </div>
 
-    <!-- แจ้งเตือนเมื่อมีการอัปเดต -->
+    <!-- แจ้งเตือน -->
     @if(session('success'))
         <div class="bg-green-100 text-green-700 p-2 rounded-lg mb-4">
             {{ session('success') }}
         </div>
     @endif
 
-    <!-- รายการห้องครัว -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <!-- รายการห้องครัว (แนวนอน) -->
+    <div class="space-y-6">
         @foreach ($kitchens as $kitchen)
-            <div class="bg-white rounded-lg shadow-md p-4 flex flex-col">
-                <!-- รูปภาพ Swiper -->
-                <div class="relative w-full h-64 rounded-lg overflow-hidden">
-                <div class="swiper kitchenSwiper-{{ $kitchen->idStudio_Kitchen }}">
-                    <div class="swiper-wrapper">
-                        @foreach ($kitchen->pictures as $picture)
-                            <div class="swiper-slide flex justify-center items-center">
-                                <img src="{{ asset('storage/' . $picture->picture) }}" 
-                                    class="w-full h-64 object-cover rounded-lg aspect-[16/9]">
-                            </div>
-                        @endforeach
+            <div class="bg-white rounded-lg shadow-md flex overflow-hidden">
+                <!-- รูปภาพ Swiper (ซ้าย) -->
+                <div class="w-1/3 relative flex items-center justify-center">
+                    <div class="swiper kitchenSwiper-{{ $kitchen->idStudio_Kitchen }} w-full">
+                        <div class="swiper-wrapper">
+                            @foreach ($kitchen->pictures as $picture)
+                                <div class="swiper-slide flex items-center justify-center">
+                                    <img src="{{ asset('storage/' . $picture->picture) }}" 
+                                        class="max-w-full max-h-64 object-contain rounded-lg">
+                                </div>
+                            @endforeach
+                        </div>
+                        <div class="swiper-pagination"></div>
                     </div>
-                    
-                    <div class="swiper-pagination"></div>
+
+                    <!-- ปุ่มควบคุมการเลื่อน -->
+                    @if($kitchen->pictures->count() > 1)
+                        <div class="swiper-button-prev prev-{{ $kitchen->idStudio_Kitchen }}"></div>
+                        <div class="swiper-button-next next-{{ $kitchen->idStudio_Kitchen }}"></div>
+                    @endif
                 </div>
 
-                <!-- ปุ่มควบคุมการเลื่อน -->
-                @if($kitchen->pictures->count() > 1)
-                    <div class="swiper-button-prev prev-{{ $kitchen->idStudio_Kitchen }}"></div>
-                    <div class="swiper-button-next next-{{ $kitchen->idStudio_Kitchen }}"></div>
-                @endif
-    </div>
-                <!-- รายละเอียดห้องครัว -->
-                <div class="mt-4 flex-grow">
+                <!-- ข้อมูลห้องครัว (ขวา) -->
+                <div class="w-2/3 flex flex-col p-4">
                     <h2 class="text-lg font-semibold">{{ $kitchen->roomname }}</h2>
                     <p class="text-sm text-gray-600">📍 ที่ตั้ง: {{ $kitchen->location }}</p>
                     <p class="text-sm text-gray-600">👥 ความจุ: {{ $kitchen->capacity }} คน</p>
-
-                    <!-- ข้อมูล Studio ที่เกี่ยวข้อง -->
                     <p class="text-sm font-semibold mt-2">🏢 Studio: {{ $kitchen->studio->name }}</p>
 
                     <!-- ราคา -->
@@ -61,39 +70,40 @@
                         <li>📆 เต็มวัน: {{ number_format($kitchen->fulldayprice) }} บาท</li>
                     </ul>
 
-                    <!-- รายการอุปกรณ์ -->
-                    <p class="text-sm font-semibold mt-2">🔧 อุปกรณ์ที่มี:</p>
+                    <!-- อุปกรณ์ -->
+                    <p class="text-sm font-semibold mt-2">🔪 อุปกรณ์ที่มี:</p>
                     <ul class="text-sm text-gray-700">
-                        @foreach ($kitchen->equipments->take(3) as $equipment)
-                            <li>🛠️ {{ $equipment->name }} ({{ $equipment->size ?? 'ไม่ระบุขนาด' }})</li>
+                        @foreach ($kitchen->equipments->take(5) as $equipment)
+                            <li>- {{ $equipment->name }} ({{ $equipment->size ?? 'ไม่ระบุขนาด' }})</li>
                         @endforeach
                         @if($kitchen->equipments->count() > 3)
                             <li class="text-gray-500">+ อื่นๆ</li>
                         @endif
                     </ul>
-                </div>
 
-                <!-- ปุ่มแก้ไขและลบ -->
-                <div class="mt-4 flex justify-between items-center gap-2">
-                    <a href="{{ route('studio.edit', $kitchen->idStudio_Kitchen) }}" 
-                        class="bg-blue-500 text-white px-4 py-2 rounded-lg shadow-md text-sm font-semibold w-full text-center">
-                        ✏️ แก้ไข
-                    </a>
+                    <!-- ปุ่มแก้ไขและลบ (ขวาล่าง) -->
+                    <div class="mt-auto flex justify-end gap-2">
+                        <a href="{{ route('studio.edit', $kitchen->idStudio_Kitchen) }}" 
+                            class="bg-blue-500 text-white px-4 py-2 rounded-lg shadow-md text-sm font-semibold">
+                            ✏️ แก้ไข
+                        </a>
 
-                    <form action="{{ route('studio.delete', $kitchen->idStudio_Kitchen) }}" method="POST" 
-                        onsubmit="return confirm('คุณแน่ใจหรือไม่ว่าต้องการลบ?');">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" 
-                            class="bg-red-500 text-white px-4 py-2 rounded-lg shadow-md text-sm font-semibold w-full text-center">
-                            🗑️ ลบ
-                        </button>
-                    </form>
+                        <form action="{{ route('studio.delete', $kitchen->idStudio_Kitchen) }}" method="POST" 
+                            onsubmit="return confirm('คุณแน่ใจหรือไม่ว่าต้องการลบ?');">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" 
+                                class="bg-red-500 text-white px-4 py-2 rounded-lg shadow-md text-sm font-semibold">
+                                🗑️ ลบ
+                            </button>
+                        </form>
+                    </div>
                 </div>
             </div>
         @endforeach
     </div>
 </div>
+
         <!-- CSS ปรับปุ่ม Swiper -->
         <style>
             .swiper-button-prev,

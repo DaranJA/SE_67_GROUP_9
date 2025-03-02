@@ -26,7 +26,6 @@
             <a href="#" class="block py-2 hover:bg-red-700">คอร์สเรียน</a>
             <a href="#" class="block py-2 hover:bg-red-700">ร้านค้า</a>
             <a href="{{ url('/studio') }}" class="block py-2 hover:bg-red-700">สตูดิโอ</a>
-            <a href="{{ route('studio.myKitchens') }}" class="block py-2 hover:bg-red-700">สตูดิโอของฉัน</a>
             <a href="#" class="block py-2 hover:bg-red-700">สมัครบทบาท</a>
             <a href="#" class="block py-2 hover:bg-red-700">การเช่าสตูดิโอ</a>
             <a href="#" class="block py-2 hover:bg-red-700">ออกจากระบบ</a>

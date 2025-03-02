@@ -8,18 +8,25 @@
 
     <div class="bg-white rounded-lg shadow-md p-6">
         <!-- รูปภาพ Swiper -->
-        <div class="w-full h-auto overflow-hidden rounded-lg mb-4">
-            <div class="swiper kitchenSwiper-{{ $kitchen->idStudio_Kitchen }}">
-                <div class="swiper-wrapper">
-                    @foreach ($kitchen->pictures as $picture)
-                        <div class="swiper-slide">
-                            <img src="{{ asset('storage/' . $picture->picture) }}" class="w-full h-full object-cover rounded-lg">
-                        </div>
-                    @endforeach
-                </div>
-                <div class="swiper-pagination"></div>
+        <div class="w-full h-96 overflow-hidden rounded-lg mb-4 relative bg-gray-200 flex items-center justify-center">
+        <div class="swiper kitchenSwiper-{{ $kitchen->idStudio_Kitchen }} w-full h-full">
+            <div class="swiper-wrapper">
+                @foreach ($kitchen->pictures as $picture)
+                    <div class="swiper-slide flex items-center justify-center">
+                        <img src="{{ asset('storage/' . $picture->picture) }}" 
+                            class="max-w-full max-h-96 object-contain rounded-lg">
+                    </div>
+                @endforeach
             </div>
+            <div class="swiper-pagination"></div>
+
+            <!-- ปุ่มควบคุม Swiper -->
+            @if($kitchen->pictures->count() > 1)
+                <div class="swiper-button-prev prev-{{ $kitchen->idStudio_Kitchen }}"></div>
+                <div class="swiper-button-next next-{{ $kitchen->idStudio_Kitchen }}"></div>
+            @endif
         </div>
+    </div>
 
         <!-- รายละเอียดห้องครัว -->
         <h2 class="text-lg font-semibold">รายละเอียด</h2>
@@ -28,10 +35,10 @@
         <p class="text-sm text-gray-600">🏢 Studio: {{ $kitchen->studio->name }}</p>
 
         <!-- อุปกรณ์ทั้งหมด -->
-        <p class="text-sm font-semibold mt-2">🔧 อุปกรณ์ที่มี:</p>
+        <p class="text-sm font-semibold mt-2">🔪 อุปกรณ์ที่มี:</p>
         <ul class="text-sm text-gray-700">
             @foreach ($kitchen->equipments as $equipment)
-                <li>🛠️ {{ $equipment->name }} (ขนาด {{ $equipment->size }})</li>
+                <li>- {{ $equipment->name }} (ขนาด {{ $equipment->size }})</li>
             @endforeach
         </ul>
 
@@ -58,7 +65,46 @@
         </div>
     </div>
 </div>
+<style>
+        .swiper-slide {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        background-color: white;
+        }
 
+        .swiper-slide img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+
+        /* ปรับแต่งปุ่ม Swiper */
+        .swiper-button-prev,
+        .swiper-button-next {
+            background-color: rgba(0, 0, 0, 0.5);
+            color: white !important;
+            border-radius: 50%;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: background 0.3s, transform 0.2s;
+            z-index: 10;
+            cursor: pointer;
+        }
+
+        .swiper-button-prev:hover,
+        .swiper-button-next:hover {
+            background-color: rgba(0, 0, 0, 0.8);
+            transform: scale(1.1);
+        }
+        
+</style>
 <script>
     document.addEventListener("DOMContentLoaded", function () {
     setTimeout(() => {

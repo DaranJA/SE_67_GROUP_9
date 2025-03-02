@@ -57,7 +57,7 @@
             <a href="#" class="block py-2 hover:bg-red-700">สมัครบทบาท</a>
             @if(trim(session('role')) === 'Chef' || trim(session('role')) === 'Studio')
             <a  href="#" class="block py-2 hover:bg-red-700">การเช่าสตูดิโอ</a>
-            <a  href="#" class="block py-2 hover:bg-red-700">สตูดิโอ</a>
+            <a href="{{ route('studio.index') }}" class="btn btn-success block py-2 hover:bg-red-700">สตูดิโอ</a>
             @endif
             <a href="{{ route('login.logout') }}" class="btn btn-success block py-2 hover:bg-red-700">ออกจากระบบ</a>
         </div>
