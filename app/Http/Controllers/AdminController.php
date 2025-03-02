@@ -11,9 +11,15 @@ use Illuminate\Http\Request;
 
 class AdminController extends Controller
 {
+    
     function chefmanage() {
         $dataChef = ChefModel::getAllChef();
         return view('admin.chefmanage', compact('dataChef'));
+    }
+
+    function chefconfirm() {
+        $dataChef = ChefModel::searchChef('pending');
+        return view('admin.confirmchef',compact('dataChef'));
     }
 
     function shopmanage() {
@@ -21,9 +27,19 @@ class AdminController extends Controller
         return view('admin.shopmanage',compact('dataShop'));
     }
 
+    function shopconfirm() {
+        $dataShop = ShopModel::searchShop('pending');
+        return view('admin.confirmshop',compact('dataShop'));
+    }
+
     function studiomanage() {
-        $dataStudio = StudioModel::getAllStudio();
+        $dataStudio = StudioModel::getAllStudios();
         return view('admin.studiomanage',compact('dataStudio'));
+    }
+
+    function studioconfirm() {
+        $dataStudio = StudioModel::searchStudios('pending');
+        return view('admin.confirmstudio',compact('dataStudio'));
     }
 
     function user() {

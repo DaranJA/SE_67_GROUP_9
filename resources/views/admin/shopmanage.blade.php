@@ -1,136 +1,99 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="th">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard</title>
-    <style>
-        body {
-            display: flex;
-            font-family: Arial, sans-serif;
-            margin: 0;
-            background-color: #f8f1e5;
-        }
-        .sidebar {
-            width: 250px;
-            background-color: #7D2D2D;
-            color: white;
-            display: flex;
-            flex-direction: column;
-            padding: 20px;
-            height: 100vh;
-            position: fixed;
-            left: 0;
-            top: 0;
-        }
-        .sidebar h2 {
-            margin-bottom: 15px;
-            font-size: 20px;
-        }
-        .sidebar button {
-            background: none;
-            border: none;
-            color: white;
-            padding: 15px;
-            text-align: left;
-            font-size: 16px;
-            cursor: pointer;
-            width: 100%;
-            display: block;
-        }
-        .sidebar button:hover {
-            background-color: #9B3B3B;
-        }
-        .content {
-            flex-grow: 1;
-            padding: 20px;
-            margin-left: 270px;
-            width: calc(100% - 270px);
-        }
-        .topbar {
-            background-color: #7D2D2D;
-            color: white;
-            padding: 10px;
-            display: flex;
-            align-items: center;
-            border-radius: 8px;
-        }
-        .search-bar {
-            flex-grow: 1;
-            padding: 8px;
-            margin-left: 10px;
-            border: none;
-            border-radius: 5px;
-        }
-        .table-container {
-            margin-top: 20px;
-            overflow-x: auto;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            background-color: white;
-            border-radius: 10px;
-        }
-        th, td {
-            border: 1px solid #ddd;
-            padding: 10px;
-            text-align: left;
-        }
-        th {
-            background-color: #7D2D2D;
-            color: white;
-        }
-        .action-btn {
-            background-color: #7D2D2D;
-            color: white;
-            border: none;
-            padding: 5px 10px;
-            cursor: pointer;
-            border-radius: 5px;
-        }
-        .action-btn:hover {
-            background-color: #9B3B3B;
-        }
-    </style>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/alpinejs" defer></script>
 </head>
-<body>
-    <div class="sidebar">
-        <h2>รายชื่อร้านค้า</h2>
-        <button>อนุมัติการลงทะเบียนร้านค้า</button>
-        <button onclick="location.href='home'">กลับหน้าหลัก</button>
+<body class="bg-gray-100" x-data="{ sidebarOpen: false }">
+    
+    <!-- แถบด้านบน (Top Bar) -->
+    <div class="bg-red-900 text-white fixed top-0 left-0 right-0 p-4 flex justify-between items-center z-50">
+        <button @click="sidebarOpen = !sidebarOpen" class="text-white text-2xl">☰</button>
+        <input type="text" placeholder="🔍︎ Search" class="px-4 py-1 rounded-lg text-black w-1/2">
+        <div class="rounded-full bg-gray-300 w-8 h-8"></div>
     </div>
-    <div class="content">
-        <div class="topbar">
-            <input type="text" class="search-bar" placeholder="Search">
+    
+    <div class="flex pt-16">
+        <!-- แถบด้านข้าง (Sidebar) -->
+        <div x-show="sidebarOpen" 
+            class="fixed inset-y-0 left-0 w-64 bg-red-800 text-white p-4 space-y-4 z-40 transition-transform transform" 
+            :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'">
+            <h2 class="text-xl font-bold mb-4">รายชื่อร้านค้า</h2>
+            <button onclick="location.href='confirmshop'" 
+                class="w-full text-left py-3 px-4 bg-red-700 hover:bg-red-600 rounded-lg shadow-md transition">
+                อนุมัติการลงทะเบียนร้านค้า
+            </button>
+            <button onclick="location.href='/admin/home'" 
+                class="w-full text-left py-3 px-4 bg-red-700 hover:bg-red-600 rounded-lg shadow-md transition">
+                กลับหน้าหลัก
+            </button>
         </div>
-        <div class="table-container">
-            <table>
-                <tr>
-                    <th>idShop</th>
-                    <th>name</th>
-                    <th>logo</th>
-                    <th>pic_idcard</th>
-                    <th>pic_dbd</th>
-                    <th>status</th>
-                    <th>description_status</th>
-                    <th>แก้ไข</th>
-                    <th>ลบ</th>
-                </tr>
-                @foreach ($dataShop as $shop)
-                <tr>
-                    <td>{{ $shop->idShop }}</td>
-                    <td>{{ $shop->name }}</td>
-                    <td>{{ $shop->logo }}</td>
-                    <td>{{ $shop->pic_idcard }}</td>
-                    <td>{{ $shop->pic_dbd }}</td>
-                    <td>{{ $shop->status }}</td>
-                    <td>{{ $shop->description_status }}</td>
-                    <td><button class="action-btn">แก้ไข</button></td>
-                    <td><button class="action-btn">ลบ</button></td>
-                </tr>
-                @endforeach
-            </table>
+
+
+        <!-- เนื้อหาหลัก -->
+        <div class="flex-1 p-6">
+            <div class="bg-white p-6 rounded-lg shadow">
+                <h2 class="text-2xl font-semibold mb-4">รายชื่อร้านค้า</h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full border-collapse bg-white border border-gray-300 rounded-lg">
+                        <thead>
+                            <tr class="bg-red-800 text-white">
+                                <th class="p-3 border">idShop</th>
+                                <th class="p-3 border">name</th>
+                                <th class="p-3 border">logo</th>
+                                <th class="p-3 border">pic_idcard</th>
+                                <th class="p-3 border">pic_dbd</th>
+                                <th class="p-3 border">description_status</th>
+                                <th class="p-3 border">status</th>
+                                <th class="p-3 border">แก้ไข</th>
+                                <th class="p-3 border">ลบ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($dataShop as $shop)
+                            <tr class="border">
+                                <td class="p-3 border">{{ $shop->idShop }}</td>
+                                <td class="p-3 border">{{ $shop->name }}</td>
+                                <td class="p-3 border">
+                                    <img src="{{ asset('uploads/'.$shop->logo) }}" alt="LOGO" class="h-12">
+                                </td>
+                                <td class="p-3 border">
+                                    <img src="{{ asset('uploads/'.$shop->pic_idcard) }}" alt="ID Card" class="h-12">
+                                </td>
+                                <td class="p-3 border">
+                                    <img src="{{ asset('uploads/'.$shop->pic_dbd) }}" alt="DBD Registered" class="h-12">
+                                </td>
+                                <td class="p-3 border">{{ $shop->description_status }}</td>
+                                <td class="p-3 border">
+                                <span class="px-3 py-1 rounded-lg 
+                                    {{ $shop->status == 'complete' ? 'bg-green-500' : ($shop->status == 'decline' ? 'bg-red-500' : ($shop->status ? 'bg-blue-500' : '')) }}">
+                                    {{ $shop->status ?? 'NULL' }}
+                                </span>
+                                </td>
+                                <td class="p-3 border">
+                                    <a href="{{ url('/admin/edit-shop/'.$shop->idShop) }}" 
+                                       class="bg-yellow-500 text-white px-3 py-1 rounded hover:bg-yellow-600 transition">แก้ไข</a>
+                                </td>
+                                <td class="p-3 border">
+                                    <form action="{{ url('/admin/delete-shop/'.$shop->idShop) }}" method="POST">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" 
+                                            class="bg-red-600 text-white px-3 py-1 rounded hover:bg-red-700 transition"
+                                            onclick="return confirm('คุณแน่ใจหรือไม่ว่าต้องการลบร้านค้านี้?');">
+                                            ลบ
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
     </div>
 </body>

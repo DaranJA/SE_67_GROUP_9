@@ -16,4 +16,6 @@ class Account extends Authenticatable
     protected $fillable = ['username', 'password']; // ✅ ต้องมี username และ password
     protected $hidden = ['password']; // ✅ ป้องกันไม่ให้ password ถูกเรียกใช้โดยตรง
     public $timestamps = false; 
+
+    
 }
