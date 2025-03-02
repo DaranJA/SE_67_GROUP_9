@@ -3,6 +3,8 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\LoginController;
+use App\Http\Controllers\CoruseController;
+use App\Http\Controllers\StudioController;
 
 /*
 |--------------------------------------------------------------------------
@@ -99,19 +101,11 @@ Route::middleware(['auth'])->group(function () {
             return view('admin/edituser');
         });
 
-        
+        Route::get('studio/main', [StudioController::class,'main'])->name('studio.main');
 
-        Route::get('studio/main', function () {
-            // สร้าง Role เองเป็น Array
-            $roles = [
-                ['id' => 1, 'name' => 'Chef'],
-                ['id' => 2, 'name' => 'Shop'],
-                ['id' => 3, 'name' => 'Studio'],
-            ];
-        
-            // ส่งไปยัง View
-            return view('studio.main', compact('roles'));
-        });
-        
+
+        Route::get('course/main', [CoruseController::class,'main'])->name('course.main');
+
+        Route::post('login/changerole', [LoginController::class,'changerole'])->name('login.changerole');
 
     });
