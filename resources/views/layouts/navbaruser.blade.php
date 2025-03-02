@@ -42,7 +42,9 @@
                 @endforeach
             </div>
         </div>
-        <div style="margin-right: 2%" class="rounded-full bg-gray-300 w-8 h-8"></div> <!-- ไอคอนโปรไฟล์ -->
+        <a href="/user/profile" style="margin-right: 2%" class="rounded-full bg-gray-300 w-8 h-8 flex items-center justify-center cursor-pointer">
+            👤
+        </a>
        
     </div>
     
@@ -57,7 +59,7 @@
             <a  href="#" class="block py-2 hover:bg-red-700">การเช่าสตูดิโอ</a>
             <a  href="#" class="block py-2 hover:bg-red-700">สตูดิโอ</a>
             @endif
-            <a  href="#" class="block py-2 hover:bg-red-700">ออกจากระบบ</a>
+            <a href="{{ route('login.logout') }}" class="btn btn-success block py-2 hover:bg-red-700">ออกจากระบบ</a>
         </div>
         
         <!-- เนื้อหาหลัก -->

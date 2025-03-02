@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 
 class AdminController extends Controller
 {
+    
     function chefmanage() {
         $dataChef = ChefModel::getAllChef();
         return view('admin.chefmanage', compact('dataChef'));

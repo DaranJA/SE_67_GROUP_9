@@ -5,6 +5,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\CoruseController;
 use App\Http\Controllers\StudioController;
+use App\Http\Controllers\UserController;
 
 /*
 |--------------------------------------------------------------------------
@@ -94,6 +95,10 @@ Route::middleware(['auth'])->group(function () {
 
         Route::get('course/main', [CoruseController::class,'main'])->name('course.main');
 
+        Route::get('user/profile', [UserController::class,'index'])->name('user.index');
+
         Route::post('login/changerole', [LoginController::class,'changerole'])->name('login.changerole');
+
+       
 
     });
