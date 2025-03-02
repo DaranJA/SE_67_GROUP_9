@@ -21,21 +21,24 @@
         <button @click="sidebarOpen = !sidebarOpen" class="text-white text-2xl">☰</button>
         <input style="align-items: center" type="text" placeholder="🔍︎ Search" class="px-4 py-1 rounded-lg text-black w-1/2">
 
-        <div style="margin-left: 35%" class="relative" x-data="{ open: false, selectedRole: 'เลือกบทบาท' }">
+        <div style="margin-left: 35%" class="relative" x-data="{ open: false, selectedRole: '{{ session('role', 'เลือกบทบาท') }}' }">
             <!-- ปุ่มหลักที่กดเพื่อแสดง Dropdown -->
-            <button @click="open = !open" class="bg-gray-300 text-black px-4 py-2 rounded-lg flex items-center space-x-2">
-                <span x-text="selectedRole"></span> ▼
+            <button @click="open = !open"  class="bg-gray-300 text-black px-4 py-2 rounded-lg flex items-center space-x-2">
+                <span style="margin-left: 5%" x-text="selectedRole"></span>  ▼
             </button>
     
             <!-- รายการบทบาทจาก Database -->
             <div x-show="open" @click.away="open = false"
                 class="absolute right-0 mt-2 w-48 bg-white text-black rounded-lg shadow-lg overflow-hidden border border-gray-300">
                 
-                @foreach($roles as $role)
-                    <button @click="selectedRole = '{{ $role['name'] }}'; open = false"
-                        class="block w-full text-left px-4 py-2 hover:bg-gray-200">
+                @foreach(session('allrole' ,[]) as $role)
+                <form method="POST" action="{{ route('login.changerole') }}">
+                    @csrf
+                    <input type="hidden" name="role" value="{{ $role['name'] }}">
+                    <button type="submit" class="block w-full text-left px-4 py-2 hover:bg-gray-200">
                         {{ $role['name'] }}
                     </button>
+                </form>
                 @endforeach
             </div>
         </div>
@@ -46,10 +49,11 @@
     <div class="flex pt-16">
         <!-- แถบด้านข้าง (Sidebar) -->
         <div x-show="sidebarOpen"style="margin-top: 3%"  class="fixed inset-y-0 left-0 w-64 bg-red-800 text-white p-4 space-y-2 z-40">
-            <a href="#" class="block py-2 hover:bg-red-700">คอร์ส</a>
+            {{-- <a href="#" class="block py-2 hover:bg-red-700">คอร์ส</a> --}}
+            <a href="{{ route('course.main') }}" class="btn btn-success block py-2 hover:bg-red-700">คอร์ส</a>
             <a href="#" class="block py-2 hover:bg-red-700">ร้านค้า</a>
             <a href="#" class="block py-2 hover:bg-red-700">สมัครบทบาท</a>
-            @if(session('role') == ["chef","studio"])
+            @if(trim(session('role')) === 'Chef' || trim(session('role')) === 'Studio')
             <a  href="#" class="block py-2 hover:bg-red-700">การเช่าสตูดิโอ</a>
             <a  href="#" class="block py-2 hover:bg-red-700">สตูดิโอ</a>
             @endif

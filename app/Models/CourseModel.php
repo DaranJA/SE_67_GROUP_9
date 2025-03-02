@@ -25,7 +25,7 @@ class CourseModel extends Model
     }
 
     public function deleteCourse($id) {
-        return $this->delete($id);
+        return $this->destroy($id);
     }
 
     public function searchCourses($keyword) {
