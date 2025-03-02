@@ -100,11 +100,20 @@
             background-color: darkred;
             color: white;
         }
+        .status-dropdown {
+            margin-top: 20px;
+            text-align: center;
+        }
+        .status-dropdown select {
+            padding: 10px;
+            font-size: 16px;
+            border-radius: 10px;
+        }
     </style>
 </head>
 <body>
     <div class="container">
-        <div class="back-btn" onclick="location.href='confirmchef'">← ย้อนกลับ</div>
+        <div class="back-btn" onclick="location.href='/admin/confirmchef'">← ย้อนกลับ</div>
 
         <div class="profile-section">
             <img src="profile-placeholder.png" alt="Profile Picture" class="profile-pic">
@@ -129,13 +138,25 @@
         </div>
 
         <div class="form-group">
-            <div class="image-box">รูปถ่าย<br>บัตรประชาชน</div>
+            <div class="image-box">รูปถ่าย<br>ID-Card</div>
             <div class="image-box">รูปถ่าย<br>Certificate</div>
+            <div class="form-group">
+                <label>คำอธิบาย</label>
+                <textarea name="description" rows="3" class="form-control"></textarea>
+            </div>            
+        </div>
+
+        <div class="status-dropdown">
+            <label for="status">เลือกสถานะ: </label>
+            <select id="status">
+                <option value="complete">Complete</option>
+                <option value="decline">Decline</option>
+            </select>
         </div>
 
         <div class="btn-group">
-            <button class="btn approve-btn" onclick="location.href='confirmchef'">ยืนยัน</button>
-            <button class="btn delete-btn" onclick="location.href='confirmchef'">ลบ</button>
+            <button class="btn approve-btn" onclick="location.href='/admin/confirmchef'">ยืนยัน</button>
+            <button class="btn delete-btn" onclick="return confirm('คุณแน่ใจหรือไม่ว่าต้องการลบรายชื่อนี้?'); location.href='/admin/confirmchef';">ลบ</button>
         </div>
     </div>
 </body>

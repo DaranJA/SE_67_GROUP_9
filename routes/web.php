@@ -3,6 +3,9 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\LoginController;
+use App\Http\Controllers\CoruseController;
+use App\Http\Controllers\StudioController;
+use App\Http\Controllers\UserController;
 
 /*
 |--------------------------------------------------------------------------
@@ -56,6 +59,19 @@ Route::get('/form_register', [LoginController::class, 'form_register'])->name('l
 
 Route::middleware(['auth'])->group(function () {    
 
+
+    Route::get('user/maincourse', function () {
+        // สร้าง Role เองเป็น Array
+        $roles = [
+            ['id' => 1, 'name' => 'Chef'],
+            ['id' => 2, 'name' => 'Shop'],
+            ['id' => 3, 'name' => 'Studio'],
+        ];
+    
+        // ส่งไปยัง View
+        return view('user/maincourse', compact('roles'));
+    });
+
         Route::get('admin/home',[AdminController::class,'user'])->name('admin.home');
 
         Route::get('admin/chefmanage',[AdminController::class,'chefmanage']);
@@ -78,29 +94,26 @@ Route::middleware(['auth'])->group(function () {
         //Test function
         Route::get('admin/test', [AdminController::class,'getRole']);
 
-        Route::get('user/main', function () {
-            // สร้าง Role เองเป็น Array
-            $roles = [
-                ['id' => 1, 'name' => 'Chef'],
-                ['id' => 2, 'name' => 'Shop'],
-                ['id' => 3, 'name' => 'Studio'],
-            ];
-        
-            // ส่งไปยัง View
-            return view('user.maincourse', compact('roles'));
+        //
+
+        Route::get('admin/checkchef', function () {
+            return view('admin/checkchef');
         });
 
-        Route::get('studio/main', function () {
-            // สร้าง Role เองเป็น Array
-            $roles = [
-                ['id' => 1, 'name' => 'Chef'],
-                ['id' => 2, 'name' => 'Shop'],
-                ['id' => 3, 'name' => 'Studio'],
-            ];
-        
-            // ส่งไปยัง View
-            return view('studio.main', compact('roles'));
+        Route::get('admin/checkshop', function () {
+            return view('admin/checkshop');
         });
-        
 
+        Route::get('admin/checkstudio', function () {
+            return view('admin/checkstudio');
+        });
+
+        Route::get('studio/main', [StudioController::class,'main'])->name('studio.main');
+
+
+        Route::get('course/main', [CoruseController::class,'main'])->name('course.main');
+
+        Route::get('user/profile', [UserController::class,'index'])->name('user.index');
+
+        Route::post('login/changerole', [LoginController::class,'changerole'])->name('login.changerole');
     });

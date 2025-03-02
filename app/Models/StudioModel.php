@@ -33,10 +33,6 @@ class StudioModel extends Model
         return DB::select("SELECT * FROM Studio WHERE name like '$keyword' or status like '$keyword'");
     }
 
-    public function getStudiosByStatus($status) {
-        return $this->where('status', $status)->findAll();
-    }
-
     public function getAvailableKitchens() {
         return $this->select('Studio.*, Studio_Kitchen.*')
                     ->join('Studio_Kitchen', 'Studio_Kitchen.idtable1 = Studio.idtable1')

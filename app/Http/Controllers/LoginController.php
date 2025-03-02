@@ -8,6 +8,7 @@ use App\Models\Account;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Support\Facades\Hash; // ✅ เพิ่มการนำเข้า Hash
 
+use Illuminate\Support\Facades\Session;
 class LoginController  extends Controller
 {
 
@@ -30,7 +31,17 @@ class LoginController  extends Controller
     {
        
         $credentials = $request->only('username', 'password');
-        $_SESSION['role'] = "user";
+        session()->put('role', 'user'); 
+        session()->put('allrole', [
+            ['id' => 1, 'name' => 'Chef'],
+            ['id' => 2, 'name' => 'Shop'],
+            ['id' => 3, 'name' => 'Studio'],
+            ['id' => 4, 'name' => 'user']
+        ]);
+
+       
+        
+        
 
         if (Auth::attempt($credentials))  {
             return response()->json([
@@ -61,6 +72,14 @@ class LoginController  extends Controller
     {
         auth()->logout();
         return redirect('/'); 
+    }
+
+    public function changerole(Request $request)
+    {
+        Session::put('role', $request->input('role'));
+
+        // Redirect ไปหน้า main/course
+        return redirect('/user/maincourse');
     }
 
     public function register(Request $request)
