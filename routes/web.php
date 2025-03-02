@@ -86,6 +86,18 @@ Route::middleware(['auth'])->group(function () {
 
         Route::get('admin/confirmstudio', [AdminController::class,'studioconfirm']);
 
+        Route::get('admin/checkchef', function () {
+            return view('admin/checkchef');
+        });
+
+        Route::get('admin/checkshop', function () {
+            return view('admin/checkshop');
+        });
+
+        Route::get('admin/checkstudio', function () {
+            return view('admin/checkstudio');
+        });
+
         Route::get('admin/edituser', function () {
             return view('admin/edituser');
         });
