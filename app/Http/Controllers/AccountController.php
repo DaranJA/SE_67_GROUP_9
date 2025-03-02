@@ -3,13 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\Account;
 use App\Models\AccountModel;
 use Illuminate\Http\Request;
 
 class AccountController extends Controller
 {
     function storeDataUser(Request $request) {
-        $request->validate([
+        $datauser = $request->validate([
             'username' => 'required',
             'phonenumber' => 'required',
             'email' => 'required',
@@ -19,32 +20,39 @@ class AccountController extends Controller
             'picture' => 'required',
             'description' => 'required',
         ]);
-        AccountModel::storeUser($request->username, 
-                                $request->phonenumber, 
-                                $request->email, 
-                                $request->password, 
-                                $request->fname, 
-                                $request->lname, 
-                                $request->picture, 
-                                $request->description);
+        Account::storeUser($datauser);
         //return redirect()->route('')->with('success','สมัครบัญชีสำเร็จแล้ว');
     }
 
-    public function update(Request $request, $id)
-    {
-        $request->validate([
-            'username' => 'required',
-            'phonenumber' => 'required',
-            'description' => 'required',
+    public function editUser($id) {
+        $datauser = Account::getUser($id);
+        //return view('',compact('datauser'));
+    }
+
+    public function update(Request $request, $id){
+        $datauser = $request->validate([
+            'username' => 'sometimes',
+            'phonenumber' => 'sometimes',
+            'description' => 'sometimes',
         ]);
   
-        AccountModel::updateUser($id, $request->username, $request->phonenumber, $request->description);
+        Account::updateUser($id, $datauser);
         //return redirect()->route('')->with('success', 'บัญชีได้รับอัปเดตแล้ว!');
     }
   
     public function destroy($id)
     {
-        AccountModel::deletePost($id);
+        Account::deleteUser($id);
         //return redirect()->route('')->with('success', 'บัญชีถูกลบแล้ว!');
+    }
+
+    //test function
+    public function getRole(){
+        $id = 1;
+        $user = Account::getUser($id);
+        $roles = $user->roles;
+        foreach($roles as $role){
+            echo $role->name;
+        }
     }
 }

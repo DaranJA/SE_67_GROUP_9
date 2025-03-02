@@ -26,7 +26,7 @@ class StudioModel extends Model
     }
 
     public function deleteStudio($id) {
-        return $this->delete($id);
+        return $this->destroy($id);
     }
 
     public static function searchStudios($keyword) {

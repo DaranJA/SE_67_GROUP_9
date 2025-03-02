@@ -1,5 +1,5 @@
 <?php
-
+/*
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -49,3 +49,4 @@ class AccountModel extends Model
         return DB::table('Account')->where('id', $id)->delete();
     }
 }
+*/

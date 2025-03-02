@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\Account;
 use App\Models\AccountModel;
 use App\Models\ChefModel;
 use App\Models\ShopModel;
@@ -11,6 +12,8 @@ use Illuminate\Http\Request;
 
 class AdminController extends Controller
 {
+    // Chef
+
     function chefmanage() {
         $dataChef = ChefModel::getAllChef();
         return view('admin.chefmanage', compact('dataChef'));
@@ -20,6 +23,8 @@ class AdminController extends Controller
         $dataChef = ChefModel::searchChef('pending');
         return view('admin.confirmchef',compact('dataChef'));
     }
+
+    // Shop
 
     function shopmanage() {
         $dataShop = ShopModel::getAllShop();
@@ -31,6 +36,8 @@ class AdminController extends Controller
         return view('admin.confirmshop',compact('dataShop'));
     }
 
+    // Studio
+
     function studiomanage() {
         $dataStudio = StudioModel::getAllStudios();
         return view('admin.studiomanage',compact('dataStudio'));
@@ -41,48 +48,50 @@ class AdminController extends Controller
         return view('admin.confirmstudio',compact('dataStudio'));
     }
 
+    // User
+
     function user() {
-        $dataUser = AccountModel::getAllUser();
+        $dataUser = Account::getAllUser();
         return view('admin.home',compact('dataUser'));
     }
 
-    function storeDataUser(Request $request) {
-        $request->validate([
-            'username' => 'required',
-            'phonenumber' => 'required',
-            'email' => 'required',
-            'password' => 'required',
-            'fname' => 'required',
-            'lname' => 'required',
-            'picture' => 'required',
-            'description' => 'required',
-        ]);
-        AccountModel::storeUser($request->username, 
-                                $request->phonenumber, 
-                                $request->email, 
-                                $request->password, 
-                                $request->fname, 
-                                $request->lname, 
-                                $request->picture, 
-                                $request->description);
-        return redirect()->route('admin.home')->with('success','ข้อมูลของผู้ใช้งานถูกบันทึกเรียบร้อยแล้ว');
+    public function editUser($id) {
+        $datauser = Account::getUser($id);
+        return view('admin.edituser',compact('datauser'));
     }
 
-    public function update(Request $request, $id)
+    public function updateUser(Request $request, $id)
     {
-        $request->validate([
+        // ตรวจสอบค่าที่รับมา
+        $datauser = $request->validate([
             'username' => 'required',
             'phonenumber' => 'required',
-            'description' => 'required',
+            'description' => 'nullable',
         ]);
-  
-        AccountModel::updateUser($id, $request->username, $request->phonenumber, $request->description);
-        return redirect()->route('admin.home')->with('success', 'โพสต์ถูกอัปเดตแล้ว!');
+
+        // อัปเดตข้อมูลผู้ใช้
+        $updatedUser = Account::updateUser($id, $datauser);
+
+        if ($updatedUser) {
+            return redirect()->route('admin.home')->with('success', 'บัญชีได้รับการอัปเดตแล้ว!');
+        }
+
+        return back()->withErrors(['msg' => 'ไม่สามารถอัปเดตข้อมูลได้']);
     }
   
     public function destroy($id)
     {
-        AccountModel::deletePost($id);
-        return redirect()->route('admin.home')->with('success', 'โพสต์ถูกลบแล้ว!');
+        Account::deleteUser($id);
+        return redirect()->route('admin.home')->with('success', 'บัญชีถูกลบแล้ว!');
+    }
+    
+    //test function 
+    public function getRole(){
+        $id = 1;
+        $user = Account::getUser($id);
+        $roles = $user->roles;
+        foreach($roles as $role){
+            echo $role->name." ";
+        }
     }
 }

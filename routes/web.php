@@ -70,9 +70,13 @@ Route::middleware(['auth'])->group(function () {
 
         Route::get('admin/confirmstudio', [AdminController::class,'studioconfirm']);
 
-        Route::get('admin/edituser', function () {
-            return view('admin/edituser');
-        });
+        Route::get('admin/edituser/{id}', [AdminController::class,'editUser'])->name('admin.edituser');
+        
+        Route::post('admin/updateuser/{id}', [AdminController::class, 'updateUser'])->name('admin.updateuser');
+
+
+        //Test function
+        Route::get('admin/test', [AdminController::class,'getRole']);
 
         Route::get('user/main', function () {
             // สร้าง Role เองเป็น Array
