@@ -11,18 +11,27 @@
             @foreach ($studio->kitchens as $kitchen)
                 <div class="bg-white rounded-lg shadow-md p-4">
                     <!-- รูปภาพ Swiper -->
-                    <div class="w-full h-40 overflow-hidden rounded-lg">
-                        <div class="swiper kitchenSwiper-{{ $kitchen->idStudio_Kitchen }}">
-                            <div class="swiper-wrapper">
-                                @foreach ($kitchen->pictures as $picture)
-                                    <div class="swiper-slide">
-                                        <img src="{{ asset('storage/' . $picture->picture) }}" class="w-full h-full object-cover rounded-lg">
-                                    </div>
-                                @endforeach
-                            </div>
-                            <div class="swiper-pagination"></div>
+                    <div class="w-full h-auto overflow-hidden rounded-lg relative">
+                    <div class="swiper kitchenSwiper-{{ $kitchen->idStudio_Kitchen }}">
+                        <div class="swiper-wrapper">
+                            @foreach ($kitchen->pictures as $picture)
+                                <div class="swiper-slide flex justify-center items-center">
+                                    <img src="{{ asset('storage/' . $picture->picture) }}" 
+                                        class="w-full h-64 object-cover rounded-lg">
+                                </div>
+                            @endforeach
                         </div>
+
+                        <!-- Pagination -->
+                        <div class="swiper-pagination"></div>
+
+                        <!-- แสดงปุ่มเลื่อนเฉพาะเมื่อมีมากกว่า 1 รูป -->
+                        @if($kitchen->pictures->count() > 1)
+                            <div class="swiper-button-prev prev-{{ $kitchen->idStudio_Kitchen }}"></div>
+                            <div class="swiper-button-next next-{{ $kitchen->idStudio_Kitchen }}"></div>
+                        @endif
                     </div>
+                </div>
 
                     <!-- รายละเอียดห้องครัว -->
                     <h2 class="text-lg font-semibold">{{ $kitchen->roomname }}</h2>
@@ -84,4 +93,73 @@
 </div>
 
 </body>
+<!-- CSS ปรับปุ่ม Swiper -->
+
+        <style>
+            .swiper-button-prev,
+        .swiper-button-next {
+            background-color: rgba(0, 0, 0, 0.5); /* สีพื้นหลังโปร่งแสง */
+            color: white !important; /* สีของลูกศร */
+            border-radius: 50%; /* ทำให้เป็นวงกลม */
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            transition: background 0.3s;
+        }
+
+        .swiper-button-prev:hover,
+        .swiper-button-next:hover {
+            background-color: rgba(0, 0, 0, 0.8); /* เปลี่ยนสีเมื่อ hover */
+        }
+
+        /* ป้องกันปุ่มเลื่อนถูกบัง */
+        .swiper-button-prev {
+            left: 10px !important;
+        }
+
+        .swiper-button-next {
+            right: 10px !important;
+        }
+        </style>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+    setTimeout(() => {
+        document.querySelectorAll(".swiper").forEach((swiperElement) => {
+            let nextBtn = swiperElement.parentElement.querySelector(".swiper-button-next");
+            let prevBtn = swiperElement.parentElement.querySelector(".swiper-button-prev");
+
+            console.log("Checking Swiper for:", swiperElement, nextBtn, prevBtn);
+
+            if (swiperElement && nextBtn && prevBtn) {
+                new Swiper(swiperElement, {
+                    slidesPerView: 1,
+                    spaceBetween: 10,
+                    loop: true,
+                    autoplay: {
+                        delay: 5000,
+                        disableOnInteraction: false
+                    },
+                    navigation: {
+                        nextEl: nextBtn,
+                        prevEl: prevBtn,
+                    },
+                    pagination: {
+                        el: swiperElement.querySelector(".swiper-pagination"),
+                        clickable: true,
+                    },
+                });
+
+                console.log("Swiper initialized successfully!");
+            } else {
+                console.error("Swiper elements missing for:", swiperElement);
+            }
+        });
+    }, 100);
+});
+
+</script>
+
 @endsection

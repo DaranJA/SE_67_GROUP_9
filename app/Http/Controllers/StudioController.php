@@ -3,20 +3,22 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use App\Models\StudioModel;
 use App\Models\StudioKitchenModel;
 use App\Models\EquipmentModel;
+use App\Models\StudioPictureModel;
 
 class StudioController extends Controller
-{
+{   
     public function index()
-{
-    $studios = StudioModel::whereHas('kitchens')
-            ->with(['kitchens.equipments'])
-            ->get();
+    {
+        $studios = StudioModel::whereHas('kitchens')
+                ->with(['kitchens.equipments'])
+                ->get();
 
-    return view('studio/main', compact('studios'));
-}
+        return view('studio/main', compact('studios'));
+    }
     
     public function detail($id)
     {
@@ -71,11 +73,19 @@ class StudioController extends Controller
     // แสดงหน้าแก้ไข
     public function edit($id)
     {
-        $studio = StudioModel::with(['kitchens.pictures'])->findOrFail($id);
+        // ดึง Studio_Kitchen พร้อมรูปภาพที่เกี่ยวข้อง
+        $kitchen = StudioKitchenModel::with('pictures')->where('idStudio_Kitchen', $id)->firstOrFail();
+        
+        // ดึง Studio ที่เกี่ยวข้อง
+        $studio = StudioModel::where('idtable1', $kitchen->idtable1)->firstOrFail();
+        
         $allEquipments = EquipmentModel::all(); // ดึงอุปกรณ์ทั้งหมด
 
-        return view('studio.editstudio', compact('studio', 'allEquipments'));
+        return view('studio.editstudio', compact('studio', 'allEquipments', 'kitchen'));
     }
+
+
+
     public function uploadPicture(Request $request, $id)
     {
         $request->validate([
@@ -84,10 +94,11 @@ class StudioController extends Controller
 
         if ($request->hasFile('images')) {
             foreach ($request->file('images') as $image) {
-                $path = $image->store('uploads', 'public'); // อัปโหลดไปที่ storage/app/public/uploads
+                // อัปโหลดไปที่ storage/app/public/uploads/
+                $path = $image->store('uploads', 'public');
 
-                // บันทึก path ลงในตาราง Studio_Picture
-                StudioPicture::create([
+                // บันทึกลงในฐานข้อมูล
+                StudioPictureModel::create([
                     'idStudio_Kitchen' => $id,
                     'picture' => $path,
                 ]);
@@ -96,51 +107,79 @@ class StudioController extends Controller
 
         return redirect()->back()->with('success', 'อัปโหลดรูปภาพสำเร็จ!');
     }
+
+
     
     // อัปเดตข้อมูลสตูดิโอ
     public function update(Request $request, $id)
     {
-        $studio = StudioModel::findOrFail($id);
+        $kitchen = StudioKitchenModel::findOrFail($id);
+        $studio = StudioModel::where('idtable1', $kitchen->idtable1)->firstOrFail();
 
         $request->validate([
-            'name' => 'required|string|max:255',
+            'roomname' => 'required|string|max:255',
             'location' => 'required|string|max:255',
-            'images.*' => 'image|mimes:jpeg,png,jpg,gif|max:2048',
+            'capacity' => 'required|integer|min:1',
+            'halfdayprice' => 'required|numeric|min:0',
+            'fulldayprice' => 'required|numeric|min:0',
+            'equipments' => 'array',
         ]);
 
-        // อัปเดตชื่อและที่ตั้ง
+        // อัปเดตข้อมูล Studio
         $studio->update([
-            'name' => $request->name,
             'location' => $request->location,
         ]);
 
-        // จัดการการอัปโหลดรูปใหม่
-        if ($request->hasFile('images')) {
-            foreach ($request->file('images') as $image) {
-                $path = $image->store('uploads', 'public');
-
-                // บันทึก path ลงในตาราง Studio_Picture
-                StudioPicture::create([
-                    'idStudio_Kitchen' => $studio->idtable1,
-                    'picture' => $path,
-                ]);
-            }
-        }
+        // อัปเดตข้อมูล Studio_Kitchen
+        $kitchen->update([
+            'roomname' => $request->roomname,
+            'capacity' => $request->capacity,
+            'halfdayprice' => $request->halfdayprice,
+            'fulldayprice' => $request->fulldayprice,
+        ]);
 
         // อัปเดตอุปกรณ์ที่เลือก
         if ($request->has('equipments')) {
-            $studio->equipments()->sync($request->equipments); // อัปเดตอุปกรณ์ที่เลือก
+            $kitchen->equipments()->sync($request->equipments);
+        } else {
+            $kitchen->equipments()->detach(); // ถ้าไม่ได้เลือกอะไร ให้ลบทั้งหมด
         }
 
-        return redirect()->route('studio.myStudios')->with('success', 'อัปเดตสำเร็จ');
+        return redirect()->route('studio.myKitchens')->with('success', 'อัปเดตสตูดิโอสำเร็จ');
+    }
+
+    public function addEquipment(Request $request)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255|unique:Equipment,name',
+            'size' => 'nullable|string|max:255',
+        ]);
+
+        // เพิ่มอุปกรณ์ใหม่ลงฐานข้อมูล
+        $equipment = EquipmentModel::create([
+            'name' => $request->name,
+            'size' => $request->size,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'เพิ่มอุปกรณ์ใหม่สำเร็จ!',
+            'equipment' => [
+                'idEquipment' => $equipment->idEquipment,
+                'name' => $equipment->name,
+                'size' => $equipment->size,
+            ]
+        ]);
     }
 
     public function deletePicture($id)
     {
-        $picture = StudioPicture::findOrFail($id);
-        
+        $picture = StudioPictureModel::findOrFail($id); // Model ชื่อ StudioPicture ไม่ใช่ StudioPictureModel
+
         // ลบไฟล์จาก storage
-        Storage::disk('public')->delete($picture->picture);
+        if (Storage::disk('public')->exists($picture->picture)) {
+            Storage::disk('public')->delete($picture->picture);
+        }
 
         // ลบข้อมูลออกจากฐานข้อมูล
         $picture->delete();

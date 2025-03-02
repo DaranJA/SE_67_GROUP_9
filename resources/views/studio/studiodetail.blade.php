@@ -8,7 +8,7 @@
 
     <div class="bg-white rounded-lg shadow-md p-6">
         <!-- รูปภาพ Swiper -->
-        <div class="w-full h-64 overflow-hidden rounded-lg mb-4">
+        <div class="w-full h-auto overflow-hidden rounded-lg mb-4">
             <div class="swiper kitchenSwiper-{{ $kitchen->idStudio_Kitchen }}">
                 <div class="swiper-wrapper">
                     @foreach ($kitchen->pictures as $picture)
@@ -61,15 +61,40 @@
 
 <script>
     document.addEventListener("DOMContentLoaded", function () {
-        new Swiper(".kitchenSwiper-{{ $kitchen->idStudio_Kitchen }}", {
-            slidesPerView: 1,
-            spaceBetween: 10,
-            pagination: {
-                el: ".swiper-pagination",
-                clickable: true,
-            },
+    setTimeout(() => {
+        document.querySelectorAll(".swiper").forEach((swiperElement) => {
+            let nextBtn = swiperElement.parentElement.querySelector(".swiper-button-next");
+            let prevBtn = swiperElement.parentElement.querySelector(".swiper-button-prev");
+
+            console.log("Checking Swiper for:", swiperElement, nextBtn, prevBtn);
+
+            if (swiperElement && nextBtn && prevBtn) {
+                new Swiper(swiperElement, {
+                    slidesPerView: 1,
+                    spaceBetween: 10,
+                    loop: true,
+                    autoplay: {
+                        delay: 5000,
+                        disableOnInteraction: false
+                    },
+                    navigation: {
+                        nextEl: nextBtn,
+                        prevEl: prevBtn,
+                    },
+                    pagination: {
+                        el: swiperElement.querySelector(".swiper-pagination"),
+                        clickable: true,
+                    },
+                });
+
+                console.log("Swiper initialized successfully!");
+            } else {
+                console.error("Swiper elements missing for:", swiperElement);
+            }
         });
-    });
+    }, 100);
+});
+
 </script>
 
 </body>

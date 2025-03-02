@@ -5,23 +5,20 @@ use Illuminate\Support\Facades\DB;
 
 class StudioPictureModel extends Model
 {
-    protected $table = 'Studio_picture';
-    protected $primaryKey = 'idStudio_Picture';
-    public $timestamps = false;
+    protected $table = 'Studio_picture'; // ตั้งชื่อตาราง
+    protected $primaryKey = 'idStudio_picture'; // กำหนดชื่อ primary key ให้ตรงกับฐานข้อมูล
+    public $timestamps = false; // ปิด timestamps ถ้าไม่มีในตาราง
 
-    protected $fillable = [
-        'picture',
-        'idStudio_Kitchen'
-    ];
+    protected $fillable = ['idStudio_Kitchen', 'picture'];
 
-    // เชื่อมกับ StudioKitchen
+    // เชื่อมกับ Studio_Kitchen
     public function kitchen()
     {
         return $this->belongsTo(StudioKitchenModel::class, 'idStudio_Kitchen');
     }
-
+    
     public static function getAll() {
-        return DB::table('Studio_Picture')
+        return DB::table('Studio_picture')
             ->join('Studio_Kitchen', 'Studio_Kitchen.idStudio_Kitchen', '=', 'Studio_Picture.idStudio_Kitchen')
             ->select('Studio_Picture.*', 'Studio_Kitchen.roomname')
             ->get();
