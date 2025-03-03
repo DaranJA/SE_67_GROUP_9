@@ -108,7 +108,7 @@
         }
 
         function goToLogin() {
-            window.location.href = '/form_login';
+            window.location.href = '/login.form_login';
         }
     </script>
 

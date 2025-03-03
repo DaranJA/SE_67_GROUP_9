@@ -9,6 +9,9 @@ use Illuminate\Auth\Events\Logout;
 use Illuminate\Support\Facades\Hash; // ✅ เพิ่มการนำเข้า Hash
 
 use Illuminate\Support\Facades\Session;
+use NunoMaduro\Collision\Contracts\Writer;
+use PhpParser\Node\Expr\BinaryOp\Equal;
+
 class LoginController  extends Controller
 {
 
@@ -31,32 +34,40 @@ class LoginController  extends Controller
     {
        
         $credentials = $request->only('username', 'password');
-        session()->put('role', 'user'); 
+     
         session()->put('allrole', [
             ['id' => 1, 'name' => 'Chef'],
             ['id' => 2, 'name' => 'Shop'],
             ['id' => 3, 'name' => 'Studio'],
-            ['id' => 4, 'name' => 'user']
+            ['id' => 4, 'name' => 'User']
         ]);
 
-       
-        
-        
-
         if (Auth::attempt($credentials))  {
-            return response()->json([
-                'status' => 'success',
-                'message' => 'Authenticated',
-                'redirect' => url('/admin/home')
-            ]);
-        }
-
-        return response()->json([
-            'status' => 'error',
-            'message' => 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง'
-        ], 401);
+            $user = Auth::user();
+           
+            if ($user->isAdmin)
+            {
+                session()->put('role', 'Admin'); 
+                return response()->json([
+                    'status' => 'success',
+                    'message' => 'Authenticated',
+                    'redirect' => url('/admin/home')
+                ]);
+            }
+            else{
+                session()->put('role', 'User'); 
+                return response()->json([
+                    'status' => 'success',
+                    'message' => 'Authenticated',
+                    'redirect' => url('/user/maincourse')
+                ]);
+            }
     }
-
+    return response()->json([
+        'status' => 'error',
+        'message' => 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง'
+    ], 401);
+    }
 
     public function form_login()
     {
@@ -94,7 +105,7 @@ class LoginController  extends Controller
         $company->email = $request->email;
         $company->phonenumber = $request->phonenumber;
         $company->save();
-        return redirect('/user.main'); 
+        return redirect('/'); 
     }
     
     

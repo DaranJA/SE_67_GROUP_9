@@ -6,6 +6,8 @@ use App\Http\Controllers\LoginController;
 use App\Http\Controllers\CoruseController;
 use App\Http\Controllers\StudioController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\ShopController;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -110,6 +112,10 @@ Route::middleware(['auth'])->group(function () {
         Route::get('user/profile', [UserController::class,'index'])->name('user.index');
 
         Route::post('login/changerole', [LoginController::class,'changerole'])->name('login.changerole');
+
+        Route::get('user/mainshop', [ShopController::class,'mainshop'])->name('user.mainshop');
+
+        Route::get('shop/main', [ShopController::class,'main'])->name('shop.main');
 
        
 
