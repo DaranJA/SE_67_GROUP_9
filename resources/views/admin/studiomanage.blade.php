@@ -45,8 +45,8 @@
                                 <th class="p-3 border">name</th>
                                 <th class="p-3 border">pic_idcard</th>
                                 <th class="p-3 border">pic_dbd</th>
-                                <th class="p-3 border">status</th>
                                 <th class="p-3 border">description_status</th>
+                                <th class="p-3 border">status</th>
                             </tr>
                         </thead>
                         <tbody>

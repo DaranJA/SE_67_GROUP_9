@@ -36,6 +36,11 @@
         <!-- เนื้อหาหลัก -->
         <div class="flex-1 p-6">
             <div class="bg-white p-6 rounded-lg shadow">
+                @if(session('success'))
+                <div class="bg-green-500 text-white p-3 rounded-md mb-4">
+                    {{ session('success') }}
+                </div>
+                @endif
                 <h2 class="text-2xl font-semibold mb-4">รายชื่อเชฟ</h2>
                 <div class="overflow-x-auto">
                     <table class="w-full border-collapse bg-white border border-gray-300 rounded-lg">
@@ -69,7 +74,7 @@
                                     </span>
                                 </td>
                                 <td class="p-3 border">
-                                    <a href="{{ url('admin/checkchef') }}" 
+                                    <a href="{{ route('admin.checkchef', ['idChef' => $chef->idChef, 'idAccount' => $chef->idAccount]) }}" 
                                        class="bg-yellow-500 text-white px-3 py-1 rounded hover:bg-yellow-600 transition">ตรวจสอบ</a>
                                 </td>
                             </tr>

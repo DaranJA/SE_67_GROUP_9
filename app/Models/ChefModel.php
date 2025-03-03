@@ -12,6 +12,7 @@ class ChefModel extends Model
     protected $table = 'Chef'; // เชื่อมกับตาราง Chef
     protected $primaryKey = 'idChef';
     protected $fillable = ['name','pic_idcard','pic_certificate','status','description_status']; // ระบุคอลัมน์ที่แก้ไขได้
+    public $timestamps = false; 
 
     public static function getAllChef() {
         return DB::table('Chef')->get();

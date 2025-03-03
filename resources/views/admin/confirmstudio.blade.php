@@ -36,6 +36,11 @@
         <!-- เนื้อหาหลัก -->
         <div class="flex-1 p-6">
             <div class="bg-white p-6 rounded-lg shadow">
+                @if(session('success'))
+                <div class="bg-green-500 text-white p-3 rounded-md mb-4">
+                    {{ session('success') }}
+                </div>
+                @endif
                 <h2 class="text-2xl font-semibold mb-4">รายชื่อสตูดิโอ</h2>
                 <div class="overflow-x-auto">
                     <table class="w-full border-collapse bg-white border border-gray-300 rounded-lg">
@@ -45,8 +50,8 @@
                                 <th class="p-3 border">name</th>
                                 <th class="p-3 border">pic_idcard</th>
                                 <th class="p-3 border">pic_dbd</th>
-                                <th class="p-3 border">status</th>
                                 <th class="p-3 border">description_status</th>
+                                <th class="p-3 border">status</th>
                                 <th class="p-3 border">ตรวจสอบ</th>
                             </tr>
                         </thead>
@@ -69,7 +74,7 @@
                                     </span>
                                 </td>
                                 <td class="p-3 border">
-                                    <a href="{{ url('admin/checkstudio') }}" 
+                                    <a href="{{ route('admin.checkstudio', ['idStudio' => $studio->idtable1, 'idAccount' => $studio->idAccount]) }}" 
                                        class="bg-yellow-500 text-white px-3 py-1 rounded hover:bg-yellow-600 transition">ตรวจสอบ</a>
                                 </td>
                             </tr>

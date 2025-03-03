@@ -9,6 +9,7 @@ use App\Models\ChefModel;
 use App\Models\ShopModel;
 use App\Models\StudioModel;
 use Illuminate\Http\Request;
+use Psy\VersionUpdater\Checker;
 
 class AdminController extends Controller
 {
@@ -24,6 +25,27 @@ class AdminController extends Controller
         return view('admin.confirmchef',compact('dataChef'));
     }
 
+    function verifyChef($idChef, $idAccount) {
+        $dataChef = ChefModel::getChef($idChef);
+        $dataUser = Account::getUser($idAccount);
+        return view('admin.checkchef',compact('dataChef', 'dataUser'));
+    }
+
+    function updateChefStatus(Request $request, $id) {
+        $dataChef = $request->validate([
+            'status' => 'required',
+            'description_status' => 'nullable'
+        ]);
+
+        $updatedChef = ChefModel::updateChef($id, $dataChef);
+
+        if ($updatedChef) {
+            return redirect()->route('admin.chefmanage')->with('success', 'สถานะของเชฟได้รับการอัปเดตแล้ว!');
+        }
+
+        return back()->withErrors(['msg' => 'ไม่สามารถอัปเดตสถานะได้']);
+    }
+
     // Shop
 
     function shopmanage() {
@@ -36,6 +58,27 @@ class AdminController extends Controller
         return view('admin.confirmshop',compact('dataShop'));
     }
 
+    function verifyShop($idShop, $idAccount) {
+        $dataShop = ShopModel::getShop($idShop);
+        $dataUser = Account::getUser($idAccount);
+        return view('admin.checkshop',compact('dataShop', 'dataUser'));
+    }
+
+    function updateShopStatus(Request $request, $id) {
+        $dataShop = $request->validate([
+            'status' => 'required',
+            'description_status' => 'nullable'
+        ]);
+
+        $updatedShop = ShopModel::updateShop($id, $dataShop);
+
+        if ($updatedShop) {
+            return redirect()->route('admin.shopmanage')->with('success', 'สถานะของร้านค้าได้รับการอัปเดตแล้ว!');
+        }
+
+        return back()->withErrors(['msg' => 'ไม่สามารถอัปเดตสถานะได้']);
+    }
+
     // Studio
 
     function studiomanage() {
@@ -46,6 +89,27 @@ class AdminController extends Controller
     function studioconfirm() {
         $dataStudio = StudioModel::searchStudios('pending');
         return view('admin.confirmstudio',compact('dataStudio'));
+    }
+
+    function verifyStudio($idStudio, $idAccount) {
+        $dataStudio = StudioModel::getStudio($idStudio);
+        $dataUser = Account::getUser($idAccount);
+        return view('admin.checkstudio',compact('dataStudio', 'dataUser'));
+    }
+
+    function updateStudioStatus(Request $request, $id) {
+        $dataStudio = $request->validate([
+            'status' => 'required',
+            'description_status' => 'nullable'
+        ]);
+
+        $updatedStudio = StudioModel::updateStudio($id, $dataStudio);
+
+        if ($updatedStudio) {
+            return redirect()->route('admin.studiomanage')->with('success', 'สถานะของสตูดิโอได้รับการอัปเดตแล้ว!');
+        }
+
+        return back()->withErrors(['msg' => 'ไม่สามารถอัปเดตสถานะได้']);
     }
 
     // User

@@ -119,44 +119,51 @@
             <img src="profile-placeholder.png" alt="Profile Picture" class="profile-pic">
             <div>
                 <div class="form-group">
-                    <label>ชื่อ-นามสกุล</label>
-                    <span class="info-box">ณรงค์ชัย ทองหล่อ</span>
+                    <label>ชื่อ</label>
+                    <span class="info-box">{{ $dataUser->fname }}</span>
+                </div>
+                <div class="form-group">
+                    <label>นามสกุล</label>
+                    <span class="info-box">{{ $dataUser->lname }}</span>
                 </div>
                 <div class="form-group">
                     <label>อีเมล</label>
-                    <span class="info-box">phu@gmail.com</span>
+                    <span class="info-box">{{ $dataUser->email }}</span>
                 </div>
                 <div class="form-group">
                     <label>เบอร์โทร</label>
-                    <span class="info-box">062xxxxxxx</span>
+                    <span class="info-box">{{ $dataUser->phonenumber }}</span>
                 </div>
                 <div class="form-group">
                     <label>นามปากกา</label>
-                    <span class="info-box">phumee6969</span>
+                    <span class="info-box">{{ $dataChef->name }}</span>
                 </div>
             </div>
         </div>
 
         <div class="form-group">
-            <div class="image-box">รูปถ่าย<br>ID-Card</div>
-            <div class="image-box">รูปถ่าย<br>Certificate</div>
+            <div class="image-box">{{ $dataChef->pic_idcard }}</div>
+            <div class="image-box">{{ $dataChef->pic_certificate }}</div>
             <div class="form-group">
                 <label>คำอธิบาย</label>
                 <textarea name="description" rows="3" class="form-control"></textarea>
             </div>            
         </div>
 
-        <div class="status-dropdown">
-            <label for="status">เลือกสถานะ: </label>
-            <select id="status">
-                <option value="complete">Complete</option>
-                <option value="decline">Decline</option>
-            </select>
-        </div>
+        <form action="{{ route('admin.updateChefStatus', $dataChef->idChef) }}" method="POST" enctype="multipart/form-data">
+            @csrf
+            <div class="status-dropdown">
+                <label for="status">เลือกสถานะ: </label>
+                <select id="status" name="status">
+                    <option value="complete">Complete</option>
+                    <option value="decline">Decline</option>
+                </select>
+            </div>
 
-        <div class="btn-group">
-            <button class="btn approve-btn" onclick="location.href='/admin/confirmchef'">Confirm</button>
-        </div>
+            <div class="btn-group">
+                <button type="submit" class="btn approve-btn">Confirm</button>
+            </div>
+        </form>
     </div>
 </body>
 </html>

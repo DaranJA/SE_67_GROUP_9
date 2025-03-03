@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!-- <!DOCTYPE html>
 <html lang="th">
 <head>
     <meta charset="UTF-8">
@@ -79,7 +79,7 @@
     </div>
 
     <form action="{{ route('admin.updateuser', $datauser->idAccount) }}" method="POST" enctype="multipart/form-data">
-        @csrf <!-- ต้องใส่เพื่อป้องกัน CSRF -->
+        @csrf
         <div class="container">
             <h2>แก้ไขโปรไฟล์</h2>
             <img src="profile-placeholder.png" alt="Profile Picture" class="profile-pic">
@@ -106,4 +106,4 @@
         </div>
     </form>
 </body>
-</html>
+</html> -->

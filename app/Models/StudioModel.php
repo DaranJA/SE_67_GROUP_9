@@ -7,22 +7,28 @@ class StudioModel extends Model
 {
     protected $table = 'Studio';
     protected $primaryKey = 'idtable1';
-    protected $allowedFields = ['name', 'pic_idcard', 'pic_dbd', 'status', 'description_status', 'idAccount'];
+    protected $fillable = ['name', 'pic_idcard', 'pic_dbd', 'status', 'description_status', 'idAccount'];
+    public $timestamps = false; 
 
     public static function getAllStudios() {
         return DB::table('Studio')->get();
     }
 
-    public function getStudio($id) {
-        return $this->find($id);
+    public static function getStudio($id) {
+        return self::find($id);
     }
 
-    public function createStudio($data) {
-        return $this->insert($data);
+    public static function createStudio($data) {
+        return self::create($data);
     }
 
-    public function updateStudio($id, $data) {
-        return $this->update($id, $data);
+    public static function updateStudio($id, $data) {
+            $shop = self::find($id);
+            if ($shop) {
+                $shop->update($data);
+                return $shop;
+            }
+            return null;
     }
 
     public function deleteStudio($id) {

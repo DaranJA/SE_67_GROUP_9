@@ -34,6 +34,10 @@
                 class="w-full text-left py-3 px-4 bg-red-700 hover:bg-red-600 rounded-lg shadow-md transition">
                 ระบบจัดการสตูดิโอ
             </button>
+            <button onclick="location.href='/'" 
+                class="w-full text-left py-3 px-4 bg-red-700 hover:bg-red-600 rounded-lg shadow-md transition">
+                ออกจากระบบ
+            </button>
         </div>
 
 

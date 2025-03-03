@@ -81,26 +81,23 @@ Route::middleware(['auth'])->group(function () {
         Route::delete('admin/deleteuser/{id}', [AdminController::class, 'destroy'])->name('admin.deleteuser');
 
         //chef
-        Route::get('admin/chefmanage',[AdminController::class,'chefmanage']);
-        Route::get('admin/confirmchef', [AdminController::class,'chefconfirm']);
-        Route::get('admin/checkchef', function () {
-            return view('admin/checkchef');
-        });
+        Route::get('admin/chefmanage',[AdminController::class,'chefmanage'])->name('admin.chefmanage');
+        Route::get('admin/confirmchef', [AdminController::class,'chefconfirm'])->name('admin.confirmchef');
+        Route::get('admin/checkchef/{idChef}/{idAccount}', [AdminController::class, 'verifyChef'])->name('admin.checkchef');
+        Route::post('admin/updateChefStatus/{id}', [AdminController::class, 'updateChefStatus'])->name('admin.updateChefStatus');
+
 
         //shop
-        Route::get('admin/shopmanage',[AdminController::class,'shopmanage']);
-        Route::get('admin/confirmshop', [AdminController::class,'shopconfirm']);
-        Route::get('admin/checkshop', function () {
-            return view('admin/checkshop');
-        });
+        Route::get('admin/shopmanage',[AdminController::class,'shopmanage'])->name('admin.shopmanage');
+        Route::get('admin/confirmshop', [AdminController::class,'shopconfirm'])->name('admin.confirmshop');
+        Route::get('admin/checkshop/{idShop}/{idAccount}', [AdminController::class, 'verifyShop'])->name('admin.checkshop');
+        Route::post('admin/updateShopStatus/{id}', [AdminController::class, 'updateShopStatus'])->name('admin.updateShopStatus');
 
         //studio
-        Route::get('admin/studiomanage',[AdminController::class,'studiomanage']);
-        Route::get('admin/confirmstudio', [AdminController::class,'studioconfirm']);
-        Route::get('admin/checkstudio', function () {
-            return view('admin/checkstudio');
-        });
-        
+        Route::get('admin/studiomanage',[AdminController::class,'studiomanage'])->name('admin.studiomanage');
+        Route::get('admin/confirmstudio', [AdminController::class,'studioconfirm'])->name('admin.confirmstudio');
+        Route::get('admin/checkstudio/{idStudio}/{idAccount}', [AdminController::class, 'verifyStudio'])->name('admin.checkstudio');
+        Route::post('admin/updateStudioStatus/{id}', [AdminController::class, 'updateStudioStatus'])->name('admin.updateStudioStatus');
 
         //Test function
         Route::get('admin/test', [AdminController::class,'getRole']);
