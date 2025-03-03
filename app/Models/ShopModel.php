@@ -17,7 +17,34 @@ class ShopModel extends Model
         return DB::table('Shop')->get();
     }
 
+    public static function getShop($id){
+        return self::find($id);
+    }
+
+    public static function storeShop($data){
+        return self::create($data);
+    }
+
     public static function searchShop($keyword) {
         return DB::select("SELECT * FROM Shop WHERE name like '$keyword' or status like '$keyword'");
+    }
+
+    public static function updateShop($id, $data)
+    {
+        $shop = self::find($id);
+        if ($shop) {
+            $shop->update($data);
+            return $shop;
+        }
+        return null;
+    }
+
+    public static function deleteShop($id)
+    {
+        $shop = self::find($id);
+        if ($shop) {
+            return $shop->delete();
+        }
+        return false;    
     }
 }

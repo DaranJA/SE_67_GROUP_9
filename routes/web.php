@@ -74,42 +74,38 @@ Route::middleware(['auth'])->group(function () {
         return view('user/maincourse', compact('roles'));
     });
 
+        // user
         Route::get('admin/home',[AdminController::class,'user'])->name('admin.home');
-
-        Route::get('admin/chefmanage',[AdminController::class,'chefmanage']);
-
-        Route::get('admin/shopmanage',[AdminController::class,'shopmanage']);
-
-        Route::get('admin/studiomanage',[AdminController::class,'studiomanage']);
-
-        Route::get('admin/confirmchef', [AdminController::class,'chefconfirm']);
-
-        Route::get('admin/confirmshop', [AdminController::class,'shopconfirm']);
-
-        Route::get('admin/confirmstudio', [AdminController::class,'studioconfirm']);
-
         Route::get('admin/edituser/{id}', [AdminController::class,'editUser'])->name('admin.edituser');
-        
         Route::post('admin/updateuser/{id}', [AdminController::class, 'updateUser'])->name('admin.updateuser');
-
         Route::delete('admin/deleteuser/{id}', [AdminController::class, 'destroy'])->name('admin.deleteuser');
 
-        //Test function
-        Route::get('admin/test', [AdminController::class,'getRole']);
-
-        //
-
+        //chef
+        Route::get('admin/chefmanage',[AdminController::class,'chefmanage']);
+        Route::get('admin/confirmchef', [AdminController::class,'chefconfirm']);
         Route::get('admin/checkchef', function () {
             return view('admin/checkchef');
         });
 
+        //shop
+        Route::get('admin/shopmanage',[AdminController::class,'shopmanage']);
+        Route::get('admin/confirmshop', [AdminController::class,'shopconfirm']);
         Route::get('admin/checkshop', function () {
             return view('admin/checkshop');
         });
 
+        //studio
+        Route::get('admin/studiomanage',[AdminController::class,'studiomanage']);
+        Route::get('admin/confirmstudio', [AdminController::class,'studioconfirm']);
         Route::get('admin/checkstudio', function () {
             return view('admin/checkstudio');
         });
+        
+
+        //Test function
+        Route::get('admin/test', [AdminController::class,'getRole']);
+
+        
 
         Route::get('studio/main', [StudioController::class,'main'])->name('studio.main');
 

@@ -16,7 +16,35 @@ class ChefModel extends Model
     public static function getAllChef() {
         return DB::table('Chef')->get();
     }
+
+    public static function getChef($id){
+        return self::find($id);
+    }
+
+    public static function storeChef($data){
+        return self::create($data);
+    }
+
     public static function searchChef($keyword) {
         return DB::select("SELECT * FROM Chef WHERE name like '$keyword' or status like '$keyword'");
+    }
+
+    public static function updateChef($id, $data)
+    {
+        $chef = self::find($id);
+        if ($chef) {
+            $chef->update($data);
+            return $chef;
+        }
+        return null;
+    }
+
+    public static function deleteChef($id)
+    {
+        $chef = self::find($id);
+        if ($chef) {
+            return $chef->delete();
+        }
+        return false;    
     }
 }
