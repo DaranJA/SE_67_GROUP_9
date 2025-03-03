@@ -16,7 +16,7 @@ return new class extends Migration
         Schema::create('Studio_picture', function (Blueprint $table) {
             $table->integer('idStudio_picture', true);
             $table->integer('idStudio_Kitchen')->index('Studio_Kitchen_idStudio_Kitchen');
-            $table->integer('picture');
+            $table->string('picture', 100);
         });
     }
 

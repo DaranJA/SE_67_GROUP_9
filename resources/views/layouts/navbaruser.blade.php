@@ -12,26 +12,28 @@
     .font{
         font-size: 29px;
     }
+</style>
 
-    </style>
 <body class="bg-gray-100" x-data="{ sidebarOpen: false }">
     
     <!-- แถบด้านบน (Top Bar) -->
     <div class="bg-red-900 text-white fixed top-0 left-0 right-0 p-4 flex justify-between items-center z-50">
+        <!-- ปุ่มเปิด Sidebar -->
         <button @click="sidebarOpen = !sidebarOpen" class="text-white text-2xl">☰</button>
-        <input style="align-items: center" type="text" placeholder="🔍︎ Search" class="px-4 py-1 rounded-lg text-black w-1/2">
+        
+        <!-- ช่องค้นหา -->
+        <input type="text" placeholder="🔍︎ Search" class="px-4 py-1 rounded-lg text-black w-1/2">
 
-        <div style="margin-left: 35%" class="relative" x-data="{ open: false, selectedRole: '{{ session('role', 'เลือกบทบาท') }}' }">
-            <!-- ปุ่มหลักที่กดเพื่อแสดง Dropdown -->
-            <button @click="open = !open"  class="bg-gray-300 text-black px-4 py-2 rounded-lg flex items-center space-x-2">
-                <span style="margin-left: 5%" x-text="selectedRole"></span>  ▼
+        <!-- Dropdown เลือกบทบาท -->
+        <div style="margin-left:40%" class="relative" x-data="{ open: false, selectedRole: '{{ session('role', 'เลือกบทบาท') }}' }">
+            <button @click="open = !open" class="bg-gray-300 text-black px-4 py-2 rounded-lg flex items-center space-x-2">
+                <span x-text="selectedRole"></span> ▼
             </button>
-    
+
             <!-- รายการบทบาทจาก Database -->
             <div x-show="open" @click.away="open = false"
                 class="absolute right-0 mt-2 w-48 bg-white text-black rounded-lg shadow-lg overflow-hidden border border-gray-300">
-                
-                @foreach(session('allrole' ,[]) as $role)
+                @foreach(session('allrole', []) as $role)
                 <form method="POST" action="{{ route('login.changerole') }}">
                     @csrf
                     <input type="hidden" name="role" value="{{ $role['name'] }}">
@@ -42,24 +44,40 @@
                 @endforeach
             </div>
         </div>
-        <a href="/user/profile" style="margin-right: 2%" class="rounded-full bg-gray-300 w-8 h-8 flex items-center justify-center cursor-pointer">
+
+        <!-- ไอคอนโปรไฟล์ -->
+        <a href="/user/profile" class="rounded-full bg-gray-300 w-8 h-8 flex items-center justify-center cursor-pointer">
             👤
         </a>
-       
     </div>
     
     <div class="flex pt-16">
-        <!-- แถบด้านข้าง (Sidebar) -->
-        <div x-show="sidebarOpen"style="margin-top: 3%"  class="fixed inset-y-0 left-0 w-64 bg-red-800 text-white p-4 space-y-2 z-40">
-            {{-- <a href="#" class="block py-2 hover:bg-red-700">คอร์ส</a> --}}
-            <a href="{{ route('course.main') }}" class="btn btn-success block py-2 hover:bg-red-700">คอร์ส</a>
-            <a href="#" class="block py-2 hover:bg-red-700">ร้านค้า</a>
-            <a href="#" class="block py-2 hover:bg-red-700">สมัครบทบาท</a>
+        <!-- Sidebar -->
+        <div style="margin-top: 3%" x-show="sidebarOpen" x-transition
+            class="fixed inset-y-0 left-0 w-64 bg-red-800 text-white p-4 space-y-2 z-40">
+            
+            <!-- เมนูหลัก -->
+            <a href="{{ route('course.main') }}" class="block py-2 hover:bg-red-700">คอร์ส</a>
+            <a href="{{ route('shop.main') }}" class="block py-2 hover:bg-red-700">ร้านค้า</a>
+
+            <!-- Dropdown สมัครบทบาท -->
+            <div x-data="{ open: false }">
+                <button @click="open = !open" class="w-full text-left py-2 hover:bg-red-700">สมัครบทบาท</button>
+                <div x-show="open" class="bg-red-700 rounded mt-1">
+                    <a href="/apply/chef" class="block px-4 py-2 text-white hover:bg-red-600">เชฟ</a>
+                    <a href="/apply/shop" class="block px-4 py-2 text-white hover:bg-red-600">ร้านค้า</a>
+                    <a href="/apply/studio" class="block px-4 py-2 text-white hover:bg-red-600">สตู</a>
+                </div>
+            </div>
+
+            <!-- เมนูเพิ่มเติมเฉพาะเชฟ/สตู -->
             @if(trim(session('role')) === 'Chef' || trim(session('role')) === 'Studio')
-            <a  href="#" class="block py-2 hover:bg-red-700">การเช่าสตูดิโอ</a>
-            <a  href="#" class="block py-2 hover:bg-red-700">สตูดิโอ</a>
+            <a href="#" class="block py-2 hover:bg-red-700">การเช่าสตูดิโอ</a>
+            <a href="#" class="block py-2 hover:bg-red-700">สตูดิโอ</a>
             @endif
-            <a href="{{ route('login.logout') }}" class="btn btn-success block py-2 hover:bg-red-700">ออกจากระบบ</a>
+
+            <!-- ปุ่มออกจากระบบ -->
+            <a href="{{ route('login.logout') }}" class="block py-2 hover:bg-red-700">ออกจากระบบ</a>
         </div>
         
         <!-- เนื้อหาหลัก -->
