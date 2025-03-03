@@ -12,15 +12,12 @@ class StudioController extends Controller
     {
         $allrole = session('allrole', []);
 
-        // if(session([' role' => "chef"])){
-        //     return view('st udio.maincourse');
+        // if(session([' role' => "Studio"])){
+            return view('studio.main');
         // }
-        // else
-        // {
-        //     return view('user.maincourse');
-        // }
+       
 
-        return view('studio.main');
+       
         
       
     }
