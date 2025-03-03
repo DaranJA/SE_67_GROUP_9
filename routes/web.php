@@ -26,11 +26,13 @@ Route::get('/studio/rent/{id}', [StudioController::class, 'rent'])->name('studio
 Route::delete('/studio/picture/{id}', [StudioController::class, 'deletePicture'])->name('studio.picture.delete');
 Route::post('/studio/upload-picture/{id}', [StudioController::class, 'uploadPicture'])->name('studio.uploadPicture');
 Route::post('/studio/update/{id}', [StudioController::class, 'update'])->name('studio.update');
-Route::delete('/studio/my-studios/delete/{id}', [StudioController::class, 'destroy'])->name('studio.delete');
+
+Route::delete('/studio/kitchen/{id}', [StudioController::class, 'destroyKitchen'])->name('studio.kitchen.delete');
+
 Route::post('/studio/add-equipment', [StudioController::class, 'addEquipment'])->name('studio.addEquipment');
 Route::get('/studio/edit/{id}', [StudioController::class, 'edit'])->name('studio.edit');
 Route::get('/studio/mystudios', [StudioController::class, 'myKitchens'])->name('studio.myKitchens');
-Route::get('/studio/mystudios/create', [StudioController::class, 'create'])->name('studio.create');
+Route::get('/studio/create', [StudioController::class, 'create'])->name('studio.create');
 Route::post('/studio/store', [StudioController::class, 'store'])->name('studio.store');
 
 Route::get('/chef', function () {

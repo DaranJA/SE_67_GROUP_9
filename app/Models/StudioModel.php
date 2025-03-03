@@ -17,7 +17,7 @@ class StudioModel extends Model
     }
     public function kitchens()
     {
-        return $this->hasMany(StudioKitchenModel::class, 'idtable1');
+        return $this->hasMany(StudioKitchenModel::class, 'idtable1', 'idtable1');
     }
 
     public static function getAll() {

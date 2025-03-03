@@ -59,16 +59,17 @@
     </form>
 
     <!-- ฟอร์มอัปโหลดรูปภาพ -->
-        <form action="{{ route('studio.uploadPicture', $kitchen->idStudio_Kitchen) }}" method="POST" enctype="multipart/form-data" class="bg-white p-6 rounded-lg shadow-md mt-4">
-        @csrf
-        <label class="block mb-2">อัปโหลดรูปภาพใหม่:</label>
-        <input type="file" name="images[]" multiple class="w-full border p-2 rounded mb-4">
+    <form action="{{ route('studio.uploadPicture', $kitchen->idStudio_Kitchen) }}" method="POST" enctype="multipart/form-data" class="bg-white p-6 rounded-lg shadow-md mt-4">
+    @csrf
+    <label class="block mb-2">อัปโหลดรูปภาพใหม่ (เลือกได้หลายรูป):</label>
+    <input type="file" name="images[]" id="image-upload" multiple class="w-full border p-2 rounded mb-4" onchange="previewImages()">
+    
+    <!-- แสดงตัวอย่างรูปภาพที่เลือก -->
+    <div id="image-preview" class="grid grid-cols-3 gap-4"></div>
         <button type="submit" class="bg-green-500 text-white px-4 py-2 rounded-lg shadow-md">
             📤 อัปโหลดรูปภาพ
         </button>
     </form>
-
-
     <p class="font-semibold mt-4">รูปภาพที่มีอยู่:</p>
     <div class="flex flex-wrap gap-4">
         @foreach ($kitchen->pictures as $picture)
@@ -145,5 +146,64 @@
         })
         .catch(error => console.error('Error:', error));
     });
+    let selectedFiles = [];
+
+    function previewImages() {
+        let preview = document.getElementById('image-preview');
+        let fileInput = document.getElementById('image-upload');
+        let newFiles = Array.from(fileInput.files);
+        
+        // รวมไฟล์ใหม่กับไฟล์ที่เลือกก่อนหน้านี้
+        selectedFiles = [...selectedFiles, ...newFiles];
+
+        // เคลียร์ preview แล้วอัปเดตใหม่
+        preview.innerHTML = '';
+
+        selectedFiles.forEach((file, index) => {
+            let reader = new FileReader();
+            reader.onload = function(e) {
+                let container = document.createElement('div');
+                container.classList.add("relative", "w-32", "h-32");
+
+                let img = document.createElement('img');
+                img.setAttribute('src', e.target.result);
+                img.classList.add("w-full", "h-full", "object-cover", "rounded-lg", "shadow-md");
+
+                let deleteBtn = document.createElement('button');
+                deleteBtn.classList.add(
+                    "absolute", "top-1", "right-1",
+                    "bg-red-500", "text-white",
+                    "w-6", "h-6", "flex", "items-center", "justify-center",
+                    "rounded-full", "text-xs", "font-bold"
+                );
+                deleteBtn.innerHTML = "✖";
+                deleteBtn.onclick = function () {
+                    removeImage(index);
+                };
+
+                container.appendChild(img);
+                container.appendChild(deleteBtn);
+                preview.appendChild(container);
+            };
+            reader.readAsDataURL(file);
+        });
+
+        updateFileInput(); // อัปเดต input file
+    }
+
+    function removeImage(index) {
+        selectedFiles.splice(index, 1); // ลบไฟล์ออกจากอาร์เรย์
+        updateFileInput();
+        previewImages();
+    }
+
+    function updateFileInput() {
+        let fileInput = document.getElementById('image-upload');
+        let dt = new DataTransfer();
+
+        selectedFiles.forEach(file => dt.items.add(file)); // เพิ่มไฟล์ที่ยังอยู่เข้า DataTransfer
+
+        fileInput.files = dt.files; // อัปเดตค่า input file
+    }
 </script>
 @endsection

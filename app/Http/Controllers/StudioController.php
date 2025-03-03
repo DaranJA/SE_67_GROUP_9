@@ -8,6 +8,7 @@ use App\Models\StudioModel;
 use App\Models\StudioKitchenModel;
 use App\Models\EquipmentModel;
 use App\Models\StudioPictureModel;
+use App\Models\StudioKitchenEquipmentModel;
 
 class StudioController extends Controller
 {   
@@ -34,6 +35,12 @@ class StudioController extends Controller
 
         return view('studio.rent', compact('kitchen'));
     }
+
+    public function getPictures($id)
+    {
+        $pictures = StudioPictureModel::where('idStudio_kitchen', $id)->get();
+        return response()->json(['pictures' => $pictures]);
+    }
     // ดึงสตูดิโอที่เจ้าของดูแล
     public function myKitchens()
     {
@@ -49,26 +56,76 @@ class StudioController extends Controller
     // แสดงหน้าเพิ่มสตูดิโอ
     public function create()
     {
-        return view('studio.addstudio');
-    }
+        // ดึงอุปกรณ์ทั้งหมดจากฐานข้อมูล
+        $allEquipments = EquipmentModel::all();
 
+        // สร้างตัวแปร kitchen เป็นค่า null
+        $kitchen = null;
+
+        return view('studio.addstudio', [
+            'kitchen' => null // ตั้งค่าเป็น `null` เพื่อใช้เช็คใน View
+        ],compact('allEquipments'));
+    }
     // บันทึกสตูดิโอใหม่
     public function store(Request $request)
     {
+        // ตรวจสอบว่าผู้ใช้มี Studio หรือไม่ (ดึง idtable1 ของ Studio ที่เป็นของ Account นี้)
+        $idtable1 = StudioModel::where('idAccount', auth()->id())->value('idtable1');
+
+        if (!$idtable1) {
+            return redirect()->back()->with('error', 'ไม่พบ Studio ที่เกี่ยวข้องกับบัญชีของคุณ');
+        }
+
+        // ตรวจสอบข้อมูลที่ส่งมา
         $request->validate([
-            'name' => 'required|string|max:255',
-            'location' => 'required|string',
+            'roomname' => 'required|string|max:255',
+            'location' => 'required|string|max:255',
+            'capacity' => 'required|integer|min:1',
+            'halfdayprice' => 'required|numeric|min:0',
+            'fulldayprice' => 'required|numeric|min:0',
+            'images' => 'nullable|array',
+            'images.*' => 'image|mimes:jpeg,png,jpg,gif|max:2048',
+            'equipments' => 'nullable|array',
         ]);
 
-        StudioModel::create([
-            'name' => $request->name,
+        // สร้างห้องครัวใหม่ พร้อมกำหนด idtable1
+        $kitchen = StudioKitchenModel::create([
+            'idtable1' => $idtable1, // กำหนดให้เป็น Studio ของบัญชีนี้
+            'roomname' => $request->roomname,
             'location' => $request->location,
-            'status' => 'active',
-            'idAccount' => auth()->id(),
+            'capacity' => $request->capacity,
+            'halfdayprice' => $request->halfdayprice,
+            'fulldayprice' => $request->fulldayprice,
         ]);
 
-        return redirect()->route('studio.myStudios')->with('success', 'เพิ่มสตูดิโอสำเร็จ');
+        // บันทึกอุปกรณ์ที่เลือก
+        if ($request->has('equipments') && !empty($request->equipments)) {
+            $kitchen->equipments()->attach($request->equipments);
+        }
+
+        // อัปโหลดรูปภาพและบันทึก path ให้ถูกต้อง
+        // ตรวจสอบว่ามีไฟล์ที่อัปโหลด
+        if ($request->hasFile('images')) {
+            foreach ($request->file('images') as $image) {
+                if ($image->isValid()) {
+                    // บันทึกไฟล์ลง storage
+                    $path = $image->store('public/uploads');
+
+                    // ลบ "public/" ออกจาก path เพื่อให้แสดงใน blade ได้
+                    $path = str_replace('public/', '', $path);
+
+                    // บันทึกลง Database
+                    StudioPictureModel::create([
+                        'idStudio_Kitchen' => $kitchen->idStudio_Kitchen,
+                        'picture' => $path,
+                    ]);
+                }
+            }
+        }
+        return redirect()->route('studio.myKitchens')->with('success', 'เพิ่มห้องครัวและอัปโหลดรูปภาพสำเร็จ!');
     }
+
+
 
     // แสดงหน้าแก้ไข
     public function edit($id)
@@ -88,28 +145,36 @@ class StudioController extends Controller
 
     public function uploadPicture(Request $request, $id)
     {
+        // ตรวจสอบว่าห้องครัวมีอยู่จริง
+        $kitchen = StudioKitchenModel::findOrFail($id);
+
+        // ตรวจสอบข้อมูลที่ส่งมา
         $request->validate([
+            'images' => 'array|required',
             'images.*' => 'image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
+        // ตรวจสอบว่ามีไฟล์ที่อัปโหลด
         if ($request->hasFile('images')) {
             foreach ($request->file('images') as $image) {
-                // อัปโหลดไปที่ storage/app/public/uploads/
-                $path = $image->store('uploads', 'public');
+                if ($image->isValid()) {
+                    // บันทึกไฟล์ลง storage
+                    $path = $image->store('public/uploads');
 
-                // บันทึกลงในฐานข้อมูล
-                StudioPictureModel::create([
-                    'idStudio_Kitchen' => $id,
-                    'picture' => $path,
-                ]);
+                    // ลบ "public/" ออกจาก path เพื่อให้แสดงใน blade ได้
+                    $path = str_replace('public/', '', $path);
+
+                    // บันทึกลง Database
+                    StudioPictureModel::create([
+                        'idStudio_Kitchen' => $kitchen->idStudio_Kitchen,
+                        'picture' => $path,
+                    ]);
+                }
             }
         }
 
         return redirect()->back()->with('success', 'อัปโหลดรูปภาพสำเร็จ!');
     }
-
-
-    
     // อัปเดตข้อมูลสตูดิโอ
     public function update(Request $request, $id)
     {
@@ -190,9 +255,55 @@ class StudioController extends Controller
     // ลบสตูดิโอ
     public function destroy($id)
     {
+        // ค้นหา StudioModel
         $studio = StudioModel::findOrFail($id);
-        $studio->delete();
 
-        return redirect()->route('studio.myStudios')->with('success', 'ลบสตูดิโอสำเร็จ');
+        // 🔹 ลบข้อมูลจากตาราง Studio_Kitchen_Equipment
+        StudioKitchenEquipmentModel::whereIn('idStudio_Kitchen', function ($query) use ($id) {
+            $query->select('idStudio_Kitchen')->from('Studio_Kitchen')->where('idtable1', $id);
+        })->delete();
+
+        // 🔹 ลบข้อมูลจากตาราง Studio_Picture
+        $pictures = StudioPictureModel::whereIn('idStudio_Kitchen', function ($query) use ($id) {
+            $query->select('idStudio_Kitchen')->from('Studio_Kitchen')->where('idtable1', $id);
+        })->get();
+
+        foreach ($pictures as $picture) {
+            $imagePath = public_path('storage/' . $picture->picture);
+            if (file_exists($imagePath)) {
+                unlink($imagePath); // ลบไฟล์รูปภาพจาก storage
+            }
+            $picture->delete(); // ลบข้อมูลรูปภาพจากฐานข้อมูล
+        }
+
+        // 🔹 ลบข้อมูลจากตาราง Studio_Kitchen
+        StudioKitchenModel::where('idtable1', $id)->delete();
+
+        return redirect()->route('studio.myStudios')->with('success', 'ลบข้อมูลที่เกี่ยวข้องของสตูดิโอสำเร็จ!');
     }
+    public function destroyKitchen($id)
+    {
+        // ค้นหา Studio_Kitchen
+        $kitchen = StudioKitchenModel::findOrFail($id);
+
+        // 🔹 ลบข้อมูลจากตาราง Studio_Kitchen_Equipment
+        StudioKitchenEquipmentModel::where('idStudio_Kitchen', $id)->delete();
+
+        // 🔹 ลบข้อมูลจากตาราง Studio_Picture
+        $pictures = StudioPictureModel::where('idStudio_Kitchen', $id)->get();
+        
+        foreach ($pictures as $picture) {
+            $imagePath = public_path('storage/' . $picture->picture);
+            if (file_exists($imagePath)) {
+                unlink($imagePath); // ลบไฟล์รูปภาพจาก storage
+            }
+            $picture->delete(); // ลบข้อมูลรูปภาพจากฐานข้อมูล
+        }
+
+        // 🔹 ลบข้อมูลจากตาราง Studio_Kitchen
+        $kitchen->delete();
+
+        return redirect()->route('studio.myKitchens')->with('success', 'ลบห้องครัวและข้อมูลที่เกี่ยวข้องเรียบร้อยแล้ว');
+    }
+
 }

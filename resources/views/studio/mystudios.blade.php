@@ -88,7 +88,7 @@
                             ✏️ แก้ไข
                         </a>
 
-                        <form action="{{ route('studio.delete', $kitchen->idStudio_Kitchen) }}" method="POST" 
+                        <form action="{{ route('studio.kitchen.delete', $kitchen->idStudio_Kitchen) }}" method="POST" 
                             onsubmit="return confirm('คุณแน่ใจหรือไม่ว่าต้องการลบ?');">
                             @csrf
                             @method('DELETE')
