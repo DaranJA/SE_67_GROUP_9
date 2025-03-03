@@ -47,8 +47,6 @@
                                 <th class="p-3 border">pic_dbd</th>
                                 <th class="p-3 border">status</th>
                                 <th class="p-3 border">description_status</th>
-                                <th class="p-3 border">แก้ไข</th>
-                                <th class="p-3 border">ลบ</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -69,11 +67,11 @@
                                     {{ $studio->status }}
                                 </span>
                                 </td>
-                                <td class="p-3 border">
+                                <!-- <td class="p-3 border">
                                     <a href="{{ url('/admin/edit-chef/'.$studio->idtable1) }}" 
                                        class="bg-yellow-500 text-white px-3 py-1 rounded hover:bg-yellow-600 transition">แก้ไข</a>
-                                </td>
-                                <td class="p-3 border">
+                                </td> -->
+                                <!-- <td class="p-3 border">
                                     <form action="{{ url('/admin/delete-chef/'.$studio->idtable1) }}" method="POST">
                                         @csrf
                                         @method('DELETE')
@@ -83,7 +81,7 @@
                                             ลบ
                                         </button>
                                     </form>
-                                </td>
+                                </td> -->
                             </tr>
                             @endforeach
                         </tbody>

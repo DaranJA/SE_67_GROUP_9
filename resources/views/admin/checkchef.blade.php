@@ -155,8 +155,7 @@
         </div>
 
         <div class="btn-group">
-            <button class="btn approve-btn" onclick="location.href='/admin/confirmchef'">ยืนยัน</button>
-            <button class="btn delete-btn" onclick="return confirm('คุณแน่ใจหรือไม่ว่าต้องการลบรายชื่อนี้?'); location.href='/admin/confirmchef';">ลบ</button>
+            <button class="btn approve-btn" onclick="location.href='/admin/confirmchef'">Confirm</button>
         </div>
     </div>
 </body>
