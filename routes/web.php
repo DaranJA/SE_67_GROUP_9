@@ -92,6 +92,7 @@ Route::middleware(['auth'])->group(function () {
         
         Route::post('admin/updateuser/{id}', [AdminController::class, 'updateUser'])->name('admin.updateuser');
 
+        Route::delete('admin/deleteuser/{id}', [AdminController::class, 'destroy'])->name('admin.deleteuser');
 
         //Test function
         Route::get('admin/test', [AdminController::class,'getRole']);

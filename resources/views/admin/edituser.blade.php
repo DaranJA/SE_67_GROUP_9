@@ -100,7 +100,7 @@
             </div>
 
             <div class="btn-group">
-            <button class="btn" type="button" onclick="window.location.href='{{ route('admin.home') }}'">ยกเลิก</button>
+            <button class="btn" type="button" onclick="location.href='/admin/home'">ยกเลิก</button>
             <button class="btn" type="submit">ยืนยัน</button>
             </div>
         </div>

@@ -15,8 +15,7 @@ class Account extends Authenticatable
 
     protected $primaryKey = 'idAccount';
     protected $table = 'Account'; // ✅ ระบุชื่อตาราง (ถ้าชื่อไม่ตรงกับ Laravel naming convention)
-    protected $fillable = ['username','phonenumber','email','password','fname','lname','picture','description']; // ✅ ต้องมี username และ password
-    protected $fillable = ['username', 'password' , 'isAdmin']; // ✅ ต้องมี username และ password
+    protected $fillable = ['username','phonenumber','email','password','fname','lname','picture','description','isAdmin']; // ✅ ต้องมี username และ password
     protected $hidden = ['password']; // ✅ ป้องกันไม่ให้ password ถูกเรียกใช้โดยตรง
     public $timestamps = false; 
 
@@ -25,8 +24,6 @@ class Account extends Authenticatable
     ];
 
     public static function getAllUser(){
-        //return DB::table('Account')->get();
-        //return DB::select("SELECT * FROM Account");
         return self::all();
     }
 
