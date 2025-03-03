@@ -66,14 +66,15 @@
                 <div x-show="open" class="bg-red-700 rounded mt-1">
                     <a href="/apply/chef" class="block px-4 py-2 text-white hover:bg-red-600">เชฟ</a>
                     <a href="/apply/shop" class="block px-4 py-2 text-white hover:bg-red-600">ร้านค้า</a>
-                    <a href="/apply/studio" class="block px-4 py-2 text-white hover:bg-red-600">สตู</a>
+                    <a href="{{ route('studio.main') }}" class="block px-4 py-2 text-white hover:bg-red-600">สตู</a>
                 </div>
             </div>
 
             <!-- เมนูเพิ่มเติมเฉพาะเชฟ/สตู -->
             @if(trim(session('role')) === 'Chef' || trim(session('role')) === 'Studio')
             <a href="#" class="block py-2 hover:bg-red-700">การเช่าสตูดิโอ</a>
-            <a href="#" class="block py-2 hover:bg-red-700">สตูดิโอ</a>
+         
+            <a href="{{ route('studio.main') }}" class="block py-2 hover:bg-red-700">สตูดิโอ</a>
             @endif
 
             <!-- ปุ่มออกจากระบบ -->
