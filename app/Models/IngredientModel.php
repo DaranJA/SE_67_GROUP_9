@@ -1,68 +1,44 @@
 <?php
-
 namespace App\Models;
-
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class IngredientModel extends Model
 {
     protected $table = 'Ingredient';
     protected $primaryKey = 'idIngredeint';
-    protected $allowedFields = [
-        'name',
-        'type'
-    ];
+    public $timestamps = false;
 
-    protected $returnType = 'array';
-    protected $useAutoIncrement = true;
+    protected $fillable = ['name', 'type'];
 
-    public function getAllIngredients()
-    {
-        return $this->findAll();
+    public static function getAll() {
+        return DB::table('Ingredient')->get();
     }
 
-    public function getIngredientById($id)
-    {
-        return $this->find($id);
+    public static function get($id) {
+        return DB::table('Ingredient')->where('idIngredeint', $id)->first();
     }
 
-    public function createIngredient($data)
-    {
-        return $this->insert($data);
+    public static function insert($data) {
+        return DB::table('Ingredient')->insertGetId($data);
     }
 
-    public function updateIngredient($id, $data)
-    {
-        return $this->update($id, $data);
+    public static function updateIngredient($id, $data) {
+        return DB::table('Ingredient')->where('idIngredeint', $id)->update($data);
     }
 
-    public function deleteIngredient($id)
-    {
-        return $this->delete($id);
+    public static function search($keyword) {
+        return DB::table('Ingredient')
+            ->where('name', 'LIKE', "%{$keyword}%")
+            ->orWhere('type', 'LIKE', "%{$keyword}%")
+            ->get();
     }
 
-    public function searchIngredients($keyword)
-    {
-        return $this->like('name', $keyword)->findAll();
+    public static function remove($id) {
+        return DB::table('Ingredient')->where('idIngredeint', $id)->delete();
     }
 
-    public function getIngredientsByType($type)
-    {
-        return $this->where('type', $type)->findAll();
-    }
-
-    public function getIngredientTypes()
-    {
-        return [
-            'Meat',
-            'Fruit/Vegetable',
-            'Seasoning', 
-            'Seafood',
-            'Dairy',
-            'Egg',
-            'Grain/Flour',
-            'Oils/Fats',
-            'Processed Foods'
-        ];
+    public static function getByType($type) {
+        return DB::table('Ingredient')->where('type', $type)->get();
     }
 }

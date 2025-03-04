@@ -7,49 +7,47 @@ class StudioModel extends Model
 {
     protected $table = 'Studio';
     protected $primaryKey = 'idtable1';
-    protected $fillable = ['name', 'pic_idcard', 'pic_dbd', 'status', 'description_status', 'idAccount'];
-    public $timestamps = false; 
+    public $timestamps = false;
 
-    public static function getAllStudios() {
+    protected $fillable = ['name', 'pic_idcard', 'pic_dbd', 'status', 'description_status', 'idAccount'];
+
+    public function equipments()
+    {
+        return $this->belongsToMany(EquipmentModel::class, 'Studio_Kitchen_Equipment', 'idStudio_Kitchen', 'idEquipment');
+    }
+    public function kitchens()
+    {
+        return $this->hasMany(StudioKitchenModel::class, 'idtable1', 'idtable1');
+    }
+
+    public static function getAll() {
         return DB::table('Studio')->get();
     }
 
-    public static function getStudio($id) {
-        return self::find($id);
+    public static function get($id) {
+        return DB::table('Studio')->where('idtable1', $id)->first();
     }
 
-    public static function createStudio($data) {
-        return self::create($data);
+    public static function insert($data) {
+        return DB::table('Studio')->insertGetId($data);
     }
 
     public static function updateStudio($id, $data) {
-            $shop = self::find($id);
-            if ($shop) {
-                $shop->update($data);
-                return $shop;
-            }
-            return null;
+        return DB::table('Studio')->where('idtable1', $id)->update($data);
     }
 
-    public function deleteStudio($id) {
-        return $this->destroy($id);
+    public static function search($keyword) {
+        return DB::table('Studio')
+            ->where('name', 'LIKE', "%{$keyword}%")
+            ->orWhere('status', 'LIKE', "%{$keyword}%")
+            ->get();
     }
 
-    public static function searchStudios($keyword) {
-        return DB::select("SELECT * FROM Studio WHERE name like '$keyword' or status like '$keyword'");
+    public static function remove($id) {
+        return DB::table('Studio')->where('idtable1', $id)->delete();
     }
 
-    public function getAvailableKitchens() {
-        return $this->select('Studio.*, Studio_Kitchen.*')
-                    ->join('Studio_Kitchen', 'Studio_Kitchen.idtable1 = Studio.idtable1')
-                    ->where('Studio.status', 'complete')
-                    ->findAll();
-    }
-
-    public function getKitchenCapacity($kitchenId) {
-        return $this->select('Studio_Kitchen.capacity')
-                    ->join('Studio_Kitchen', 'Studio_Kitchen.idtable1 = Studio.idtable1')
-                    ->where('Studio_Kitchen.idStudio_Kitchen', $kitchenId)
-                    ->first();
+    public static function getByStatus($status) {
+        return DB::table('Studio')->where('status', $status)->get();
     }
 }
