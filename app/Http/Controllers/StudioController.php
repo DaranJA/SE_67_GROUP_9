@@ -9,6 +9,7 @@ use App\Models\StudioKitchenModel;
 use App\Models\EquipmentModel;
 use App\Models\StudioPictureModel;
 use App\Models\StudioKitchenEquipmentModel;
+use Illuminate\Support\Facades\Auth;
 
 class StudioController extends Controller
 {   

@@ -16,7 +16,7 @@ class AdminController extends Controller
     // Chef
 
     function chefmanage() {
-        $dataChef = ChefModel::getAllChef();
+        $dataChef = ChefModel::searchChef('complete');
         return view('admin.chefmanage', compact('dataChef'));
     }
 
@@ -49,7 +49,7 @@ class AdminController extends Controller
     // Shop
 
     function shopmanage() {
-        $dataShop = ShopModel::getAllShop();
+        $dataShop = ShopModel::searchShop('complete');
         return view('admin.shopmanage',compact('dataShop'));
     }
 
@@ -82,7 +82,7 @@ class AdminController extends Controller
     // Studio
 
     function studiomanage() {
-        $dataStudio = StudioModel::getAllStudios();
+        $dataStudio = StudioModel::searchStudios('complete');
         return view('admin.studiomanage',compact('dataStudio'));
     }
 
