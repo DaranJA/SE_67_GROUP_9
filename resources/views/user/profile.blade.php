@@ -8,37 +8,47 @@
 </head>
 <body class="bg-red-900 text-white min-h-screen flex justify-center p-6">
 
-    <div class="w-full max-w-4xl">
+    <div class="w-full max-w-5xl">
         <!-- แถบด้านบน -->
-        <div class="flex items-center bg-red-800 p-4 rounded-lg">
-            <a href="/course/main" class="bg-gray-700 px-4 py-2 rounded text-white hover:bg-gray-600">⬅ กลับ</a>
-            <button style="margin-left: 2%" class="bg-red-600 px-4 py-2 rounded text-white">สมัครบทบาทอื่น</button>
+        <div class="flex items-center bg-red-800 p-6 rounded-lg shadow-lg text-lg font-semibold">
+            <a href="/course/main" class="bg-gray-700 px-6 py-3 rounded-lg text-white hover:bg-gray-600 transition duration-200">
+                ⬅ กลับ
+            </a>
+            <button class="ml-4 bg-red-600 px-6 py-3 rounded-lg text-white hover:bg-red-500 transition duration-200">
+                สมัครบทบาทอื่น
+            </button>
         </div>
 
         <!-- โปรไฟล์ผู้ใช้ -->
-        <div class="bg-white text-black p-6 rounded-lg mt-6 shadow-lg">
-            <div class="flex items-center">
-                <!-- รูปโปรไฟล์ -->
-                <div class="w-24 h-24 bg-gray-300 rounded-full flex justify-center items-center">
-                    <span class="text-4xl">👤</span>
-                </div>
+        <div class="bg-white text-black p-8 rounded-lg mt-8 shadow-2xl flex flex-col items-center text-center">
+            <!-- รูปโปรไฟล์ -->
+            <div class="w-32 h-32 bg-gray-300 rounded-full flex justify-center items-center text-5xl">
+                👤
+            </div>
 
-                <!-- ข้อมูลผู้ใช้ -->
-                <div class="ml-6 flex-1">
-                    <p class="mt-2">ชื่อผู้ใช้: <span class="bg-gray-200 px-4 py-1 rounded-lg">{{ Auth::user()->username }}</span></p>
-                    <p class="mt-2">เบอร์โทรศัพท์: <span class="bg-gray-200 px-4 py-1 rounded-lg">{{ Auth::user()->phonenumber }}</span></p>
-                    <p class="mt-2">อีเมล: <span class="bg-gray-200 px-4 py-1 rounded-lg">{{ Auth::user()->email }}</span></p>
-                    <p class="mt-2">คำอธิบาย: <span class="bg-gray-200 px-4 py-1 rounded-lg">{{ Auth::user()->description }}</span></p>
-                </div>
+            <!-- ข้อมูลผู้ใช้ -->
+            <div class="mt-6 text-lg">
+                <p class="mt-3"><span class="font-semibold">ชื่อผู้ใช้:</span> <span class="bg-gray-200 px-5 py-2 rounded-lg">{{ Auth::user()->username }}</span></p>
+                <p class="mt-3"><span class="font-semibold">เบอร์โทรศัพท์:</span> <span class="bg-gray-200 px-5 py-2 rounded-lg">{{ Auth::user()->phonenumber }}</span></p>
+                <p class="mt-3"><span class="font-semibold">อีเมล:</span> <span class="bg-gray-200 px-5 py-2 rounded-lg">{{ Auth::user()->email }}</span></p>
+                <p class="mt-3"><span class="font-semibold">คำอธิบาย:</span> <span class="bg-gray-200 px-5 py-2 rounded-lg">{{ Auth::user()->description }}</span></p>
             </div>
         </div>
 
         <!-- เมนูต่าง ๆ -->
-        <div class="grid grid-cols-4 gap-4 mt-6">
-            <button class="bg-white text-black px-4 py-2 rounded-lg">คอร์สที่กำลังสมัคร</button>
-            <button class="bg-white text-black px-4 py-2 rounded-lg flex items-center justify-center">🛒 ตะกร้า</button>
-            <button class="bg-white text-black px-4 py-2 rounded-lg">ดูสถานะการขอเพิ่มบทบาท</button>
-            <button class="bg-white text-black px-4 py-2 rounded-lg">สถานะการเติม/ถอนเงิน</button>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mt-10">
+            <button class="bg-white text-black px-6 py-4 rounded-lg shadow-lg text-lg font-semibold hover:bg-gray-200 transition duration-200">
+                📚 คอร์สที่กำลังสมัคร
+            </button>
+            <button class="bg-white text-black px-6 py-4 rounded-lg shadow-lg text-lg font-semibold flex items-center justify-center hover:bg-gray-200 transition duration-200">
+                🛒 ตะกร้า
+            </button>
+            <button class="bg-white text-black px-6 py-4 rounded-lg shadow-lg text-lg font-semibold hover:bg-gray-200 transition duration-200">
+                🔍 ดูสถานะการขอเพิ่มบทบาท
+            </button>
+            <button class="bg-white text-black px-6 py-4 rounded-lg shadow-lg text-lg font-semibold hover:bg-gray-200 transition duration-200">
+                💰 สถานะการเติม/ถอนเงิน
+            </button>
         </div>
     </div>
 
