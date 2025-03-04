@@ -53,6 +53,67 @@ class StudioController extends Controller
 
         return view('studio/mystudios', compact('kitchens'));
     }
+    public function searchMyStudio(Request $request)
+    {
+        $query = $request->input('q');
+        $ownerId = auth()->id(); // ดึง ID เจ้าของ (ถ้าใช้ Authentication)
+        // ดึงข้อมูลสตูดิโอของผู้ใช้ที่ล็อกอิน
+        $userStudios = StudioModel::where('idAccount', $ownerId)->pluck('idtable1');
+
+        // ค้นหาห้องครัวที่เกี่ยวข้องกับสตูดิโอของผู้ใช้
+        $kitchens = StudioKitchenModel::whereIn('idtable1', $userStudios)
+            ->where(function ($q) use ($query) {
+                $q->where('roomname', 'LIKE', "%$query%")
+                  ->orWhere('location', 'LIKE', "%$query%");
+            })
+            ->get();
+
+        return view('studio.mystudioSearch', compact('query', 'kitchens'));
+    }
+
+    // ค้นหาในหน้า Studio Index (สตูดิโอทั้งหมด)
+    public function searchStudios(Request $request)
+{
+    $query = $request->input('q');
+    $capacity = $request->input('capacity'); // รับค่าความจุจากฟอร์ม
+    $kitchens = StudioKitchenModel::query();
+
+    // ค้นหาตามชื่อห้องหรือที่ตั้ง
+    if ($query) {
+        $kitchens->where('roomname', 'LIKE', "%$query%")
+                 ->orWhere('location', 'LIKE', "%$query%");
+    }
+
+    // ค้นหาตามความจุ (กรณีมีการระบุ)
+    if ($capacity) {
+        $kitchens->where('capacity', '>=', $capacity);
+    }
+
+    // ใช้ paginate เพื่อแบ่งหน้าละ 10 รายการ
+    $kitchens = $kitchens->with(['pictures', 'equipments', 'studio'])->paginate(10);
+
+    return view('studio.studioSearch', compact('query', 'capacity', 'kitchens'));
+}
+
+    // ค้นหาในหน้า MyStudio (สตูดิโอของฉัน)
+    public function searchMyStudios(Request $request)
+    {
+        $query = $request->input('q');
+
+        // ดึงสตูดิโอของผู้ใช้ที่ล็อกอิน
+        $userStudios = StudioModel::where('idAccount', Auth::id())->pluck('idtable1');
+
+        // ค้นหาห้องครัวที่เกี่ยวข้องกับสตูดิโอของผู้ใช้
+        $kitchens = StudioKitchenModel::whereIn('idtable1', $userStudios)
+            ->where(function ($q) use ($query) {
+                $q->where('roomname', 'LIKE', "%$query%")
+                  ->orWhere('location', 'LIKE', "%$query%");
+            })
+            ->get();
+
+        return view('studio.mystudio_search_results', compact('query', 'kitchens'));
+    }
+
     // แสดงหน้าเพิ่มสตูดิโอ
     public function create()
     {

@@ -23,17 +23,17 @@
                     <div class="bg-white rounded-lg shadow-md flex overflow-hidden">
                         <!-- รูปภาพ Swiper (ซ้าย) -->
                         <div class="w-1/3 relative flex items-center justify-center">
-                    <div class="swiper kitchenSwiper-{{ $kitchen->idStudio_Kitchen }} w-full">
-                        <div class="swiper-wrapper">
-                            @foreach ($kitchen->pictures as $picture)
-                                <div class="swiper-slide flex items-center justify-center">
-                                    <img src="{{ asset('storage/' . $picture->picture) }}" 
-                                        class="max-w-full max-h-64 object-contain rounded-lg">
+                            <div class="swiper kitchenSwiper-{{ $kitchen->idStudio_Kitchen }} w-full">
+                                <div class="swiper-wrapper">
+                                    @foreach ($kitchen->pictures as $picture)
+                                        <div class="swiper-slide flex items-center justify-center">
+                                            <img src="{{ asset('storage/' . $picture->picture) }}" 
+                                                class="max-w-full max-h-64 object-contain rounded-lg">
+                                        </div>
+                                    @endforeach
                                 </div>
-                            @endforeach
+                            <div class="swiper-pagination"></div>
                         </div>
-                        <div class="swiper-pagination"></div>
-                    </div>
 
                         <!-- ปุ่มควบคุม -->
                         @if($kitchen->pictures->count() > 1)

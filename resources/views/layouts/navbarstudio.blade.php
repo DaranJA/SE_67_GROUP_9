@@ -16,7 +16,12 @@
     <!-- แถบด้านบน (Top Bar) -->
     <div class="bg-red-900 text-white fixed top-0 left-0 right-0 p-4 flex justify-between items-center z-50">
         <button @click="sidebarOpen = !sidebarOpen" class="text-white text-2xl">☰</button>
-        <input type="text" placeholder="🔍︎ Search" class="px-4 py-1 rounded-lg text-black w-1/2">
+        <input 
+            type="text" 
+            id="search-input" 
+            placeholder="🔍︎ ค้นหาสตูดิโอ..." 
+            class="px-4 py-1 rounded-lg text-black w-1/2" 
+            onkeydown="if(event.key === 'Enter') searchFunction()">
         <div class="rounded-full bg-gray-300 w-8 h-8"></div> <!-- ไอคอนโปรไฟล์ -->
     </div>
     
@@ -37,4 +42,21 @@
         </div>
     </div>
 </body>
+<script>
+    function searchFunction() {
+        let query = document.getElementById('search-input').value.trim();
+        if (query) {
+            let currentUrl = window.location.href;
+
+            // ตรวจสอบว่าผู้ใช้กำลังอยู่ในหน้า MyStudio หรือ Studio Index
+            if (currentUrl.includes('/studio/mystudios')) {
+                window.location.href = "{{ route('mystudio.search') }}?q=" + encodeURIComponent(query);
+            } else {
+                window.location.href = "{{ route('studio.search') }}?q=" + encodeURIComponent(query);
+            }
+        }
+    }
+</script>
+
+
 </html>
