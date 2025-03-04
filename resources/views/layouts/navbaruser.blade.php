@@ -33,12 +33,12 @@
             <!-- รายการบทบาทจาก Database -->
             <div x-show="open" @click.away="open = false"
                 class="absolute right-0 mt-2 w-48 bg-white text-black rounded-lg shadow-lg overflow-hidden border border-gray-300">
-                @foreach(session('allrole', []) as $role)
+                @foreach(session('user_roles', []) as $role)
                 <form method="POST" action="{{ route('login.changerole') }}">
                     @csrf
-                    <input type="hidden" name="role" value="{{ $role['name'] }}">
+                    <input type="hidden" name="role" value="{{ $role }}">
                     <button type="submit" class="block w-full text-left px-4 py-2 hover:bg-gray-200">
-                        {{ $role['name'] }}
+                        {{ $role }}
                     </button>
                 </form>
                 @endforeach
@@ -62,16 +62,29 @@
 
             <!-- Dropdown สมัครบทบาท -->
             <div x-data="{ open: false }">
+
+                @if(trim(session('role')) === 'user')
                 <button @click="open = !open" class="w-full text-left py-2 hover:bg-red-700">สมัครบทบาท</button>
+                @endif
+               
                 <div x-show="open" class="bg-red-700 rounded mt-1">
-                    <a href="/apply/chef" class="block px-4 py-2 text-white hover:bg-red-600">เชฟ</a>
-                    <a href="/apply/shop" class="block px-4 py-2 text-white hover:bg-red-600">ร้านค้า</a>
+                    @if (!in_array('chef', session('user_roles', [])))
+                    <a href="{{ route('user.formchef') }}" class="block px-4 py-2 text-white hover:bg-red-600">เชฟ</a>
+                @endif
+                
+                @if (!in_array('shop', session('user_roles', [])))
+                    <a href="{{ route('user.formshop') }}" class="block px-4 py-2 text-white hover:bg-red-600">ร้านค้า</a>
+                @endif
+                
+                @if (!in_array('studio', session('user_roles', [])))
                     <a href="{{ route('studio.main') }}" class="block px-4 py-2 text-white hover:bg-red-600">สตู</a>
+                @endif
+                
                 </div>
             </div>
 
             <!-- เมนูเพิ่มเติมเฉพาะเชฟ/สตู -->
-            @if(trim(session('role')) === 'Chef' || trim(session('role')) === 'Studio')
+            @if(trim(session('role')) === 'chef' || trim(session('role')) === 'studio')
             <a href="#" class="block py-2 hover:bg-red-700">การเช่าสตูดิโอ</a>
          
             <a href="{{ route('studio.main') }}" class="block py-2 hover:bg-red-700">สตูดิโอ</a>

@@ -19,4 +19,27 @@ class UserController extends Controller
         // }
       
     }
+    public function formchef()
+    {
+        // if(session(['role' => "chef"])){
+        //     return view('chef.profile');
+        // }
+        // else
+        // {
+            return view('user.formchef');
+        // }
+      
+    }
+
+    public function formshop()
+    {
+        // if(session(['role' => "chef"])){
+        //     return view('chef.profile');
+        // }
+        // else
+        // {
+            return view('user.formshop');
+        // }
+      
+    }
 }

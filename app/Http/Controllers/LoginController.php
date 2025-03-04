@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Hash; // ✅ เพิ่มการนำเข
 use Illuminate\Support\Facades\Session;
 use NunoMaduro\Collision\Contracts\Writer;
 use PhpParser\Node\Expr\BinaryOp\Equal;
+use Illuminate\Support\Facades\DB;
 
 class LoginController  extends Controller
 {
@@ -36,18 +37,28 @@ class LoginController  extends Controller
         $credentials = $request->only('username', 'password');
      
         session()->put('allrole', [
-            ['id' => 1, 'name' => 'Chef'],
-            ['id' => 2, 'name' => 'Shop'],
-            ['id' => 3, 'name' => 'Studio'],
-            ['id' => 4, 'name' => 'User']
+            ['id' => 1, 'name' => 'chef'],
+            ['id' => 2, 'name' => 'shop'],
+            ['id' => 3, 'name' => 'studio'],
+            ['id' => 4, 'name' => 'user']
         ]);
 
         if (Auth::attempt($credentials))  {
             $user = Auth::user();
+
+            $query = DB::table('Role_Account') // ✅ ใช้ชื่อตารางเดิม
+            ->join('Role', 'Role_Account.idRole', '=', 'Role.idRole') // ✅ ใช้ Role (ตัวพิมพ์ใหญ่)
+            ->where('Role_Account.idAccount', $user->idAccount)
+            ->pluck('Role.name') // ✅ ดึงชื่อ Role จากตาราง Role
+            ->toArray(); // ✅ แปลงเป็น Array
+        
+            session()->put('user_roles', $query); // ✅ เก็บค่าลง Session
+          
+            
            
             if ($user->isAdmin)
             {
-                session()->put('role', 'Admin'); 
+                session()->put('role', 'admin'); 
                 return response()->json([
                     'status' => 'success',
                     'message' => 'Authenticated',
@@ -55,7 +66,7 @@ class LoginController  extends Controller
                 ]);
             }
             else{
-                session()->put('role', 'User'); 
+                session()->put('role', 'user'); 
                 return response()->json([
                     'status' => 'success',
                     'message' => 'Authenticated',
@@ -95,16 +106,28 @@ class LoginController  extends Controller
 
     public function register(Request $request)
     {
-        // $credentials = $request->only('fname', 'lname','username','email','password','phonenumber');
-        // dd( $credentials);
-        $company = new Account;
-        $company->fname = $request->fname;
-        $company->lname = $request->lname;
-        $company->username = $request->username;
-        $company->password = Hash::make($request->password);
-        $company->email = $request->email;
-        $company->phonenumber = $request->phonenumber;
-        $company->save();
+        $account = new Account;
+        $account->fname = $request->fname;
+        $account->lname = $request->lname;
+        $account->username = $request->username;
+        $account->password = Hash::make($request->password);
+        $account->email = $request->email;
+        $account->phonenumber = $request->phonenumber;
+        $account->save();
+        
+      
+            
+        $accountId = DB::table('Account')->where('username',  $account->username)->value('idAccount');
+        $roleId = DB::table('Role')->where('name', 'user')->value('idRole');
+
+        DB::enableQueryLog(); // เปิดการเก็บ Query Log
+
+        DB::table('Role_Account')->insert([
+            'idAccount' => $accountId,
+            'idRole' => $roleId,
+        ]);
+        
+
         return redirect('/'); 
     }
     

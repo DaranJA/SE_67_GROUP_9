@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable; // ✅ ใช้ Authenticatable แทน Model
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\DB;
+use App\Models\RoleModel;
 
 class Account extends Authenticatable
 {
@@ -22,7 +23,7 @@ class Account extends Authenticatable
     protected $casts = [
         'isAdmin' => 'boolean',
     ];
-
+    
     public static function getAllUser(){
         return self::all();
     }

@@ -117,6 +117,11 @@ Route::middleware(['auth'])->group(function () {
 
         Route::get('shop/main', [ShopController::class,'main'])->name('shop.main');
 
+        Route::get('user/formchef', [UserController::class,'formchef'])->name('user.formchef');
+
+        Route::get('user/formshop', [UserController::class,'formshop'])->name('user.formshop');
+
+
        
 
     });

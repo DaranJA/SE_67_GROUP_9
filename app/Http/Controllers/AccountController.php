@@ -55,4 +55,22 @@ class AccountController extends Controller
             echo $role->name;
         }
     }
+
+    public function getUserRoles($accountId)
+{
+    $account = Account::find($accountId);
+
+    if (!$account) {
+        return response()->json(['message' => 'Account not found'], 404);
+    }
+
+    // ดึง Roles ของผู้ใช้
+    $roles = $account->roles()->pluck('name');
+
+    return response()->json([
+        'account' => $account->name,
+        'roles' => $roles
+    ]);
+}
+
 }

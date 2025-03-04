@@ -8,10 +8,7 @@
 </head>
 <body class="bg-red-900 text-white min-h-screen flex justify-center p-6">
 
-
     <div class="w-full max-w-4xl">
-
-        
         <!-- แถบด้านบน -->
         <div class="flex items-center bg-red-800 p-4 rounded-lg">
             <a href="/course/main" class="bg-gray-700 px-4 py-2 rounded text-white hover:bg-gray-600">⬅ กลับ</a>
@@ -28,13 +25,11 @@
 
                 <!-- ข้อมูลผู้ใช้ -->
                 <div class="ml-6 flex-1">
-                    <p class="mt-2">ชื่อผู้ใช้: <span class="bg-gray-200 px-4 py-1 rounded-lg">ผู้ใช้งาน</span></p>
-                    <p class="mt-2">เบอร์โทรศัพท์: <span class="bg-gray-200 px-4 py-1 rounded-lg">0812345678</span></p>
-                    <p class="mt-2">อีเมล: <span class="bg-gray-200 px-4 py-1 rounded-lg">a.user@gmail.com</span></p>
-                    <p class="mt-2">คำอธิบาย: <span class="bg-gray-200 px-4 py-1 rounded-lg">ผู้ใช้ในตำนาน</span></p>
+                    <p class="mt-2">ชื่อผู้ใช้: <span class="bg-gray-200 px-4 py-1 rounded-lg">{{ Auth::user()->username }}</span></p>
+                    <p class="mt-2">เบอร์โทรศัพท์: <span class="bg-gray-200 px-4 py-1 rounded-lg">{{ Auth::user()->phonenumber }}</span></p>
+                    <p class="mt-2">อีเมล: <span class="bg-gray-200 px-4 py-1 rounded-lg">{{ Auth::user()->email }}</span></p>
+                    <p class="mt-2">คำอธิบาย: <span class="bg-gray-200 px-4 py-1 rounded-lg">{{ Auth::user()->description }}</span></p>
                 </div>
-                
-                <!-- จำนวนเงิน -->
             </div>
         </div>
 
@@ -46,5 +41,6 @@
             <button class="bg-white text-black px-4 py-2 rounded-lg">สถานะการเติม/ถอนเงิน</button>
         </div>
     </div>
+
 </body>
 </html>

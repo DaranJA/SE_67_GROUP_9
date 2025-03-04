@@ -159,6 +159,7 @@
                 })
                 .then(response => response.json())
                 .then(data => {
+                    console.log("Roles: ", data.roles);
                     popupMessage.innerText = data.status === "success" 
                         ? "🎉 เข้าสู่ระบบสำเร็จ!" 
                         : "❌ ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง!";
@@ -167,6 +168,7 @@
                     setTimeout(() => {
                         popupModal.style.display = "none";
                         if (data.status === "success") {
+                           
                             window.location.href = data.redirect;
                         }
                     }, 500);
