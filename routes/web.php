@@ -117,7 +117,7 @@ Route::middleware(['auth'])->group(function () {
         //Admin
 
         //Main
-            Route::get('studio/main', [StudioController::class,'main'])->name('studio.main');
+            Route::get('studio', [StudioController::class,'index'])->name('studio.index');
             Route::get('course/main', [CoruseController::class,'main'])->name('course.main');
             Route::get('user/profile', [UserController::class,'index'])->name('user.index');
             Route::post('login/changerole', [LoginController::class,'changerole'])->name('login.changerole');

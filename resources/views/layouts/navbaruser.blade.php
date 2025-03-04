@@ -22,10 +22,16 @@
         <button @click="sidebarOpen = !sidebarOpen" class="text-white text-2xl">☰</button>
         
         <!-- ช่องค้นหา -->
-        <input type="text" placeholder="🔍︎ Search" class="px-4 py-1 rounded-lg text-black w-1/2">
+        <div class="flex-1 flex justify-center">
+            <input 
+                type="text" 
+                placeholder="🔍︎ Search" 
+                class="px-4 py-1 rounded-lg text-black w-1/2"
+                onkeydown="if(event.key === 'Enter') searchFunction()">
+        </div>
 
         <!-- Dropdown เลือกบทบาท -->
-        <div style="margin-left:40%" class="relative" x-data="{ open: false, selectedRole: '{{ session('role', 'เลือกบทบาท') }}' }">
+        <div class="relative" x-data="{ open: false, selectedRole: '{{ session('role', 'เลือกบทบาท') }}' }">
             <button @click="open = !open" class="bg-gray-300 text-black px-4 py-2 rounded-lg flex items-center space-x-2">
                 <span x-text="selectedRole"></span> ▼
             </button>
@@ -77,7 +83,7 @@
                 @endif
                 
                 @if (!in_array('studio', session('user_roles', [])))
-                    <a href="{{ route('studio.main') }}" class="block px-4 py-2 text-white hover:bg-red-600">สตู</a>
+                    <a href="{{ route('studio.index') }}" class="block px-4 py-2 text-white hover:bg-red-600">สตู</a>
                 @endif
                 
                 </div>
@@ -85,9 +91,10 @@
 
             <!-- เมนูเพิ่มเติมเฉพาะเชฟ/สตู -->
             @if(trim(session('role')) === 'chef' || trim(session('role')) === 'studio')
+            <a href="{{ route('studio.index') }}" class="block py-2 hover:bg-red-700">สตูดิโอ</a>
             <a href="#" class="block py-2 hover:bg-red-700">การเช่าสตูดิโอ</a>
          
-            <a href="{{ route('studio.main') }}" class="block py-2 hover:bg-red-700">สตูดิโอ</a>
+            
             @endif
 
             <!-- ปุ่มออกจากระบบ -->
@@ -100,4 +107,19 @@
         </div>
     </div>
 </body>
+<script>
+    function searchFunction() {
+        let query = document.querySelector('input[placeholder="🔍︎ Search"]').value.trim();
+        if (query) {
+            let currentUrl = window.location.href;
+
+            // ตรวจสอบว่าผู้ใช้กำลังอยู่ในหน้า MyStudio หรือ Studio Index
+            if (currentUrl.includes('/studio/mystudios')) {
+                window.location.href = "{{ route('mystudio.search') }}?q=" + encodeURIComponent(query);
+            } else {
+                window.location.href = "{{ route('studio.search') }}?q=" + encodeURIComponent(query);
+            }
+        }
+    }
+</script>
 </html>
