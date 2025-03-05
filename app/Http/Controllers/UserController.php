@@ -3,8 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\ChefModel;
+use App\Models\ShopModel;
+use App\Models\StudioModel;
 use Illuminate\Http\Request;
-
+use Illuminate\Support\Facades\DB;
 class UserController extends Controller
 {
     
@@ -31,6 +34,20 @@ class UserController extends Controller
       
     }
 
+    public function formstudio()
+    {
+        // if(session(['role' => "chef"])){
+        //     return view('chef.profile');
+        // }
+        // else
+        // {
+            return view('user.formstudio');
+        // }
+      
+    }
+
+    
+
     public function formshop()
     {
         // if(session(['role' => "chef"])){
@@ -42,4 +59,112 @@ class UserController extends Controller
         // }
       
     }
+    
+    public function chef(Request $request)
+    {
+        // ตรวจสอบข้อมูลที่รับมา
+        $request->validate([
+            'first_name' => 'required|string|max:255',
+            'chef_name' => 'required|string|max:255',
+            'description' => 'required|string|max:255',
+            'id_card' => 'required|image|mimes:jpeg,png,jpg|max:2048',
+            'education_cert' => 'required|image|mimes:jpeg,png,jpg|max:2048',
+        ]);
+    
+        // โฟลเดอร์สำหรับเก็บไฟล์ (ใน public/uploads)
+        $destinationPath = public_path('storage/uploads');
+    
+        // อัปโหลดไฟล์ไปยัง public/uploads และสร้างชื่อไฟล์ใหม่
+        $idCardFileName = time() . '_idcard.' . $request->file('id_card')->getClientOriginalExtension();
+        $educationCertFileName = time() . '_certificate.' . $request->file('education_cert')->getClientOriginalExtension();
+    
+        $request->file('id_card')->move($destinationPath, $idCardFileName);
+        $request->file('education_cert')->move($destinationPath, $educationCertFileName);
+        $accountId = DB::table('Account')->where('fname',  $request->first_name)->value('idAccount');
+
+        // บันทึกข้อมูลลงในฐานข้อมูล
+        ChefModel::create([
+            'name' => $request->chef_name,
+            'pic_idcard' => $idCardFileName,
+            'pic_certificate' => $educationCertFileName,
+            'idAccount' =>  $accountId,
+            'status' => "pending"
+        ]);
+
+        return back()->with('success', 'ส่งคำขอเรียบร้อยแล้ว!');
+    }
+
+    public function shop(Request $request)
+    {
+        // ตรวจสอบข้อมูลที่รับมา
+        $request->validate([
+            'first_name' => 'required|string|max:255',
+            'shop_name' => 'required|string|max:255',
+            'id_card' => 'required|image|mimes:jpeg,png,jpg|max:2048',
+            'education_cert' => 'required|image|mimes:jpeg,png,jpg|max:2048',
+            'logo' => 'required|image|mimes:jpeg,png,jpg|max:2048',
+        ]);
+    
+        // โฟลเดอร์สำหรับเก็บไฟล์ (ใน public/uploads)
+        $destinationPath = public_path('storage/uploads');
+    
+        // อัปโหลดไฟล์ไปยัง public/uploads และสร้างชื่อไฟล์ใหม่
+        $idCardFileName = time() . '_idcard.' . $request->file('id_card')->getClientOriginalExtension();
+        $educationCertFileName = time() . '_certificate.' . $request->file('education_cert')->getClientOriginalExtension();
+        $logo = time() . '_logo.' . $request->file('logo')->getClientOriginalExtension();
+    
+        $request->file('id_card')->move($destinationPath, $idCardFileName);
+        $request->file('education_cert')->move($destinationPath, $educationCertFileName);
+        $request->file('logo')->move($destinationPath, $logo);
+        $accountId = DB::table('Account')->where('fname',  $request->first_name)->value('idAccount');
+
+        // บันทึกข้อมูลลงในฐานข้อมูล
+        ShopModel::create([
+            'name' => $request->shop_name,
+            'pic_idcard' => $idCardFileName,
+            'pic_dbd' => $educationCertFileName,
+            'logo' => $logo,
+            'idAccount' =>  $accountId,
+            'status' => "pending"
+        ]);
+
+        return redirect()->route('course.main')->with('success', 'ส่งคำขอเรียบร้อยแล้ว!');
+
+    }
+
+    public function studio(Request $request)
+    {
+        // ตรวจสอบข้อมูลที่รับมา
+        $request->validate([
+            'first_name' => 'required|string|max:255',
+            'studio_name' => 'required|string|max:255',
+            'id_card' => 'required|image|mimes:jpeg,png,jpg|max:2048',
+            'logo' => 'required|image|mimes:jpeg,png,jpg|max:2048',
+        ]);
+    
+        // โฟลเดอร์สำหรับเก็บไฟล์ (ใน public/uploads)
+        $destinationPath = public_path('storage/uploads');
+    
+        // อัปโหลดไฟล์ไปยัง public/uploads และสร้างชื่อไฟล์ใหม่
+        $idCardFileName = time() . '_idcard.' . $request->file('id_card')->getClientOriginalExtension();
+        $logo = time() . '_logo.' . $request->file('logo')->getClientOriginalExtension();
+    
+        $request->file('id_card')->move($destinationPath, $idCardFileName);
+        $request->file('logo')->move($destinationPath, $logo);
+        $accountId = DB::table('Account')->where('fname',  $request->first_name)->value('idAccount');
+
+        // บันทึกข้อมูลลงในฐานข้อมูล
+        StudioModel::create([
+            'name' => $request->studio_name,
+            'pic_idcard' => $idCardFileName,
+            'pic_dbd' => $logo,
+            'idAccount' =>  $accountId,
+            'status' => "pending"
+        ]);
+
+        return redirect()->route('course.main')->with('success', 'ส่งคำขอเรียบร้อยแล้ว!');
+
+    }
+
+
 }

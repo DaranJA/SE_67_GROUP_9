@@ -6,6 +6,25 @@
     <title>คอร์สเรียนทำอาหาร</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
+
+<style>
+    .alert-success {
+    background-color: #d4edda;
+    color: #155724;
+    padding: 10px;
+    margin-bottom: 15px;
+    border: 1px solid #c3e6cb;
+    border-radius: 5px;
+    text-align: center;
+    font-weight: bold;
+}
+</style>
+@if(session('success'))
+    <div class="alert-success">
+        {{ session('success') }}
+    </div>
+@endif
+
 <body class="bg-gray-100 p-6">
 
     <div style="margin-top: 4%" class="max-w-3xl mx-auto bg-white p-4 rounded-lg shadow-md">

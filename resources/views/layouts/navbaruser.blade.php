@@ -83,7 +83,7 @@
                 @endif
                 
                 @if (!in_array('studio', session('user_roles', [])))
-                    <a href="{{ route('studio.index') }}" class="block px-4 py-2 text-white hover:bg-red-600">สตู</a>
+                    <a href="{{ route('user.formstudio') }}" class="block px-4 py-2 text-white hover:bg-red-600">สตู</a>
                 @endif
                 
                 </div>
