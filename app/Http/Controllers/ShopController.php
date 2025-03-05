@@ -11,13 +11,13 @@ class ShopController extends Controller
     {
         $allrole = session('allrole', []);
 
-        if(session(['role' => "Shop"])){
-            return view('st udio.maincourse');
-        }
-        else
-        {
+        // if(session(['role' => "shop"])){
+        //     return view('st udio.maincourse');
+        // }
+        // else
+        // {
             return view('user.mainshop');
-        }
+        // }
 
       
         
