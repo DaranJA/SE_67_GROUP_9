@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\ChefModel;
 use App\Models\ShopModel;
@@ -13,36 +14,72 @@ class UserController extends Controller
     
     public function index()
     {
-        // if(session(['role' => "chef"])){
-        //     return view('chef.profile');
-        // }
-        // else
-        // {
+        if(session(['role' => "chef"])){
+            return view('chef.profile');
+        }
+        else  if(session(['role' => "shop"]))
+        {
+            return view('shop.profile');
+        }
+        else  if(session(['role' => "studio"]))
+        {
+            return view('studio.profile');
+        }
+        else{
             return view('user.profile');
-        // }
+        }
       
     }
-    public function formchef()
+
+    public function formeditprofile()
     {
         // if(session(['role' => "chef"])){
         //     return view('chef.profile');
         // }
         // else
         // {
-            return view('user.formchef');
+            return view('user.formeditprofile');
         // }
+      
+    }
+
+  
+
+
+
+
+    public function formchef()
+    {
+        $userId = Auth::id(); // ดึง id ของผู้ใช้ที่ล็อกอิน
+
+        // ตรวจสอบว่าผู้ใช้เคยส่งคำขอหรือไม่
+        $existingRequest = ChefModel::where('idAccount', $userId)
+                                    ->where('status', 'pending')
+                                    ->first();
+    
+        if ($existingRequest) {
+            return redirect()->route('course.main')->with('error', 'คุณได้ส่งคำขอแล้ว และกำลังอยู่ในระหว่างตรวจสอบ!');
+        }
+            return view('user.formchef');
+       
       
     }
 
     public function formstudio()
     {
-        // if(session(['role' => "chef"])){
-        //     return view('chef.profile');
-        // }
-        // else
-        // {
+        $userId = Auth::id(); // ดึง id ของผู้ใช้ที่ล็อกอิน
+
+        // ตรวจสอบว่าผู้ใช้เคยส่งคำขอหรือไม่
+        $existingRequest = StudioModel::where('idAccount', $userId)
+                                    ->where('status', 'pending')
+                                    ->first();
+    
+        if ($existingRequest) {
+            return redirect()->route('course.main')->with('error', 'คุณได้ส่งคำขอแล้ว และกำลังอยู่ในระหว่างตรวจสอบ!');
+        }
+       
             return view('user.formstudio');
-        // }
+      
       
     }
 
@@ -50,13 +87,19 @@ class UserController extends Controller
 
     public function formshop()
     {
-        // if(session(['role' => "chef"])){
-        //     return view('chef.profile');
-        // }
-        // else
-        // {
+        $userId = Auth::id(); // ดึง id ของผู้ใช้ที่ล็อกอิน
+
+        // ตรวจสอบว่าผู้ใช้เคยส่งคำขอหรือไม่
+        $existingRequest = ShopModel::where('idAccount', $userId)
+                                    ->where('status', 'pending')
+                                    ->first();
+    
+        if ($existingRequest) {
+            return redirect()->route('course.main')->with('error', 'คุณได้ส่งคำขอแล้ว และกำลังอยู่ในระหว่างตรวจสอบ!');
+        }
+       
             return view('user.formshop');
-        // }
+       
       
     }
     

@@ -8,29 +8,74 @@
 </head>
 
 <style>
-    .alert-success {
+ /* ตั้งค่ากล่องแจ้งเตือน */
+.alert {
+    padding: 15px;
+    margin: 15px 0;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    text-align: center;
+    position: relative;
+    width: 100%;
+}
+
+/* สไตล์สำหรับ Success Message */
+.alert-success {
     background-color: #d4edda;
     color: #155724;
-    padding: 10px;
-    margin-bottom: 15px;
     border: 1px solid #c3e6cb;
-    border-radius: 5px;
-    text-align: center;
+}
+
+/* สไตล์สำหรับ Error Message */
+.alert-error {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+/* ปุ่มปิดข้อความ */
+.close-btn {
+    position: absolute;
+    top: 5px;
+    right: 15px;
+    cursor: pointer;
+    font-size: 18px;
     font-weight: bold;
 }
+
 </style>
-@if(session('success'))
-    <div class="alert-success">
-        {{ session('success') }}
-    </div>
-@endif
+
+
+<script>
+    setTimeout(function() {
+        let alerts = document.querySelectorAll('.alert');
+        alerts.forEach(alert => alert.style.display = 'none');
+    }, 5000); // 5000ms = 5 วินาที
+</script>
+
 
 <body class="bg-gray-100 p-6">
+
+
 
     <div style="margin-top: 4%" class="max-w-3xl mx-auto bg-white p-4 rounded-lg shadow-md">
        
             @extends('layouts/navbaruser')
             @section('title','หน้าหลักของสตูดิโอ') 
+
+            @if(session('success'))
+    <div class="alert alert-success">
+        <span class="close-btn" onclick="this.parentElement.style.display='none';">❌</span>
+        {{ session('success') }}
+    </div>
+@elseif(session('error'))
+    <div class="alert alert-error">
+        <span class="close-btn" onclick="this.parentElement.style.display='none';">❌</span>
+        {{ session('error') }}
+    </div>
+@endif
+
         
         <!-- ปุ่มตัวเลือก -->
         <div  style="margin-top: 4%" class="flex space-x-4 mb-4">

@@ -131,6 +131,8 @@ Route::middleware(['auth'])->group(function () {
             Route::post('user/shop', [UserController::class,'shop'])->name('user.shop');
             Route::post('user/studio', [UserController::class,'studio'])->name('user.studio');
 
+            Route::get('user/formeditprofile', [UserController::class,'formeditprofile'])->name('user.formeditprofile');
+
 
 
          //Main

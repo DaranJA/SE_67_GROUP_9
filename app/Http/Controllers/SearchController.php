@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\StudioModel;
 use App\Models\StudioKitchenModel;
-
+use Illuminate\Support\Facades\DB;
 class SearchController extends Controller
 {
     public function index(Request $request)
@@ -18,12 +18,12 @@ class SearchController extends Controller
         // ค้นหาในสตูดิโอและห้องครัว
         $studios = StudioModel::where('name', 'LIKE', "%$query%")
                     ->orWhere('location', 'LIKE', "%$query%")
-                    ->select('idtable1 as id', 'name', \DB::raw("'studio' as type"))
+                    ->select('idtable1 as id', 'name', DB::raw("'studio' as type"))
                     ->get();
 
         $kitchens = StudioKitchenModel::where('roomname', 'LIKE', "%$query%")
                     ->orWhere('location', 'LIKE', "%$query%")
-                    ->select('idStudio_Kitchen as id', 'roomname as name', \DB::raw("'kitchen' as type"))
+                    ->select('idStudio_Kitchen as id', 'roomname as name', DB::raw("'kitchen' as type"))
                     ->get();
 
         // รวมผลลัพธ์

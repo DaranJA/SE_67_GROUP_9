@@ -106,12 +106,62 @@
             font-weight: bold;
             cursor: pointer;
         }
+        /* ✅ Success Message */
+.alert-success {
+    background-color: #d4edda;
+    color: #155724;
+    padding: 10px;
+    border-radius: 5px;
+    margin-bottom: 10px;
+    border: 1px solid #c3e6cb;
+}
+
+/* ❌ Error Message */
+.alert-danger {
+    background-color: #f8d7da;
+    color: #721c24;
+    padding: 10px;
+    border-radius: 5px;
+    margin-bottom: 10px;
+    border: 1px solid #f5c6cb;
+}
+
+/* ❌ ข้อความ Error ใต้ช่อง Input */
+.error-message {
+    color: red;
+    font-size: 14px;
+    margin-top: 5px;
+}
+
+/* ช่อง Input ที่มี Error */
+input.is-invalid {
+    border: 2px solid red;
+    background-color: #f8d7da;
+}
+
     </style>
 </head>
 <body>
     <form method="POST" action="{{ route('login.login') }}">
+
+       
         @csrf
         <div class="login-container">
+            @if ($errors->any())
+            <div class="alert alert-danger">
+                <ul>
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+            @endif
+            
+            @if (session('success'))
+            <div class="alert alert-success">
+                {{ session('success') }}
+            </div>
+            @endif
             <h2>เข้าสู่ระบบ</h2>
             <div class="input-group">
                 <label for="username">ชื่อผู้ใช้ หรือ อีเมล</label>

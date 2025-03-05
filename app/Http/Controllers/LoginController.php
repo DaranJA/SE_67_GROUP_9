@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 use App\Models\Account;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Support\Facades\Hash; // ✅ เพิ่มการนำเข้า Hash
@@ -104,9 +105,37 @@ class LoginController  extends Controller
         return redirect('/user/maincourse');
     }
 
+    
     public function register(Request $request)
     {
-        $account = new Account;
+        // ✅ 1. กำหนดข้อความแจ้งเตือนภาษาไทย
+        $messages = [
+            'username.required' => 'กรุณากรอกชื่อผู้ใช้',
+            'username.unique' => 'ชื่อผู้ใช้นี้ถูกใช้ไปแล้ว',
+            'email.required' => 'กรุณากรอกอีเมล',
+            'email.unique' => 'อีเมลนี้ถูกใช้ไปแล้ว',
+            'phonenumber.required' => 'กรุณากรอกเบอร์โทรศัพท์',
+            'phonenumber.unique' => 'เบอร์โทรศัพท์นี้ถูกใช้ไปแล้ว',
+            'password.required' => 'กรุณากรอกรหัสผ่าน',
+            'password.min' => 'รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร',
+            'password.confirmed' => 'การยืนยันรหัสผ่านไม่ตรงกัน',
+        ];
+    
+        // ✅ 2. ตรวจสอบข้อมูล (เปลี่ยน Table เป็น `accounts`)
+        $validator = Validator::make($request->all(), [
+            'username' => 'required|string|max:255|unique:Account,username',
+            'email' => 'required|email|max:255|unique:Account,email',
+            'phonenumber' => 'required|string|max:20|unique:Account,phonenumber',
+            'password' => 'required|string|min:8|confirmed'
+        ], $messages);
+    
+        // ❌ ถ้าข้อมูลไม่ถูกต้อง ส่งกลับไปพร้อม Error
+        if ($validator->fails()) {
+            return back()->withErrors($validator)->withInput();
+        }
+    
+        // ✅ 3. บันทึกข้อมูลลงในตาราง `accounts`
+        $account = new Account();
         $account->fname = $request->fname;
         $account->lname = $request->lname;
         $account->username = $request->username;
@@ -114,22 +143,24 @@ class LoginController  extends Controller
         $account->email = $request->email;
         $account->phonenumber = $request->phonenumber;
         $account->save();
-        
-      
-            
-        $accountId = DB::table('Account')->where('username',  $account->username)->value('idAccount');
+    
+        // ✅ 4. ค้นหา `idAccount` และ `idRole`
+        $accountId = DB::table('Account')->where('username', $account->username)->value('idAccount');
         $roleId = DB::table('Role')->where('name', 'user')->value('idRole');
-
-        DB::enableQueryLog(); // เปิดการเก็บ Query Log
-
+    
+        if (!$accountId || !$roleId) {
+            return back()->withErrors(['database' => 'เกิดข้อผิดพลาดในการเพิ่มบทบาทผู้ใช้'])->withInput();
+        }
+    
+        // ✅ 5. เพิ่มบทบาทให้ผู้ใช้ใหม่
         DB::table('Role_Account')->insert([
             'idAccount' => $accountId,
             'idRole' => $roleId,
         ]);
-        
-
-        return redirect('/'); 
+    
+        return redirect('/')->with('success', '✅ สมัครสมาชิกสำเร็จ!');
     }
+    
     
     
 }
