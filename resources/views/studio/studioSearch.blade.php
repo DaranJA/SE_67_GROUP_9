@@ -4,13 +4,24 @@
 @section('content')
 <div class="container mx-auto p-6">
     <h1 class="text-3xl font-bold text-center mb-6">ผลการค้นหา: "{{ $query }}"</h1>
-
+    <!-- แสดงข้อความเมื่อไม่พบข้อมูล --><div class="flex justify-center gap-4 mb-6">
+        <a href="{{ route('studio.index') }}" 
+           class="bg-gray-400 text-white px-4 py-2 rounded-lg shadow-md text-sm font-semibold hover:bg-gray-500">
+            กลับไปหน้าสตูดิโอทั้งหมด
+        </a>
+    </div>
     @if($kitchens->isEmpty())
         <p class="text-center text-gray-500">ไม่พบข้อมูลที่ตรงกับ "{{ $query }}"</p>
     @else
         <div class="space-y-6">
+            <div class="mb-4 flex justify-center">
+                <label for="capacityFilter" class="mr-2 text-sm font-semibold">กรองตามความจุขั้นต่ำ:</label>
+                <input type="number" id="capacityFilter" class="border px-3 py-1 rounded w-24" 
+                    placeholder="กรอกจำนวน" min="1">
+            </div>
+
             @foreach ($kitchens as $kitchen)
-                <div class="bg-white rounded-lg shadow-md flex overflow-hidden">
+                <div class="bg-white rounded-lg shadow-md flex overflow-hidden kitchen-item" data-capacity="{{ $kitchen->capacity }}"    >
                     <!-- รูปภาพ Swiper -->
                     <div class="w-1/3 relative flex items-center justify-center">
                         <div class="swiper kitchenSwiper-{{ $kitchen->idStudio_Kitchen }} w-full">
@@ -48,7 +59,12 @@
                                 <li class="text-gray-500">+ อื่นๆ</li>
                             @endif
                         </ul>
-
+                        <!-- ราคา -->
+                        <p class="text-sm font-semibold mt-2">💰 ราคาเช่า:</p>
+                        <ul class="text-sm text-gray-700">
+                            <li>📅 ครึ่งวัน: {{ number_format($kitchen->halfdayprice) }} บาท</li>
+                            <li>📆 เต็มวัน: {{ number_format($kitchen->fulldayprice) }} บาท</li>
+                        </ul>
                         <!-- ปุ่มดูรายละเอียด -->
                         <div class="mt-auto text-right">
                             <a href="{{ route('studiodetail', $kitchen->idStudio_Kitchen) }}" 
@@ -59,6 +75,10 @@
                     </div>
                 </div>
             @endforeach
+        </div>
+        <!-- ✅ Paginate (แบ่งหน้าละ 10 รายการ) -->
+        <div class="mt-6 flex justify-center">
+            {{ $kitchens->appends(['q' => request('q'), 'capacity' => request('capacity')])->links() }}
         </div>
     @endif
 </div>
@@ -150,6 +170,28 @@
         });
     }, 100);
 });
+document.addEventListener("DOMContentLoaded", function () {
+        const capacityFilter = document.getElementById("capacityFilter");
+        const kitchenItems = document.querySelectorAll(".kitchen-item");
 
+        if (!capacityFilter) {
+            console.error("Element #capacityFilter not found in DOM.");
+            return;
+        }
+
+        capacityFilter.addEventListener("input", function () {
+            let selectedCapacity = parseInt(this.value, 10);
+
+            kitchenItems.forEach(item => {
+                const itemCapacity = parseInt(item.getAttribute("data-capacity"), 10);
+
+                if (isNaN(selectedCapacity) || itemCapacity >= selectedCapacity) {
+                    item.style.display = "flex"; // แสดงรายการที่ตรงเงื่อนไข
+                } else {
+                    item.style.display = "none"; // ซ่อนรายการที่ไม่ตรงเงื่อนไข
+                }
+            });
+        });
+    });
 </script>
 @endsection

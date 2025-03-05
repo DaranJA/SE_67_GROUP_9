@@ -33,7 +33,7 @@
             <a href="{{ url('/studio') }}" class="block py-2 hover:bg-red-700">สตูดิโอ</a>
             <a href="#" class="block py-2 hover:bg-red-700">สมัครบทบาท</a>
             <a href="#" class="block py-2 hover:bg-red-700">การเช่าสตูดิโอ</a>
-            <a href="#" class="block py-2 hover:bg-red-700">ออกจากระบบ</a>
+            <a href="{{ route('login.logout') }}" class="block py-2 hover:bg-red-700">ออกจากระบบ</a>
         </div>
         
         <!-- เนื้อหาหลัก -->
