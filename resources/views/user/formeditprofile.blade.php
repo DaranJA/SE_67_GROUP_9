@@ -115,7 +115,7 @@ input:focus {
         <div class="alert-success">{{ session('success') }}</div>
     @endif
 
-    <form action="" method="POST" enctype="multipart/form-data">
+    <form action="{{ route('user.editprofile') }} " method="POST" enctype="multipart/form-data">
         @csrf
 
         <!-- รูปโปรไฟล์ -->

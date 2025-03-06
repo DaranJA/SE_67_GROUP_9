@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\ChefModel;
+use App\Models\Account;
 use App\Models\ShopModel;
 use App\Models\StudioModel;
 use Illuminate\Http\Request;
@@ -14,22 +15,68 @@ class UserController extends Controller
     
     public function index()
     {
-        if(session(['role' => "chef"])){
+        if (session('role') == "chef") {
             return view('chef.profile');
-        }
-        else  if(session(['role' => "shop"]))
-        {
+        } elseif (session('role') == "shop") {
             return view('shop.profile');
-        }
-        else  if(session(['role' => "studio"]))
-        {
+        } elseif (session('role') == "studio") {
             return view('studio.profile');
-        }
-        else{
+        } else {
             return view('user.profile');
         }
-      
+        
     }
+
+            public function editProfile(Request $request)
+            {
+                // รับข้อมูลผู้ใช้ที่ล็อกอินอยู่
+                $user = Auth::user();
+        
+                // ตรวจสอบข้อมูลที่รับเข้ามา
+                $request->validate([
+                    'username' => 'required|string|max:255',
+                    'email' => 'required|email|max:255|unique:Account,email,' . $user->idAccount . ',idAccount',
+                    'phonenumber' => 'nullable|string|max:20',
+                    'password' => 'nullable|min:6|confirmed',
+                    // 'isAdmin' => 'nullable|in:0,1',
+                    // 'fname' => 'nullable|string|max:255',
+                    // 'lname' => 'nullable|string|max:255',
+                    // 'picture' => 'nullable|string|max:255',
+                    // 'description' => 'nullable|string|max:500',
+                ]);
+        
+                // กำหนดค่าพารามิเตอร์ที่จะอัปเดต
+                $idAccount = $user->idAccount;
+                $username = $request->username;
+                $phonenumber = $request->phonenumber;
+                $email = $request->email;
+                // $password = $request->email;
+                // $isAdmin = $request->isAdmin ?? $user->isAdmin;
+                // $fname = $request->fname;
+                // $lname = $request->lname;
+                // $picture = $request->picture;
+                // $description = $request->description;
+        
+                // ตรวจสอบว่ามีการเปลี่ยนรหัสผ่านหรือไม่
+                // $password = $user->password; // ใช้รหัสผ่านเดิมเป็นค่าเริ่มต้น
+                // if ($request->filled('password')) {
+                //     $password = Hash::make($request->password); // เข้ารหัสรหัสผ่านใหม่
+                // }
+        
+                // ใช้ SQL อัปเดตข้อมูลในฐานข้อมูล
+                DB::update("UPDATE Account 
+                SET username = ?, phonenumber = ?, email = ?
+                WHERE idAccount = ?", 
+    [
+        $username, $phonenumber, $email, $idAccount
+    ]);
+    
+        
+    return redirect()->route('user.index')
+    ->with('success', 'อัปเดตโปรไฟล์สำเร็จ!');
+
+            }
+
 
     public function formeditprofile()
     {

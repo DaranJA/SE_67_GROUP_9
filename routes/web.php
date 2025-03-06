@@ -133,6 +133,8 @@ Route::middleware(['auth'])->group(function () {
 
             Route::get('user/formeditprofile', [UserController::class,'formeditprofile'])->name('user.formeditprofile');
 
+            Route::post('user/editprofile', [UserController::class,'editprofile'])->name('user.editprofile');
+
 
 
          //Main
