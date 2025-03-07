@@ -2,70 +2,78 @@
 @section('title', 'ผลการค้นหา')
 
 @section('content')
-<div class="container mx-auto p-6">
-    <h1 class="text-3xl font-bold text-center mb-6">ผลการค้นหา: "{{ $query }}"</h1>
+<body class="bg-gray-100 p-6">
+    <div class="container mx-auto p-6">
+        <h1 class="text-3xl font-bold text-center mb-6">ผลการค้นหา: "{{ $query }}"</h1>
 
-    @if($kitchens->isEmpty())
-        <p class="text-center text-gray-500">ไม่พบข้อมูลที่ตรงกับ "{{ $query }}"</p>
-    @else
-        <div class="space-y-6">
-            @foreach ($kitchens as $kitchen)
-                <div class="bg-white rounded-lg shadow-md flex overflow-hidden">
-                    <!-- รูปภาพ Swiper -->
-                    <div class="w-1/3 relative flex items-center justify-center">
-                        <div class="swiper kitchenSwiper-{{ $kitchen->idStudio_Kitchen }} w-full">
-                            <div class="swiper-wrapper">
-                                @foreach ($kitchen->pictures as $picture)
-                                    <div class="swiper-slide flex items-center justify-center">
-                                        <img src="{{ asset('storage/' . $picture->picture) }}" 
-                                            class="max-w-full max-h-64 object-contain rounded-lg">
-                                    </div>
-                                @endforeach
+        @if($kitchens->isEmpty())
+            <p class="text-center text-gray-500">ไม่พบข้อมูลที่ตรงกับ "{{ $query }}"</p>
+        @else
+            <div class="space-y-6">
+                @foreach ($kitchens as $kitchen)
+                    <div class="bg-white rounded-lg shadow-md flex overflow-hidden">
+                        <!-- รูปภาพ Swiper -->
+                        <div class="w-1/3 relative flex items-center justify-center">
+                            <div class="swiper kitchenSwiper-{{ $kitchen->idStudio_Kitchen }} w-full">
+                                <div class="swiper-wrapper">
+                                    @foreach ($kitchen->pictures as $picture)
+                                        <div class="swiper-slide flex items-center justify-center">
+                                            <img src="{{ asset('storage/' . $picture->picture) }}" 
+                                                class="max-w-full max-h-64 object-contain rounded-lg">
+                                        </div>
+                                    @endforeach
+                                </div>
+                                <div class="swiper-pagination"></div>
                             </div>
-                            <div class="swiper-pagination"></div>
-                        </div>
 
-                        <!-- ปุ่มควบคุม -->
-                        @if($kitchen->pictures->count() > 1)
-                            <div class="swiper-button-prev prev-{{ $kitchen->idStudio_Kitchen }}"></div>
-                            <div class="swiper-button-next next-{{ $kitchen->idStudio_Kitchen }}"></div>
-                        @endif
-                    </div>
-
-                    <!-- รายละเอียด -->
-                    <div class="w-2/3 flex flex-col p-4">
-                        <h2 class="text-lg font-semibold">{{ $kitchen->roomname }}</h2>
-                        <p class="text-sm text-gray-600">📍 ที่ตั้ง: {{ $kitchen->location }}</p>
-                        <p class="text-sm text-gray-600">👥 ความจุ: {{ $kitchen->capacity }} คน</p>
-                        <p class="text-sm text-gray-600">🏢 Studio: {{ $kitchen->studio->name }}</p>
-
-                        <p class="text-sm font-semibold mt-2">🔪 อุปกรณ์ที่มี:</p>
-                        <ul class="text-sm text-gray-700">
-                            @foreach ($kitchen->equipments->take(3) as $equipment)
-                                <li>- {{ $equipment->name }}</li>
-                            @endforeach
-                            @if($kitchen->equipments->count() > 3)
-                                <li class="text-gray-500">+ อื่นๆ</li>
+                            <!-- ปุ่มควบคุม -->
+                            @if($kitchen->pictures->count() > 1)
+                                <div class="swiper-button-prev prev-{{ $kitchen->idStudio_Kitchen }}"></div>
+                                <div class="swiper-button-next next-{{ $kitchen->idStudio_Kitchen }}"></div>
                             @endif
-                        </ul>
+                        </div>
 
-                        <!-- ปุ่มดูรายละเอียด -->
-                        <div class="mt-auto text-right">
-                            <a href="{{ route('studiodetail', $kitchen->idStudio_Kitchen) }}" 
-                               class="bg-red-500 text-white px-4 py-2 rounded-lg text-sm font-semibold">
-                                ดูรายละเอียด
-                            </a>
+                        <!-- รายละเอียด -->
+                        <div class="w-2/3 flex flex-col p-4">
+                            <h2 class="text-lg font-semibold">{{ $kitchen->roomname }}</h2>
+                            <p class="text-sm text-gray-600">📍 ที่ตั้ง: {{ $kitchen->location }}</p>
+                            <p class="text-sm text-gray-600">👥 ความจุ: {{ $kitchen->capacity }} คน</p>
+                            <p class="text-sm text-gray-600">🏢 Studio: {{ $kitchen->studio->name }}</p>
+
+                            <p class="text-sm font-semibold mt-2">🔪 อุปกรณ์ที่มี:</p>
+                            <ul class="text-sm text-gray-700">
+                                @foreach ($kitchen->equipments->take(3) as $equipment)
+                                    <li>- {{ $equipment->name }}</li>
+                                @endforeach
+                                @if($kitchen->equipments->count() > 3)
+                                    <li class="text-gray-500">+ อื่นๆ</li>
+                                @endif
+                            </ul>
+
+                            <!-- ราคา -->
+                            <p class="text-sm text-gray-600 mt-2">💰 ราคา:</p>
+                            <ul class="text-sm text-gray-700">
+                                <li>1/2 วัน (4 ชั่วโมง) ราคา {{ number_format($kitchen->halfdayprice) }} บาท</li>
+                                <li>1 วัน (8 ชั่วโมง) ราคา {{ number_format($kitchen->fulldayprice) }} บาท</li>
+                            </ul>
+
+                            <!-- ปุ่มดูรายละเอียด -->
+                            <div class="mt-auto text-right">
+                                <a href="{{ route('studiodetail', $kitchen->idStudio_Kitchen) }}" 
+                                   class="bg-red-500 text-white px-4 py-2 rounded-lg text-sm font-semibold">
+                                    ดูรายละเอียด
+                                </a>
+                            </div>
                         </div>
                     </div>
-                </div>
-            @endforeach
-        </div>
-    @endif
-</div>
-<!-- CSS ปรับปุ่ม Swiper -->
+                @endforeach
+            </div>
+        @endif
+    </div>
 
-<style>
-         .swiper-button-prev,
+    <!-- CSS ปรับปุ่ม Swiper -->
+    <style>
+        .swiper-button-prev,
         .swiper-button-next {
             background-color: rgba(0, 0, 0, 0.5);
             color: white !important;
@@ -87,7 +95,7 @@
             background-color: black !important;
             color: white !important;
             transform: scale(1.1);
-         }
+        }
 
         .swiper-button-prev {
             left: 10px !important;
@@ -105,6 +113,7 @@
         .bg-white:hover {
             box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
         }
+
         .swiper-slide {
             display: flex;
             align-items: center;
@@ -112,44 +121,43 @@
             height: 100%;
             background-color: white;
         }
+    </style>
 
-        
-        </style>
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-    setTimeout(() => {
-        document.querySelectorAll(".swiper").forEach((swiperElement) => {
-            let nextBtn = swiperElement.parentElement.querySelector(".swiper-button-next");
-            let prevBtn = swiperElement.parentElement.querySelector(".swiper-button-prev");
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            setTimeout(() => {
+                document.querySelectorAll(".swiper").forEach((swiperElement) => {
+                    let nextBtn = swiperElement.parentElement.querySelector(".swiper-button-next");
+                    let prevBtn = swiperElement.parentElement.querySelector(".swiper-button-prev");
 
-            console.log("Checking Swiper for:", swiperElement, nextBtn, prevBtn);
+                    console.log("Checking Swiper for:", swiperElement, nextBtn, prevBtn);
 
-            if (swiperElement && nextBtn && prevBtn) {
-                new Swiper(swiperElement, {
-                    slidesPerView: 1,
-                    spaceBetween: 10,
-                    loop: true,
-                    autoplay: {
-                        delay: 5000,
-                        disableOnInteraction: false
-                    },
-                    navigation: {
-                        nextEl: nextBtn,
-                        prevEl: prevBtn,
-                    },
-                    pagination: {
-                        el: swiperElement.querySelector(".swiper-pagination"),
-                        clickable: true,
-                    },
+                    if (swiperElement && nextBtn && prevBtn) {
+                        new Swiper(swiperElement, {
+                            slidesPerView: 1,
+                            spaceBetween: 10,
+                            loop: true,
+                            autoplay: {
+                                delay: 5000,
+                                disableOnInteraction: false
+                            },
+                            navigation: {
+                                nextEl: nextBtn,
+                                prevEl: prevBtn,
+                            },
+                            pagination: {
+                                el: swiperElement.querySelector(".swiper-pagination"),
+                                clickable: true,
+                            },
+                        });
+
+                        console.log("Swiper initialized successfully!");
+                    } else {
+                        console.error("Swiper elements missing for:", swiperElement);
+                    }
                 });
-
-                console.log("Swiper initialized successfully!");
-            } else {
-                console.error("Swiper elements missing for:", swiperElement);
-            }
+            }, 100);
         });
-    }, 100);
-});
-
-</script>
+    </script>
+</body>
 @endsection

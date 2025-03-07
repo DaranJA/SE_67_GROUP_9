@@ -1,4 +1,6 @@
-
+@php
+    $user = Auth::user();
+@endphp
 
 <link rel="stylesheet" href="{{ asset('css/style.css') }}">
 
@@ -83,6 +85,63 @@ body {
 .submit-btn:hover {
     background: linear-gradient(45deg, #0056b3, #003580);
 }
+.back-btn {
+    background: linear-gradient(45deg, #6c757d, #495057);
+    color: white;
+    font-size: 16px;
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    width: 100%;
+    cursor: pointer;
+    transition: 0.3s;
+    display: block;
+    text-align: center;
+    margin-top: 10px;
+    text-decoration: none;
+}
+
+/* จัดปุ่มให้เท่ากัน */
+.btn-group {
+    display: flex;
+    justify-content: center; /* จัดให้อยู่ตรงกลาง */
+    gap: 15px; /* ระยะห่างระหว่างปุ่ม */
+    margin-top: 15px;
+    width: 100%;
+}
+
+/* ปรับขนาดปุ่มให้เท่ากัน */
+.btn-group button {
+    flex: 1; /* ทำให้ปุ่มขยายเท่ากัน */
+    padding: 12px 0; /* ปรับความสูงของปุ่มให้สม่ำเสมอ */
+    font-size: 16px;
+    font-weight: bold;
+    text-align: center;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+/* ปุ่มย้อนกลับ */
+.back-btn {
+    background: linear-gradient(45deg, #6c757d, #495057);
+    color: white;
+}
+
+.back-btn:hover {
+    background: linear-gradient(45deg, #495057, #343a40);
+}
+
+/* ปุ่มส่ง */
+.submit-btn {
+    background: linear-gradient(45deg, #007bff, #0056b3);
+    color: white;
+}
+
+.submit-btn:hover {
+    background: linear-gradient(45deg, #0056b3, #003580);
+}
 
 /* Responsive Design */
 @media (max-width: 500px) {
@@ -93,21 +152,21 @@ body {
 </style>
 
 <div class="form-container">
-    <h2>📜 ส่งคำขอเป็น Chef</h2>
+    <h2>📜 ส่งคำขอเป็น ร้านค้า</h2>
     
-    <form action="" method="POST" enctype="multipart/form-data">
+    <form action="{{ route('user.shop') }}" method="POST" enctype="multipart/form-data">
         @csrf
 
         <!-- ชื่อจริง -->
         <div class="input-group">
             <label for="first_name">👤 ชื่อจริง</label>
-            <input type="text" name="first_name" id="first_name" required>
+            <input type="text" name="first_name" id="first_name" value="{{ $user->fname }}" readonly>
         </div>
 
         <!-- นามสกุล -->
         <div class="input-group">
             <label for="last_name">👤 นามสกุล</label>
-            <input type="text" name="last_name" id="last_name" required>
+            <input type="text" name="last_name" id="last_name" value="{{ $user->lname }}" readonly>
         </div>
 
         <!-- ชื่อเชฟ -->
@@ -134,7 +193,17 @@ body {
         </div>
 
         <!-- ปุ่มส่ง -->
-        <button type="submit" class="submit-btn">✅ ส่งคำขอ</button>
+        <div class="btn-group">
+            <!-- ปุ่มย้อนกลับ -->
+            <button type="button" class="back-btn" onclick="window.location.href='{{ route('course.main') }}'">
+                🔙 ย้อนกลับ
+            </button>
+            
+        
+            <!-- ปุ่มส่งคำขอ -->
+            <button type="submit" class="submit-btn">✅ ส่งคำขอ</button>
+        </div>
+        
     </form>
 </div>
 

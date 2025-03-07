@@ -11,7 +11,7 @@ class ShopModel extends Model
     use HasFactory;
     protected $table = 'Shop'; // เชื่อมกับตาราง Shop
     protected $primaryKey = 'idShop';
-    protected $fillable = ['name','logo','pic_idcard','pic_dbd','status','description_status']; // ระบุคอลัมน์ที่แก้ไขได้
+    protected $fillable = ['name','logo','pic_idcard','pic_dbd','status','description_status' , 'idAccount']; // ระบุคอลัมน์ที่แก้ไขได้
     public $timestamps = false; 
 
     public static function getAllShop() {

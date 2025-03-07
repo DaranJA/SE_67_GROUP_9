@@ -19,6 +19,7 @@ class Account extends Authenticatable
     protected $fillable = ['username','phonenumber','email','password','fname','lname','picture','description','isAdmin']; // ✅ ต้องมี username และ password
     protected $hidden = ['password']; // ✅ ป้องกันไม่ให้ password ถูกเรียกใช้โดยตรง
     public $timestamps = false; 
+    protected $guarded = [];
 
     protected $casts = [
         'isAdmin' => 'boolean',

@@ -1,3 +1,5 @@
+
+
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -7,8 +9,61 @@
     <title>สมัครสมาชิก</title>
   
 </head>
+<style>
+    /* ✅ Success Message */
+.alert-success {
+    background-color: #d4edda;
+    color: #155724;
+    padding: 10px;
+    border-radius: 5px;
+    margin-bottom: 10px;
+    border: 1px solid #c3e6cb;
+}
+
+/* ❌ Error Message */
+.alert-danger {
+    background-color: #f8d7da;
+    color: #721c24;
+    padding: 10px;
+    border-radius: 5px;
+    margin-bottom: 10px;
+    border: 1px solid #f5c6cb;
+}
+
+/* ❌ ข้อความ Error ใต้ช่อง Input */
+.error-message {
+    color: red;
+    font-size: 14px;
+    margin-top: 5px;
+}
+
+/* ช่อง Input ที่มี Error */
+input.is-invalid {
+    border: 2px solid red;
+    background-color: #f8d7da;
+}
+.note {
+            font-family: Arial, sans-serif;
+            font-size: 11px;
+            color: #444;
+            font-weight: bold;
+        }
+
+        .note ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        .note li {
+            margin-bottom: 5px;
+        }
+
+</style>
 <body>
+    
+
     <div class="container">
+
         <h2>สร้างบัญชี</h2>
         <form action="{{ Route('login.register')}}" method="POST" enctype="multipart/form-data">
             @csrf
@@ -23,17 +78,41 @@
         </div>
         <div class="input-group">
             <input type="password" id="password"  name="password" placeholder="รหัสผ่าน" required>
-            <input type="password" id="confirmPassword" name="confirmPassword" placeholder="ยืนยันรหัสผ่าน" required>
+            <input type="password" id="password_confirmation" name="password_confirmation" placeholder="ยืนยันรหัสผ่าน" required>
         </div>
         <div class="input-group">
             <input type="tel" id="phonenumber" name="phonenumber" placeholder="เบอร์โทร" required>
-          <p>sasss</p>
+        </div>
+        <div class="note">
+            <p><u>หมายเหตุ</u></p>
+            <ul>
+                <li>• รหัสผ่านต้องมีความยาวอย่างน้อย <b>8-16</b> ตัวอักษร</li>
+                <li>• มีตัวพิมพ์ใหญ่อย่างน้อย <b>1</b> ตัวอักษร</li>
+                <li>• อักขระพิเศษอย่างน้อย <b>1</b> ตัวอักษร</li>
+            </ul>
         </div>
        
         <div class="buttons">
             <button onclick="goToLogin()">ยกเลิก</button>
             <button onclick="return validatePasswords()">สร้างบัญชี</button>
         </div>
+
+        
+        @if ($errors->any())
+<div class="alert alert-danger">
+    <ul>
+        @foreach ($errors->all() as $error)
+            <li>{{ $error }}</li>
+        @endforeach
+    </ul>
+</div>
+@endif
+
+@if (session('success'))
+<div class="alert alert-success">
+    {{ session('success') }}
+</div>
+@endif
     </form>
     </div>
 
