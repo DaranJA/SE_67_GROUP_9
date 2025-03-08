@@ -124,7 +124,7 @@ input:focus {
             class="w-32 h-32 rounded-full border-2 border-gray-300 shadow-lg my-3" 
             alt="Profile Picture">
    
-       <input type="file" name="picture" id="picture" value="{{ old('picture', Auth::user()->picture) }}" required
+       <input type="file" name="picture" id="picture" value="{{ old('picture', asset(Auth::user()->picture)) }}" 
               class="mt-2 block w-full text-sm text-gray-500
                      file:mr-4 file:py-2 file:px-4
                      file:rounded-lg file:border-0

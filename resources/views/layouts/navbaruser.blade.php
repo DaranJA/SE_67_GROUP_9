@@ -103,11 +103,11 @@
             @endphp
 
             @if($userRole === 'studio')
-                <a href="{{ url('/studio') }}" class="block py-2 hover:bg-red-700">สตูดิโอ</a>
+                <a href="{{ url('/studio') }}" class="block px-4 py-2 text-white hover:bg-red-600">🎥 สตูดิโอ</a>
             @else
-                <a href="{{ route('studio.userindex') }}" class="block py-2 hover:bg-red-700">สตูดิโอ</a>
+                <a href="{{ route('studio.userindex') }}" class="block px-4 py-2 text-white hover:bg-red-600">🎥 สตูดิโอ</a>
             @endif
-            <a href="#" class="block py-2 hover:bg-red-700">การเช่าสตูดิโอ</a>
+            <a href="#" class="block px-4 py-2 text-white hover:bg-red-600">การเช่าสตูดิโอ</a>
          
             
             @endif
