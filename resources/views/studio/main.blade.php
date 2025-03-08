@@ -1,4 +1,4 @@
-@extends('layouts/navbarstudio')
+@extends('layouts/navbaruser')
 @section('title', 'หน้าหลักของสตูดิโอ')
 @section('content')
 <body class="bg-gray-100 p-6">

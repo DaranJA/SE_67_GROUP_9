@@ -1,4 +1,4 @@
-@extends('layouts/navbarstudio')
+@extends('layouts/navbaruser')
 @section('title', 'ผลการค้นหาในสตูดิโอของฉัน')
 
 @section('content')

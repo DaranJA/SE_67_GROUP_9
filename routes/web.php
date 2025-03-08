@@ -37,9 +37,10 @@ Route::get('/studio/edit/{id}', [StudioController::class, 'edit'])->name('studio
 Route::get('/studio/mystudios', [StudioController::class, 'myKitchens'])->name('studio.myKitchens');
 Route::get('/studio/create', [StudioController::class, 'create'])->name('studio.create');
 Route::post('/studio/store', [StudioController::class, 'store'])->name('studio.store');
-
 Route::get('/studio/mystudios/search', [StudioController::class, 'searchMyStudio'])->name('mystudio.search');
 Route::get('/studio/search', [StudioController::class, 'searchStudios'])->name('studio.search');
+
+Route::get('/studio/all', [StudioController::class, 'userindex'])->name('studio.userindex');
 
 
 Route::get('/chef', function () {

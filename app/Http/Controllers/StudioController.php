@@ -18,7 +18,12 @@ class StudioController extends Controller
                 ->paginate(10);
         return view('studio/main', compact('kitchens'));
     }
-    
+    public function userindex()
+    {
+        $kitchens = StudioKitchenModel::with(['pictures', 'equipments', 'studio'])
+                ->paginate(10);
+        return view('studio/userstudio', compact('kitchens'));
+    }
     public function detail($id)
     {
         // ดึงข้อมูลห้องครัวพร้อมข้อมูลที่เกี่ยวข้อง
@@ -31,7 +36,7 @@ class StudioController extends Controller
         // ดึงข้อมูลห้องครัวพร้อมข้อมูลที่เกี่ยวข้อง
         $kitchen = StudioKitchenModel::with(['studio', 'pictures', 'equipments'])->findOrFail($id);
 
-        return view('studio.rent', compact('kitchen'));
+        return view('studio.studiorent', compact('kitchen'));
     }
 
     public function getPictures($id)
