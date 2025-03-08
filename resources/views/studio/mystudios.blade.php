@@ -33,8 +33,14 @@
 
     <!-- รายการห้องครัว (แนวนอน) -->
     <div class="space-y-6">
+        <div class="mb-4 flex justify-center">
+            <label for="capacityFilter" class="mr-2 text-sm font-semibold">กรองตามความจุขั้นต่ำ:</label>
+            <input type="number" id="capacityFilter" class="border px-3 py-1 rounded w-24" 
+                placeholder="กรอกจำนวน" min="1">
+        </div>
         @foreach ($kitchens as $kitchen)
-            <div class="bg-white rounded-lg shadow-md flex overflow-hidden">
+        <div class="bg-white rounded-lg shadow-md flex overflow-hidden kitchen-item"
+        data-capacity="{{ $kitchen->capacity }}">
                 <!-- รูปภาพ Swiper (ซ้าย) -->
                 <div class="w-1/3 relative flex items-center justify-center">
                     <div class="swiper kitchenSwiper-{{ $kitchen->idStudio_Kitchen }} w-full">
@@ -170,6 +176,28 @@
         });
     }, 100);
 });
+document.addEventListener("DOMContentLoaded", function () {
+        const capacityFilter = document.getElementById("capacityFilter");
+        const kitchenItems = document.querySelectorAll(".kitchen-item");
 
+        if (!capacityFilter) {
+            console.error("Element #capacityFilter not found in DOM.");
+            return;
+        }
+
+        capacityFilter.addEventListener("input", function () {
+            let selectedCapacity = parseInt(this.value, 10);
+
+            kitchenItems.forEach(item => {
+                const itemCapacity = parseInt(item.getAttribute("data-capacity"), 10);
+
+                if (isNaN(selectedCapacity) || itemCapacity >= selectedCapacity) {
+                    item.style.display = "flex"; // แสดงรายการที่ตรงเงื่อนไข
+                } else {
+                    item.style.display = "none"; // ซ่อนรายการที่ไม่ตรงเงื่อนไข
+                }
+            });
+        });
+    });
     </script>
 @endsection
