@@ -6,6 +6,9 @@
     <title>@yield('title')</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/alpinejs" defer></script>
+    <!-- Swiper CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css"/>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
 </head>
 
 <style>
@@ -91,7 +94,15 @@
 
             <!-- เมนูเพิ่มเติมเฉพาะเชฟ/สตู -->
             @if(trim(session('role')) === 'chef' || trim(session('role')) === 'studio')
-            <a href="{{ route('studio.index') }}" class="block py-2 hover:bg-red-700">สตูดิโอ</a>
+            @php
+                $userRole = session('role'); // ดึงบทบาทจาก Session
+            @endphp
+
+            @if($userRole === 'studio')
+                <a href="{{ url('/studio') }}" class="block py-2 hover:bg-red-700">สตูดิโอ</a>
+            @else
+                <a href="{{ route('studio.userindex') }}" class="block py-2 hover:bg-red-700">สตูดิโอ</a>
+            @endif
             <a href="#" class="block py-2 hover:bg-red-700">การเช่าสตูดิโอ</a>
          
             

@@ -1,4 +1,4 @@
-@extends('layouts/navbarstudio')
+@extends('layouts/navbaruser')
 @section('title', 'ผลการค้นหา')
 
 @section('content')
@@ -7,10 +7,21 @@
 
     <!-- ปุ่มกลับไปหน้าหลัก -->
     <div class="flex justify-center gap-4 mb-6">
-        <a href="{{ route('studio.index') }}" 
-           class="bg-gray-400 text-white px-4 py-2 rounded-lg shadow-md text-sm font-semibold hover:bg-gray-500">
-            กลับไปหน้าสตูดิโอทั้งหมด
-        </a>
+        @php
+            $userRole = session('role'); // ดึงบทบาทจาก Session
+        @endphp
+
+        @if($userRole === 'studio')
+            <a href="{{ url('/studio') }}" 
+            class="bg-gray-400 text-white px-4 py-2 rounded-lg shadow-md text-sm font-semibold hover:bg-gray-500">
+                กลับไปหน้าสตูดิโอทั้งหมด
+            </a>
+        @else
+            <a href="{{ route('studio.userindex') }}" 
+            class="bg-gray-400 text-white px-4 py-2 rounded-lg shadow-md text-sm font-semibold hover:bg-gray-500">
+                กลับไปหน้าสตูดิโอทั้งหมด
+            </a>
+        @endif
     </div>
 
     @if($kitchens->isEmpty())
