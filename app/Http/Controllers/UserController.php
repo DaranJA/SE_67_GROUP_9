@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
-
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\ChefModel;
@@ -10,6 +10,7 @@ use App\Models\ShopModel;
 use App\Models\StudioModel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash; // ✅ เพิ่มการนำเข้า Hash
 class UserController extends Controller
 {
     
@@ -29,6 +30,7 @@ class UserController extends Controller
 
             public function editProfile(Request $request)
             {
+                // dd($request);
                 // รับข้อมูลผู้ใช้ที่ล็อกอินอยู่
                 $user = Auth::user();
         
@@ -38,24 +40,31 @@ class UserController extends Controller
                     'email' => 'required|email|max:255|unique:Account,email,' . $user->idAccount . ',idAccount',
                     'phonenumber' => 'nullable|string|max:20',
                     'password' => 'nullable|min:6|confirmed',
-                    // 'isAdmin' => 'nullable|in:0,1',
-                    // 'fname' => 'nullable|string|max:255',
-                    // 'lname' => 'nullable|string|max:255',
-                    // 'picture' => 'nullable|string|max:255',
-                    // 'description' => 'nullable|string|max:500',
+                    'fname' => 'nullable|string|max:255',
+                    'lname' => 'nullable|string|max:255',
+                    'picture' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+                    'description' => 'nullable|string|max:45',
                 ]);
+
+                if ($request->hasFile('picture')) {
+                    $filename = time() . '.' . $request->file('picture')->getClientOriginalExtension(); 
+                    $path = $request->file('picture')->move(public_path('storage/uploads'), $filename); 
+                }
+                
+
+                
         
                 // กำหนดค่าพารามิเตอร์ที่จะอัปเดต
                 $idAccount = $user->idAccount;
                 $username = $request->username;
                 $phonenumber = $request->phonenumber;
                 $email = $request->email;
-                // $password = $request->email;
-                // $isAdmin = $request->isAdmin ?? $user->isAdmin;
-                // $fname = $request->fname;
-                // $lname = $request->lname;
-                // $picture = $request->picture;
-                // $description = $request->description;
+                $password = Hash::make($request->password);
+                $fname = $request->fname;
+                $lname = $request->lname;
+                $picture =  'storage/uploads/'.$filename;
+                // $picture = '/public/storage/uploads/profile.png';
+                $description = $request->description;
         
                 // ตรวจสอบว่ามีการเปลี่ยนรหัสผ่านหรือไม่
                 // $password = $user->password; // ใช้รหัสผ่านเดิมเป็นค่าเริ่มต้น
@@ -65,10 +74,10 @@ class UserController extends Controller
         
                 // ใช้ SQL อัปเดตข้อมูลในฐานข้อมูล
                 DB::update("UPDATE Account 
-                SET username = ?, phonenumber = ?, email = ?
+                SET username = ?, phonenumber = ?, email = ? ,  fname = ? ,  lname = ?, picture = ?,   description = ?
                 WHERE idAccount = ?", 
     [
-        $username, $phonenumber, $email, $idAccount
+        $username, $phonenumber, $email , $fname ,$lname, $picture,$description, $idAccount
     ]);
     
         
