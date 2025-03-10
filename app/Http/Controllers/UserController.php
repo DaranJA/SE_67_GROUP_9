@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
-
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\ChefModel;
@@ -10,6 +10,7 @@ use App\Models\ShopModel;
 use App\Models\StudioModel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash; // ✅ เพิ่มการนำเข้า Hash
 class UserController extends Controller
 {
     
@@ -27,55 +28,56 @@ class UserController extends Controller
         
     }
 
-            public function editProfile(Request $request)
-            {
-                // รับข้อมูลผู้ใช้ที่ล็อกอินอยู่
-                $user = Auth::user();
-        
-                // ตรวจสอบข้อมูลที่รับเข้ามา
-                $request->validate([
-                    'username' => 'required|string|max:255',
-                    'email' => 'required|email|max:255|unique:Account,email,' . $user->idAccount . ',idAccount',
-                    'phonenumber' => 'nullable|string|max:20',
-                    'password' => 'nullable|min:6|confirmed',
-                    // 'isAdmin' => 'nullable|in:0,1',
-                    // 'fname' => 'nullable|string|max:255',
-                    // 'lname' => 'nullable|string|max:255',
-                    // 'picture' => 'nullable|string|max:255',
-                    // 'description' => 'nullable|string|max:500',
-                ]);
-        
-                // กำหนดค่าพารามิเตอร์ที่จะอัปเดต
-                $idAccount = $user->idAccount;
-                $username = $request->username;
-                $phonenumber = $request->phonenumber;
-                $email = $request->email;
-                // $password = $request->email;
-                // $isAdmin = $request->isAdmin ?? $user->isAdmin;
-                // $fname = $request->fname;
-                // $lname = $request->lname;
-                // $picture = $request->picture;
-                // $description = $request->description;
-        
-                // ตรวจสอบว่ามีการเปลี่ยนรหัสผ่านหรือไม่
-                // $password = $user->password; // ใช้รหัสผ่านเดิมเป็นค่าเริ่มต้น
-                // if ($request->filled('password')) {
-                //     $password = Hash::make($request->password); // เข้ารหัสรหัสผ่านใหม่
-                // }
-        
-                // ใช้ SQL อัปเดตข้อมูลในฐานข้อมูล
-                DB::update("UPDATE Account 
-                SET username = ?, phonenumber = ?, email = ?
-                WHERE idAccount = ?", 
-    [
-        $username, $phonenumber, $email, $idAccount
-    ]);
+    public function editProfile(Request $request)
+    {
+        // รับข้อมูลผู้ใช้ที่ล็อกอินอยู่
+        $user = Auth::user();
     
-        
-    return redirect()->route('user.index')
-    ->with('success', 'อัปเดตโปรไฟล์สำเร็จ!');
-
-            }
+        // ตรวจสอบข้อมูลที่รับเข้ามา
+        $request->validate([
+            'username' => 'required|string|max:255',
+            'email' => 'required|email|max:255|unique:Account,email,' . $user->idAccount . ',idAccount',
+            'phonenumber' => 'nullable|string|max:20',
+            'password' => 'nullable|min:6|confirmed',
+            'fname' => 'nullable|string|max:255',
+            'lname' => 'nullable|string|max:255',
+            'picture' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'description' => 'nullable|string|max:45',
+        ]);
+    
+        // กำหนดค่าเริ่มต้นของรูปภาพ
+        $picture = $user->picture; // ใช้รูปเดิมถ้าไม่มีอัปโหลดใหม่
+    
+        // ตรวจสอบว่ามีการอัปโหลดรูปภาพใหม่หรือไม่
+        if ($request->hasFile('picture')) {
+            $file = $request->file('picture'); 
+            $filename = time() . '.' . $file->getClientOriginalExtension();
+            $file->move(public_path('storage/uploads'), $filename);
+            $picture = 'storage/uploads/' . $filename; // อัปเดต path ใหม่
+        }
+    
+        // กำหนดค่าพารามิเตอร์ที่จะอัปเดต
+        $idAccount = $user->idAccount;
+        $username = $request->username;
+        $phonenumber = $request->phonenumber;
+        $email = $request->email;
+        $password = Hash::make($request->password);
+        $fname = $request->fname;
+        $lname = $request->lname;
+        $description = $request->description;
+    
+        // ใช้ SQL อัปเดตข้อมูลในฐานข้อมูล
+        DB::update("UPDATE Account 
+            SET username = ?, phonenumber = ?, email = ?, fname = ?, lname = ?, picture = ?, description = ? 
+            WHERE idAccount = ?", 
+        [
+            $username, $phonenumber, $email, $fname, $lname, $picture, $description, $idAccount
+        ]);
+    
+        return redirect()->route('user.index')
+            ->with('success', 'อัปเดตโปรไฟล์สำเร็จ!');
+    }
+    
 
 
     public function formeditprofile()

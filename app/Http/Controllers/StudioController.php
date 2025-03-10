@@ -14,13 +14,16 @@ class StudioController extends Controller
 {   
     public function index()
     {
-        $studios = StudioModel::whereHas('kitchens')
-                ->with(['kitchens.equipments'])
-                ->get();
-
-        return view('studio/main', compact('studios'));
+        $kitchens = StudioKitchenModel::with(['pictures', 'equipments', 'studio'])
+                ->paginate(10);
+        return view('studio/main', compact('kitchens'));
     }
-    
+    public function userindex()
+    {
+        $kitchens = StudioKitchenModel::with(['pictures', 'equipments', 'studio'])
+                ->paginate(10);
+        return view('studio/userstudio', compact('kitchens'));
+    }
     public function detail($id)
     {
         // ดึงข้อมูลห้องครัวพร้อมข้อมูลที่เกี่ยวข้อง
@@ -33,7 +36,7 @@ class StudioController extends Controller
         // ดึงข้อมูลห้องครัวพร้อมข้อมูลที่เกี่ยวข้อง
         $kitchen = StudioKitchenModel::with(['studio', 'pictures', 'equipments'])->findOrFail($id);
 
-        return view('studio.rent', compact('kitchen'));
+        return view('studio.studiorent', compact('kitchen'));
     }
 
     public function getPictures($id)
@@ -50,7 +53,7 @@ class StudioController extends Controller
         $kitchens = StudioKitchenModel::whereHas('studio', function ($query) use ($ownerId) {
             $query->where('idAccount', $ownerId);
         })->with(['studio'])->get();
-
+        
         return view('studio/mystudios', compact('kitchens'));
     }
     public function searchMyStudio(Request $request)
@@ -73,27 +76,27 @@ class StudioController extends Controller
 
     // ค้นหาในหน้า Studio Index (สตูดิโอทั้งหมด)
     public function searchStudios(Request $request)
-{
-    $query = $request->input('q');
-    $capacity = $request->input('capacity'); // รับค่าความจุจากฟอร์ม
-    $kitchens = StudioKitchenModel::query();
+    {
+        $query = $request->input('q');
+        $capacity = $request->input('capacity'); // รับค่าความจุจากฟอร์ม
+        $kitchens = StudioKitchenModel::query();
 
-    // ค้นหาตามชื่อห้องหรือที่ตั้ง
-    if ($query) {
-        $kitchens->where('roomname', 'LIKE', "%$query%")
-                 ->orWhere('location', 'LIKE', "%$query%");
+        // ค้นหาตามชื่อห้องหรือที่ตั้ง
+        if ($query) {
+            $kitchens->where('roomname', 'LIKE', "%$query%")
+                    ->orWhere('location', 'LIKE', "%$query%");
+        }
+
+        // ค้นหาตามความจุ (กรณีมีการระบุ)
+        if ($capacity) {
+            $kitchens->where('capacity', '>=', $capacity);
+        }
+
+        // ใช้ paginate เพื่อแบ่งหน้าละ 10 รายการ
+        $kitchens = $kitchens->with(['pictures', 'equipments', 'studio'])->paginate(10);
+
+        return view('studio.studioSearch', compact('query', 'capacity', 'kitchens'));
     }
-
-    // ค้นหาตามความจุ (กรณีมีการระบุ)
-    if ($capacity) {
-        $kitchens->where('capacity', '>=', $capacity);
-    }
-
-    // ใช้ paginate เพื่อแบ่งหน้าละ 10 รายการ
-    $kitchens = $kitchens->with(['pictures', 'equipments', 'studio'])->paginate(10);
-
-    return view('studio.studioSearch', compact('query', 'capacity', 'kitchens'));
-}
 
     // ค้นหาในหน้า MyStudio (สตูดิโอของฉัน)
     public function searchMyStudios(Request $request)

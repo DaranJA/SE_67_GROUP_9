@@ -120,16 +120,29 @@ input:focus {
 
         <!-- รูปโปรไฟล์ -->
         <div class="profile-picture">
-            <label for="new_picture">แก้ไขรูปโปรไฟค์</label>
-            {{-- <img src="{{ asset('storage/' . Auth::user()->profile_picture) }}" 
-                 onerror="this.src='https://via.placeholder.com/120'" 
-                 alt="Profile Picture"> --}}
-            <input type="file" name="profile_picture" id="profile_picture">
+            <img src="{{ asset(Auth::user()->picture) }}" 
+            class="w-32 h-32 rounded-full border-2 border-gray-300 shadow-lg my-3" 
+            alt="Profile Picture">
+   
+       <input type="file" name="picture" id="picture" value="{{ old('picture', asset(Auth::user()->picture)) }}" 
+              class="mt-2 block w-full text-sm text-gray-500
+                     file:mr-4 file:py-2 file:px-4
+                     file:rounded-lg file:border-0
+                     file:text-sm file:font-semibold
+                     file:bg-blue-50 file:text-blue-700
+                     hover:file:bg-blue-100"
+                     >
         </div>
 
         <!-- ชื่อผู้ใช้ -->
         <label for="username">👤 ชื่อผู้ใช้:</label>
         <input type="text" name="username" id="username" value="{{ old('username', Auth::user()->username) }}" required>
+
+        <label for="username">👤 firstname:</label>
+        <input type="text" name="fname" id="fname" value="{{ old('fname', Auth::user()->fname) }}" required>
+
+        <label for="username">👤 lastname:</label>
+        <input type="text" name="lname" id="lname" value="{{ old('lname', Auth::user()->lname) }}" required>
 
         <!-- อีเมล -->
         <label for="email">📧 อีเมล:</label>
