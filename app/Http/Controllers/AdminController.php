@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Account;
 use App\Models\AccountModel;
 use App\Models\ChefModel;
+use App\Models\RoleModel;
 use App\Models\ShopModel;
 use App\Models\StudioModel;
 use Illuminate\Http\Request;
@@ -31,14 +32,19 @@ class AdminController extends Controller
         return view('admin.checkchef',compact('dataChef', 'dataUser'));
     }
 
-    function updateChefStatus(Request $request, $id) {
+    function updateChefStatus(Request $request, $idChef, $idAccount) {
         $dataChef = $request->validate([
             'status' => 'required',
             'description_status' => 'nullable'
         ]);
 
-        $updatedChef = ChefModel::updateChef($id, $dataChef);
-
+        $updatedChef = ChefModel::updateChef($idChef, $dataChef);
+        
+        if ($dataChef['status'] == 'complete') {
+            $Role = RoleModel::searchRole('chef')->first();
+            $user = Account::getUser($idAccount);
+            $user->roles()->syncWithoutDetaching([$Role->idRole]); 
+        }
         if ($updatedChef) {
             return redirect()->route('admin.chefmanage')->with('success', 'สถานะของเชฟได้รับการอัปเดตแล้ว!');
         }
@@ -64,14 +70,18 @@ class AdminController extends Controller
         return view('admin.checkshop',compact('dataShop', 'dataUser'));
     }
 
-    function updateShopStatus(Request $request, $id) {
+    function updateShopStatus(Request $request, $idShop, $idAccount) {
         $dataShop = $request->validate([
             'status' => 'required',
             'description_status' => 'nullable'
         ]);
 
-        $updatedShop = ShopModel::updateShop($id, $dataShop);
-
+        $updatedShop = ShopModel::updateShop($idShop, $dataShop);
+        if ($dataShop['status'] == 'complete') {
+            $Role = RoleModel::searchRole('shop')->first();
+            $user = Account::getUser($idAccount);
+            $user->roles()->syncWithoutDetaching([$Role->idRole]); 
+        }
         if ($updatedShop) {
             return redirect()->route('admin.shopmanage')->with('success', 'สถานะของร้านค้าได้รับการอัปเดตแล้ว!');
         }
@@ -82,29 +92,33 @@ class AdminController extends Controller
     // Studio
 
     function studiomanage() {
-        $dataStudio = StudioModel::searchStudios('complete');
+        $dataStudio = StudioModel::search('complete');
         return view('admin.studiomanage',compact('dataStudio'));
     }
 
     function studioconfirm() {
-        $dataStudio = StudioModel::searchStudios('pending');
+        $dataStudio = StudioModel::search('pending');
         return view('admin.confirmstudio',compact('dataStudio'));
     }
 
     function verifyStudio($idStudio, $idAccount) {
-        $dataStudio = StudioModel::getStudio($idStudio);
+        $dataStudio = StudioModel::get($idStudio);
         $dataUser = Account::getUser($idAccount);
         return view('admin.checkstudio',compact('dataStudio', 'dataUser'));
     }
 
-    function updateStudioStatus(Request $request, $id) {
+    function updateStudioStatus(Request $request, $idStudio, $idAccount) {
         $dataStudio = $request->validate([
             'status' => 'required',
             'description_status' => 'nullable'
         ]);
 
-        $updatedStudio = StudioModel::updateStudio($id, $dataStudio);
-
+        $updatedStudio = StudioModel::updateStudio($idStudio, $dataStudio);
+        if ($dataStudio['status'] == 'complete') {
+            $Role = RoleModel::searchRole('studio')->first();
+            $user = Account::getUser($idAccount);
+            $user->roles()->syncWithoutDetaching([$Role->idRole]); 
+        }
         if ($updatedStudio) {
             return redirect()->route('admin.studiomanage')->with('success', 'สถานะของสตูดิโอได้รับการอัปเดตแล้ว!');
         }
@@ -157,5 +171,12 @@ class AdminController extends Controller
         foreach($roles as $role){
             echo $role->name." ";
         }
+        $idAccount = 4;
+        $Role = RoleModel::searchRole('chef')->first();
+        $Chef = Account::getUser($idAccount);            
+
+        echo "///".$Role->idRole;
+        echo "///".$Chef->username;
+
     }
 }

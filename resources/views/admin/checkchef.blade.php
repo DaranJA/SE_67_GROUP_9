@@ -143,15 +143,15 @@
 
         <div class="form-group">
             <div class="image-box">{{ $dataChef->pic_idcard }}</div>
-            <div class="image-box">{{ $dataChef->pic_certificate }}</div>
-            <div class="form-group">
-                <label>คำอธิบาย</label>
-                <textarea name="description" rows="3" class="form-control"></textarea>
-            </div>            
+            <div class="image-box">{{ $dataChef->pic_certificate }}</div>           
         </div>
 
-        <form action="{{ route('admin.updateChefStatus', $dataChef->idChef) }}" method="POST" enctype="multipart/form-data">
+        <form action="{{ route('admin.updateChefStatus', ['idChef' => $dataChef->idChef, 'idAccount' => $dataUser->idAccount]) }}" method="POST" enctype="multipart/form-data">
             @csrf
+            <div class="form-group">
+                <label>คำอธิบาย</label>
+                <textarea name="description_status" rows="3" class="form-control"></textarea>
+            </div> 
             <div class="status-dropdown">
                 <label for="status">เลือกสถานะ: </label>
                 <select id="status" name="status">

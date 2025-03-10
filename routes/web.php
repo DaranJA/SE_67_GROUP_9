@@ -7,7 +7,6 @@ use App\Http\Controllers\LoginController;
 use App\Http\Controllers\StudioController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ShopController;
-use App\Http\Controllers\CoruseController;
 
 
 /*
@@ -99,32 +98,36 @@ Route::middleware(['auth'])->group(function () {
                 Route::get('admin/chefmanage',[AdminController::class,'chefmanage'])->name('admin.chefmanage');
                 Route::get('admin/confirmchef', [AdminController::class,'chefconfirm'])->name('admin.confirmchef');
                 Route::get('admin/checkchef/{idChef}/{idAccount}', [AdminController::class, 'verifyChef'])->name('admin.checkchef');
-                Route::post('admin/updateChefStatus/{id}', [AdminController::class, 'updateChefStatus'])->name('admin.updateChefStatus');
+                Route::post('admin/updateChefStatus/{idChef}/{idAccount}', [AdminController::class, 'updateChefStatus'])->name('admin.updateChefStatus');
 
 
                 //shop
                 Route::get('admin/shopmanage',[AdminController::class,'shopmanage'])->name('admin.shopmanage');
                 Route::get('admin/confirmshop', [AdminController::class,'shopconfirm'])->name('admin.confirmshop');
                 Route::get('admin/checkshop/{idShop}/{idAccount}', [AdminController::class, 'verifyShop'])->name('admin.checkshop');
-                Route::post('admin/updateShopStatus/{id}', [AdminController::class, 'updateShopStatus'])->name('admin.updateShopStatus');
+                Route::post('admin/updateShopStatus/{idShop}/{idAccount}', [AdminController::class, 'updateShopStatus'])->name('admin.updateShopStatus');
 
                 //studio
                 Route::get('admin/studiomanage',[AdminController::class,'studiomanage'])->name('admin.studiomanage');
                 Route::get('admin/confirmstudio', [AdminController::class,'studioconfirm'])->name('admin.confirmstudio');
                 Route::get('admin/checkstudio/{idStudio}/{idAccount}', [AdminController::class, 'verifyStudio'])->name('admin.checkstudio');
-                Route::post('admin/updateStudioStatus/{id}', [AdminController::class, 'updateStudioStatus'])->name('admin.updateStudioStatus');
+                Route::post('admin/updateStudioStatus/{idStudio}/{idAccount}', [AdminController::class, 'updateStudioStatus'])->name('admin.updateStudioStatus');
 
-                //Test function
+                //Test function 
                 Route::get('admin/test', [AdminController::class,'getRole']);
+                Route::get('admin/test2', [ShopController::class,'getShopIngredient']);
+                //Test function 
+
         //Admin
 
         //Main
-            Route::get('studio', [StudioController::class,'index'])->name('studio.index');
-            Route::get('course/main', [CoruseController::class,'main'])->name('course.main');
-            Route::get('user/profile', [UserController::class,'index'])->name('user.index');
+            
             Route::post('login/changerole', [LoginController::class,'changerole'])->name('login.changerole');
+            
+            Route::get('user/profile', [UserController::class,'index'])->name('user.index');
+            Route::get('user/formeditprofile', [UserController::class,'formeditprofile'])->name('user.formeditprofile');
+            Route::post('user/editprofile', [UserController::class,'editprofile'])->name('user.editprofile');
             Route::get('user/mainshop', [ShopController::class,'mainshop'])->name('user.mainshop');
-            Route::get('shop/main', [ShopController::class,'main'])->name('shop.main');
             Route::get('user/formchef', [UserController::class,'formchef'])->name('user.formchef');
             Route::get('user/formshop', [UserController::class,'formshop'])->name('user.formshop');
             Route::get('user/formstudio', [UserController::class,'formstudio'])->name('user.formstudio');
@@ -132,9 +135,11 @@ Route::middleware(['auth'])->group(function () {
             Route::post('user/shop', [UserController::class,'shop'])->name('user.shop');
             Route::post('user/studio', [UserController::class,'studio'])->name('user.studio');
 
-            Route::get('user/formeditprofile', [UserController::class,'formeditprofile'])->name('user.formeditprofile');
+            Route::get('studio', [StudioController::class,'index'])->name('studio.index');
+            Route::get('course/main', [CoruseController::class,'main'])->name('course.main');
+            Route::get('shop/main', [ShopController::class,'main'])->name('shop.main');
 
-            Route::post('user/editprofile', [UserController::class,'editprofile'])->name('user.editprofile');
+
 
 
 
