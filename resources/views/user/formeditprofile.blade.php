@@ -1,4 +1,10 @@
-
+<?php
+ $user = Auth::user();
+ $shopuser = DB::table('Shop')
+ ->where('idAccount', $user->idAccount)
+->where('status', 'complete')
+ ->first();
+?>
 
 <style>
     /* ตั้งค่าพื้นฐาน */
@@ -120,16 +126,16 @@ input:focus {
 
         <!-- รูปโปรไฟล์ -->
         <div class="profile-picture">
-            <img src="{{ asset(Auth::user()->picture) }}" 
+            <img src="{{ asset(auth()->user()->picture)  }}" 
             class="w-32 h-32 rounded-full border-2 border-gray-300 shadow-lg my-3" 
             alt="Profile Picture">
    
-       <input type="file" name="picture" id="picture" value="{{ old('picture', asset(Auth::user()->picture)) }}" 
+       <input type="file" name="picture" id="picture" value="{{ old('picture', asset(auth()->user()->picture) ) }}" 
               class="mt-2 block w-full text-sm text-gray-500
                      file:mr-4 file:py-2 file:px-4
                      file:rounded-lg file:border-0
                      file:text-sm file:font-semibold
-                     file:bg-blue-50 file:text-blue-700
+                     file:bg-blue-50 file:text-blue-700  
                      hover:file:bg-blue-100"
                      >
         </div>

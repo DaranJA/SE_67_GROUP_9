@@ -1,3 +1,10 @@
+<?php
+ $user = Auth::user();
+ $shopuser = DB::table('Shop')
+ ->where('idAccount', $user->idAccount)
+->where('status', 'complete')
+ ->first();
+?>
 <!DOCTYPE html>
 <html lang="th">
 <head>
