@@ -139,6 +139,14 @@ Route::middleware(['auth'])->group(function () {
 
          //Main
 
+         //Shop
+        Route::get('/cart', function () {
+            return view('shop.cart');
+        });
+        Route::get('/shopfront', function () {
+            return view('shop.shopfront');
+        });
+
 
        
 

@@ -244,7 +244,7 @@ body {
             <span>📚</span>
             <p>คอร์สที่กำลังสมัคร</p>
         </div>
-        <div class="option">
+        <div class="option cursor-pointer" onclick="window.location.href='/shop/cart';">
             <span>🛒</span>
             <p>ตะกร้า</p>
         </div>
