@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Facades\DB;
 
 class ShopModel extends Model
@@ -47,5 +48,11 @@ class ShopModel extends Model
             return $shop->delete();
         }
         return false;    
+    }
+
+    public function ingredients(): BelongsToMany
+    {
+        return $this->belongsToMany(IngredientModel::class, 'Shop_Ingredient', 'idShop', 'idIngredeint')
+                    ->withPivot('picture','weightperunit','unitname','priceperunit','count');
     }
 }
