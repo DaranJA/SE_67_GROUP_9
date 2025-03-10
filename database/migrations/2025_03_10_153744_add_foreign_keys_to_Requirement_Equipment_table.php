@@ -14,7 +14,7 @@ return new class extends Migration
     public function up()
     {
         Schema::table('Requirement_Equipment', function (Blueprint $table) {
-            $table->foreign(['id Book_Studio'], 'fk_Requirement_Equipment_ Book_Studio1')->references(['id Book_Studio'])->on(' Book_Studio')->onUpdate('NO ACTION')->onDelete('NO ACTION');
+            $table->foreign(['idBook_Studio'], 'fk_Requirement_Equipment_Book_Studio1')->references(['idBook_Studio'])->on('Book_Studio');
             $table->foreign(['idEquipment'], 'fk_Requirement_Equipment_Equipment1')->references(['idEquipment'])->on('Equipment')->onUpdate('NO ACTION')->onDelete('NO ACTION');
         });
     }
@@ -27,7 +27,7 @@ return new class extends Migration
     public function down()
     {
         Schema::table('Requirement_Equipment', function (Blueprint $table) {
-            $table->dropForeign('fk_Requirement_Equipment_ Book_Studio1');
+            $table->dropForeign('fk_Requirement_Equipment_Book_Studio1');
             $table->dropForeign('fk_Requirement_Equipment_Equipment1');
         });
     }

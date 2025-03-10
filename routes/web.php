@@ -7,6 +7,7 @@ use App\Http\Controllers\StudioController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\CoruseController;
+use App\Http\Controllers\StudioRentController;
 
 
 /*
@@ -39,9 +40,10 @@ Route::get('/studio/create', [StudioController::class, 'create'])->name('studio.
 Route::post('/studio/store', [StudioController::class, 'store'])->name('studio.store');
 Route::get('/studio/mystudios/search', [StudioController::class, 'searchMyStudio'])->name('mystudio.search');
 Route::get('/studio/search', [StudioController::class, 'searchStudios'])->name('studio.search');
-
 Route::get('/studio/all', [StudioController::class, 'userindex'])->name('studio.userindex');
 
+Route::get('/studio/rent/{id}', [StudioRentController::class, 'create'])->name('studio.rent');
+Route::post('/studio/rent/{id}', [StudioRentController::class, 'store'])->name('studio.rent.store');
 
 Route::get('/chef', function () {
     return view('chef/navbarchef');
