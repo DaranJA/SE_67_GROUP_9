@@ -76,25 +76,34 @@
             <a href="{{ route('shop.main') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all">🛍️ ร้านค้า</a>
 
             <!-- Dropdown สมัครบทบาท -->
-            <div x-data="{ open: false }">
+            <div x-data="{ open: false }" class="relative">
                 @if(trim(session('role')) === 'user')
-                <button @click="open = !open" class="w-full text-left py-3 px-4 rounded-lg hover:bg-red-700 transition-all">📌 สมัครบทบาท</button>
+                <button @click="open = !open" 
+                    class="w-full text-left py-3 px-4 rounded-lg bg-red-800 text-white hover:bg-red-700 transition-all flex items-center justify-between">
+                    📌 สมัครบทบาท
+                    <span :class="open ? 'rotate-180' : 'rotate-0'" class="transition-transform">▼</span>
+                </button>
                 @endif
-               
-                <div x-show="open" class="bg-red-700 rounded-lg mt-1">
+            
+                <!-- เมนู Dropdown -->
+                <div x-show="open" x-transition 
+                    @click.away="open = false"
+                    class="absolute left-0 w-full bg-red-700 rounded-lg mt-1 shadow-lg overflow-hidden border border-red-600 marginright:10px;">
+                    
                     @if (!in_array('chef', session('user_roles', [])))
-                    <a href="{{ route('user.formchef') }}" class="block px-4 py-2 text-white hover:bg-red-600">👨‍🍳 เชฟ</a>
+                    <a href="{{ route('user.formchef') }}" class="block px-4 py-3 text-white hover:bg-red-600 transition-all">👨‍🍳 เชฟ</a>
                     @endif
                 
                     @if (!in_array('shop', session('user_roles', [])))
-                    <a href="{{ route('user.formshop') }}" class="block px-4 py-2 text-white hover:bg-red-600">🏪 ร้านค้า</a>
+                    <a href="{{ route('user.formshop') }}" class="block px-4 py-3 text-white hover:bg-red-600 transition-all">🏪 ร้านค้า</a>
                     @endif
                 
                     @if (!in_array('studio', session('user_roles', [])))
-                    <a href="{{ route('user.formstudio') }}" class="block px-4 py-2 text-white hover:bg-red-600">🎥 สตู</a>
+                    <a href="{{ route('user.formstudio') }}" class="block px-4 py-3 text-white hover:bg-red-600 transition-all">🎥 สตู</a>
                     @endif
                 </div>
             </div>
+            
 
             <!-- เมนูเพิ่มเติมสำหรับ Chef/Studio -->
             @if(trim(session('role')) === 'chef' || trim(session('role')) === 'studio')
