@@ -14,7 +14,7 @@ return new class extends Migration
     public function up()
     {
         Schema::table('Order_Ingredient', function (Blueprint $table) {
-            $table->foreign(['id Book_Studio'], 'fk_Order_Ingredient_ Book_Studio1')->references(['id Book_Studio'])->on(' Book_Studio')->onUpdate('NO ACTION')->onDelete('NO ACTION');
+            $table->foreign(['id Book_Studio'], 'fk_Order_Ingredient_ Book_Studio1')->references(['idBook_Studio'])->on('Book_Studio')->onUpdate('NO ACTION')->onDelete('NO ACTION');
             $table->foreign(['idAccount'], 'fk_Order_Ingredient_Account1')->references(['idAccount'])->on('Account')->onUpdate('NO ACTION')->onDelete('NO ACTION');
             $table->foreign(['idCourse'], 'fk_Order_Ingredient_Course1')->references(['idCourse'])->on('Course')->onUpdate('NO ACTION')->onDelete('NO ACTION');
             $table->foreign(['idCourse'], 'fk_Order_Ingredient_Course2')->references(['idCourse'])->on('Course')->onUpdate('NO ACTION')->onDelete('NO ACTION');

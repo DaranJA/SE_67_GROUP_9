@@ -121,7 +121,7 @@
             
             @if($userRole === 'chef')
                 <a href="#" class="block px-4 py-2 text-white hover:bg-red-600">สร้างคอร์ส</a>
-                <a href="#" class="block px-4 py-2 text-white hover:bg-red-600">เมนูของฉัน</a>
+                <a href="{{ route('chef.mymenu') }}" class="block px-4 py-2 text-white hover:bg-red-600">🍽 เมนูของฉัน</a>
             @endif
             
         @endif

@@ -8,19 +8,6 @@ use App\Http\Controllers\StudioController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ShopController;
 
-
-/*
-|--------------------------------------------------------------------------
-| Web Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register web routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-| contains the "web" middleware group. Now create something great!
-|
-*/
-
-//ของ neo
 Route::get('/nav', function () {
     return view('layouts/navbaruser');
 });
@@ -39,18 +26,24 @@ Route::get('/studio/create', [StudioController::class, 'create'])->name('studio.
 Route::post('/studio/store', [StudioController::class, 'store'])->name('studio.store');
 Route::get('/studio/mystudios/search', [StudioController::class, 'searchMyStudio'])->name('mystudio.search');
 Route::get('/studio/search', [StudioController::class, 'searchStudios'])->name('studio.search');
-
 Route::get('/studio/all', [StudioController::class, 'userindex'])->name('studio.userindex');
 
+Route::get('/studio/rent/{id}', [StudioRentController::class, 'create'])->name('studio.rent');
+Route::post('/studio/rent/{id}', [StudioRentController::class, 'store'])->name('studio.rent.store');
 
 Route::get('/chef', function () {
     return view('chef/navbarchef');
 });
-
-Route::get('/chef/mymenu', function () {
-    return view('chef/mymenu');
+Route::middleware(['auth'])->group(function() {
+    Route::get('/chef/mymenu', [App\Http\Controllers\ChefController::class, 'myMenu'])->name('chef.mymenu');
+    Route::get('/chef/mymenu/create', [App\Http\Controllers\ChefController::class, 'createMenu'])->name('chef.menu.create');
+    Route::post('/chef/mymenu/store', [App\Http\Controllers\ChefController::class, 'storeMenu'])->name('chef.menu.store');
+    // แก้ไขเมนู
+    Route::get('/chef/mymenu/edit/{id}', [App\Http\Controllers\ChefController::class, 'editMenu'])->name('chef.menu.edit');
+    Route::post('/chef/mymenu/update/{id}', [App\Http\Controllers\ChefController::class, 'updateMenu'])->name('chef.menu.update');
+    // ลบเมนู
+    Route::delete('/chef/mymenu/delete/{id}', [App\Http\Controllers\ChefController::class, 'deleteMenu'])->name('chef.menu.delete');
 });
-
 
 Route::get('/aa', [LoginController::class, 'hashAllPasswords']);
 
