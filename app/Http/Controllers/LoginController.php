@@ -142,6 +142,7 @@ class LoginController  extends Controller
         $account->password = Hash::make($request->password);
         $account->email = $request->email;
         $account->phonenumber = $request->phonenumber;
+        $account->picture = 'storage/uploads/profile.png';
         $account->save();
     
         // ✅ 4. ค้นหา `idAccount` และ `idRole`

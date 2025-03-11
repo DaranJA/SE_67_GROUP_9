@@ -52,7 +52,14 @@
         </div>
         <div class="flex justify-end mt-6 space-x-4">
             <button onclick="location.href='/user/maincourse'" class="bg-red-500 text-white px-6 py-2 rounded-lg shadow-md hover:bg-red-600">ซื้อสินค้าต่อ</button>
-            <button class="bg-red-700 text-white px-6 py-2 rounded-lg shadow-md hover:bg-red-800">จ่ายเงิน</button>
+            <button class="bg-red-700 text-white px-6 py-2 rounded-lg shadow-md hover:bg-red-800" onclick="showPopup()">จ่ายเงิน</button>
+        </div>
+    </div>
+
+    <div id="popupMessage" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+        <div class="bg-white p-6 rounded-lg shadow-lg text-center">
+            <p class="text-lg font-semibold">การชำระเงินสำเร็จ!</p>
+            <button class="mt-4 bg-red-700 text-white px-4 py-2 rounded-lg hover:bg-red-800" onclick="closePopup()">ปิด</button>
         </div>
     </div>
 
@@ -81,6 +88,16 @@
             itemRow.remove();
             updateSelectAll();
         }
+        function showPopup() {
+            document.getElementById('popupMessage').classList.remove('hidden');
+        }
+        
+        function closePopup() {
+        document.getElementById('popupMessage').classList.add('hidden');
+        setTimeout(() => {
+            location.reload();
+        }, 100); // รีเฟรชหลังจากปิด popup 0.5 วินาที
+    }
     </script>
 </body>
 </html>
