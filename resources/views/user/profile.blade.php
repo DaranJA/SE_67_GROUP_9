@@ -88,10 +88,11 @@
             <span class="text-4xl">🛒</span>
             <p class="text-lg font-semibold mt-2">ตะกร้า</p>
         </div>
-        <div class="bg-white p-6 rounded-lg shadow-md flex flex-col items-center hover:bg-gray-100 transition-all cursor-pointer col-span-2">
+        <div onclick="window.location='{{ route('user.checkrole') }}'" class="bg-white p-6 rounded-lg shadow-md flex flex-col items-center hover:bg-gray-100 transition-all cursor-pointer col-span-2">
             <span class="text-4xl">🔍</span>
             <p class="text-lg font-semibold mt-2">ดูสถานะการขอบทบาท</p>
         </div>
+        
     </div>
 </div>
 

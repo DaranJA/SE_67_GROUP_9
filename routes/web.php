@@ -139,6 +139,7 @@ Route::middleware(['auth'])->group(function () {
             Route::get('studio', [StudioController::class,'index'])->name('studio.index');
             Route::get('course/main', [CoruseController::class,'main'])->name('course.main');
             Route::get('shop/main', [ShopController::class,'main'])->name('shop.main');
+            Route::get('user/checkrole', [UserController::class,'checkrole'])->name('user.checkrole');
 
 
 

@@ -183,7 +183,7 @@ body {
 
         <div class="input-group">
             <label for="education_cert"> อัปโหลดรูปหลักฐานการเปิดเป็นบริษัท</label>
-            <input type="file" name="logo" id="logo" required>
+            <input type="file" name="dbd" id="dbd" required>
         </div>
 
         <!-- ปุ่มส่ง -->
