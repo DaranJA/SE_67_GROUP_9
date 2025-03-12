@@ -1,6 +1,7 @@
 <?php
 namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Facades\DB;
 
 class IngredientModel extends Model
@@ -40,5 +41,10 @@ class IngredientModel extends Model
 
     public static function getByType($type) {
         return DB::table('Ingredient')->where('type', $type)->get();
+    }
+
+    public function shops(): BelongsToMany
+    {
+        return $this->belongsToMany(ShopModel::class, 'Shop_Ingredient', 'idShop', 'idIngredeint');
     }
 }

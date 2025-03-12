@@ -6,10 +6,7 @@
     <title>เพิ่มสินค้า</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-red-900 min-h-screen flex flex-col items-center">
-    
-    <div class="w-full bg-red-800 text-white py-3 px-6 text-lg font-bold" onclick="window.location.href='/manageshop';">ย้อนกลับ</div>
-    
+<body class="bg-gray-200 min-h-screen flex flex-col items-center">
     <div class="bg-white p-6 rounded-lg shadow-lg w-[800px] mt-6">
         <h2 class="text-xl font-bold mb-4">เพิ่มสินค้า</h2>
         
@@ -32,15 +29,15 @@
                 <div class="flex mt-4 space-x-4">
                     <div class="flex-1">
                         <label class="block font-bold">ราคา (บาท)</label>
-                        <input type="text" class="w-full bg-gray-300 p-2 rounded mt-1" placeholder="ราคาสินค้า">
+                        <input type="text" id="priceInput" class="w-full bg-gray-300 p-2 rounded mt-1" placeholder="ราคาสินค้า">
                     </div>
                     <div class="flex-1">
                         <label class="block font-bold">ปริมาณที่ขาย</label>
-                        <input type="text" class="w-full bg-gray-300 p-2 rounded mt-1" placeholder="จำนวนสินค้าที่ขาย">
+                        <input type="text" id="amountInput" class="w-full bg-gray-300 p-2 rounded mt-1" placeholder="จำนวนสินค้าที่ขาย">
                     </div>
                     <div class="flex-1">
                         <label class="block font-bold">หน่วย</label>
-                        <input type="text" class="w-full bg-gray-300 p-2 rounded mt-1" placeholder="หน่วยของสินค้า">
+                        <input type="text" id="unitInput" class="w-full bg-gray-300 p-2 rounded mt-1" placeholder="หน่วยของสินค้า">
                     </div>
                 </div>
                 
@@ -50,8 +47,8 @@
         </div>
         
         <div class="flex justify-end mt-6 space-x-4">
-            <button class="bg-red-500 text-white px-6 py-2 rounded-lg hover:bg-red-600">ยกเลิก</button>
-            <button class="bg-red-800 text-white px-6 py-2 rounded-lg hover:bg-red-900">ยืนยัน</button>
+            <button class="bg-red-500 text-white px-6 py-2 rounded-lg hover:bg-red-600" onclick="location.href='/manageshop'">ยกเลิก</button>
+            <button class="bg-red-800 text-white px-6 py-2 rounded-lg hover:bg-red-900" onclick="location.href='/manageshop'">ยืนยัน</button>
         </div>
     </div>
     
@@ -69,6 +66,22 @@
                 reader.readAsDataURL(file);
             }
         }
+        document.getElementById('priceInput').addEventListener('input', function (e) {
+        let value = this.value.replace(/[^0-9.]/g, ''); // อนุญาตเฉพาะตัวเลขและจุดทศนิยม
+        if ((value.match(/\./g) || []).length > 1) {
+            value = value.substring(0, value.lastIndexOf('.')); // จำกัดให้มีจุดทศนิยมได้แค่ 1 ตัว
+        }
+        if (value.startsWith('.')) {
+            value = '0' + value; // ถ้าเริ่มต้นด้วย '.' ให้เติม 0 ข้างหน้า
+        }
+        this.value = value;
+    });
+    document.getElementById('amountInput').addEventListener('input', function (e) {
+        this.value = this.value.replace(/[^0-9]/g, ''); // ลบทุกอักขระที่ไม่ใช่ตัวเลข
+    });
+    document.getElementById('unitInput').addEventListener('input', function (e) {
+        this.value = this.value.replace(/[^0-9]/g, ''); // ลบทุกอักขระที่ไม่ใช่ตัวเลข
+    });
     </script>
 </body>
 </html>

@@ -57,7 +57,7 @@ class AccountController extends Controller
     }
 
     public function getUserRoles($accountId)
-{
+    {
     $account = Account::find($accountId);
 
     if (!$account) {

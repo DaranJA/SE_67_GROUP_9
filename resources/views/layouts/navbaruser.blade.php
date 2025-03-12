@@ -48,10 +48,12 @@
                 @foreach(session('user_roles', []) as $role)
                 <form method="POST" action="{{ route('login.changerole') }}">
                     @csrf
+                    @if($role != session('role'))
                     <input type="hidden" name="role" value="{{ $role }}">
                     <button type="submit" class="block w-full text-left px-4 py-2 hover:bg-gray-200 transition-all">
                         {{ $role }}
                     </button>
+                    @endif
                 </form>
                 @endforeach
             </div>

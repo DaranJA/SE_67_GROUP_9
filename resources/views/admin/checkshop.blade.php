@@ -141,14 +141,14 @@
             <div class="image-box">{{ $dataShop->logo }}</div>
             <div class="image-box">{{ $dataShop->pic_idcard }}</div>
             <div class="image-box">{{ $dataShop->pic_dbd }}</div>
-            <div class="form-group">
-                <label>คำอธิบาย</label>
-                <textarea name="description" rows="3" class="form-control"></textarea>
-            </div>
         </div>
 
-        <form action="{{ route('admin.updateShopStatus', $dataShop->idShop) }}" method="POST" enctype="multipart/form-data">
+        <form action="{{ route('admin.updateShopStatus', ['idShop' => $dataShop->idShop, 'idAccount' => $dataUser->idAccount]) }}" method="POST" enctype="multipart/form-data">
             @csrf
+            <div class="form-group">
+                <label>คำอธิบาย</label>
+                <textarea name="description_status" rows="3" class="form-control"></textarea>
+            </div>
             <div class="status-dropdown">
                 <label for="status">เลือกสถานะ: </label>
                 <select id="status" name="status">

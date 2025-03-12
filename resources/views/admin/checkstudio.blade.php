@@ -140,14 +140,14 @@
         <div class="form-group">
             <div class="image-box">{{ $dataStudio->pic_idcard }}</div>
             <div class="image-box">{{ $dataStudio->pic_dbd }}</div>
-            <div class="form-group">
-                <label>คำอธิบาย</label>
-                <textarea name="description" rows="3" class="form-control"></textarea>
-            </div>
         </div>
 
-        <form action="{{ route('admin.updateStudioStatus', $dataStudio->idtable1) }}" method="POST" enctype="multipart/form-data">
+        <form action="{{ route('admin.updateStudioStatus', ['idStudio' => $dataStudio->idtable1, 'idAccount' => $dataUser->idAccount]) }}" method="POST" enctype="multipart/form-data">
             @csrf
+            <div class="form-group">
+                <label>คำอธิบาย</label>
+                <textarea name="description_status" rows="3" class="form-control"></textarea>
+            </div>
             <div class="status-dropdown">
                 <label for="status">เลือกสถานะ: </label>
                 <select id="status" name="status">

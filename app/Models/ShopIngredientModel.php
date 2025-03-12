@@ -1,0 +1,18 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class ShopIngredientModel extends Model
+{
+    use HasFactory;
+    protected $table = 'Shop_Ingredient'; // เชื่อมกับตาราง Shop
+    protected $primaryKey = 'idShop_Ingredient';
+    protected $fillable = ['idIngredeint','idShop','picture','weightperunit','unitname','priceperunit' , 'count']; // ระบุคอลัมน์ที่แก้ไขได้
+    public $timestamps = false; 
+    
+
+
+}
