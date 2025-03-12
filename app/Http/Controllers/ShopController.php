@@ -30,11 +30,19 @@ class ShopController extends Controller
         return view('', compact('shop'));
     }
 
+    public function getShopIngredient($id){
+        $shop = ShopModel::getShop($id);
+        $ingredients = $shop->ingredients;
+
+        return view('', compact('sjop'));
+    }
+
     //test function 
-    public function getShopIngredient(){
+    public function testShopIngredient(){
         $id = 1;
         $shop = ShopModel::getShop($id);
         $ingredients = $shop->ingredients;
+        
         foreach($ingredients as $ingredient){
             echo "Type = ".$ingredient->type." Name = ".$ingredient->name." Count = ".$ingredient->pivot->count." / ";
         }

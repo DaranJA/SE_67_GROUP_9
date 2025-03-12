@@ -116,7 +116,7 @@ Route::middleware(['auth'])->group(function () {
 
                 //Test function 
                 Route::get('admin/test', [AdminController::class,'getRole']);
-                Route::get('admin/test2', [ShopController::class,'getShopIngredient']);
+                Route::get('admin/test2', [ShopController::class,'testShopIngredient']);
                 //Test function 
 
         //Admin
