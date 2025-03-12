@@ -16,12 +16,18 @@ class StudioKitchenModel extends Model
         return $this->belongsTo(StudioModel::class, 'idtable1', 'idtable1');
     }
 
-     // เชื่อมกับ StudioPicture
-     public function pictures()
+     // เชื่อมกับ Book_Studio
+    public function bookings(){
+        return $this->hasMany(BookStudioModel::class, 'idStudio_Kitchen', 'idStudio_Kitchen');
+    }      
+    
+
+    // เชื่อมกับ StudioRent
+    public function pictures()
     {
         return $this->hasMany(StudioPictureModel::class, 'idStudio_Kitchen','idStudio_Kitchen');
     }
- 
+
      // เชื่อมกับ StudioKitchenEquipment เพื่อดึงอุปกรณ์
      public function equipments()
     {

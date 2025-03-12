@@ -14,7 +14,7 @@ return new class extends Migration
     public function up()
     {
         Schema::create('Account', function (Blueprint $table) {
-            $table->id('idAccount'); // ใช้ id() เพื่อให้ Laravel เข้าใจว่าเป็น Primary Key และ Auto Increment
+            $table->integer('idAccount', true);
             $table->string('username', 45);
             $table->string('phonenumber', 45);
             $table->string('email', 45);

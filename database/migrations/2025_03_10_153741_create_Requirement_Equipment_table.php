@@ -15,7 +15,7 @@ return new class extends Migration
     {
         Schema::create('Requirement_Equipment', function (Blueprint $table) {
             $table->integer('idRequirement_Equipment', true);
-            $table->integer('id Book_Studio')->index('fk_Requirement_Equipment_ Book_Studio1_idx');
+            $table->integer('idBook_Studio')->index('fk_Requirement_Equipment_Book_Studio1_idx');
             $table->enum('status', ['complete', 'decline', 'pending']);
             $table->string('description', 45)->nullable();
             $table->integer('idEquipment')->index('fk_Requirement_Equipment_Equipment1_idx');
