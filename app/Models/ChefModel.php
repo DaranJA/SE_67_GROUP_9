@@ -16,7 +16,7 @@ class ChefModel extends Model
 
     public function account()
     {
-        return $this->belongsTo(AccountModel::class, 'idAccount');
+        return $this->belongsTo(Account::class, 'idAccount');
     }
     
     public static function getAllChef() {

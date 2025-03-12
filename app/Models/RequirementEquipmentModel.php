@@ -19,13 +19,16 @@ class RequirementEquipmentModel extends Model
         'description',
     ];
 
+    // ✅ เชื่อมกับ BookStudioModel
     public function bookStudio()
     {
         return $this->belongsTo(BookStudioModel::class, 'idBook_Studio');
     }
 
+    // ✅ เชื่อมกับ EquipmentModel
     public function equipment()
     {
-        return $this->belongsTo(EquipmentModel::class, 'idEquipment');
+        return $this->belongsTo(EquipmentModel::class, 'idEquipment', 'idEquipment');
     }
+
 }
