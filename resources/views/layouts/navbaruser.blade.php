@@ -106,8 +106,6 @@
                 <a href="{{ view('studio.mystudiorent') }}" class="block py-2 hover:bg-red-700">การเช่าสตูดิโอ</a>
             @endif
             
-         
-            
             @endif
 
             <!-- ปุ่มออกจากระบบ -->
