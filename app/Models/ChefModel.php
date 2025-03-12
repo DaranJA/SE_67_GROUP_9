@@ -14,6 +14,11 @@ class ChefModel extends Model
     protected $fillable = ['name','pic_idcard','pic_certificate','status','description_status','idAccount']; // ระบุคอลัมน์ที่แก้ไขได้
     public $timestamps = false; 
 
+    public function account()
+    {
+        return $this->belongsTo(AccountModel::class, 'idAccount');
+    }
+    
     public static function getAllChef() {
         return DB::table('Chef')->get();
     }

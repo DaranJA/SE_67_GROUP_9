@@ -69,12 +69,12 @@
             <div class="mt-4">
                 <label class="block text-sm font-semibold">⚙️ อุปกรณ์เพิ่มเติมที่ต้องการ</label>
                 <div id="equipment-list">
-                    <select name="requested_equipments[]" class="w-full p-2 border rounded-lg mt-1">
-                        <option value="">-- เลือกอุปกรณ์ --</option>
-                        @foreach ($missingEquipments as $equipment)
-                            <option value="{{ $equipment->idEquipment }}">{{ $equipment->name }} ({{ $equipment->size }})</option>
-                        @endforeach
-                    </select>
+                <select name="requested_equipments[]" class="w-full p-2 border rounded-lg mt-1">
+                    <option value="">-- เลือกอุปกรณ์ --</option>
+                    @foreach ($missingEquipments as $equipment)
+                        <option value="{{ $equipment->idEquipment }}">{{ $equipment->name }} ({{ $equipment->size }})</option>
+                    @endforeach
+                </select>
                 </div>
                 <button type="button" onclick="addEquipment()" class="mt-2 bg-blue-500 text-white px-4 py-2 rounded-lg">
                     ➕ เพิ่มอุปกรณ์
@@ -145,10 +145,22 @@
 </style>
 <script>
     function addEquipment() {
-        let equipmentList = document.getElementById('equipment-list');
-        let newSelect = equipmentList.children[0].cloneNode(true);
-        equipmentList.appendChild(newSelect);
+    let equipmentList = document.getElementById('equipment-list');
+
+    // ตรวจสอบว่ามี <select> ที่ไม่ได้เลือกอุปกรณ์อยู่หรือไม่
+    let selects = equipmentList.querySelectorAll("select");
+    for (let select of selects) {
+        if (select.value === "") {
+            alert("กรุณาเลือกอุปกรณ์ก่อนเพิ่มรายการใหม่");
+            return;
+        }
     }
+
+    // เพิ่ม dropdown อุปกรณ์ใหม่
+    let newSelect = selects[0].cloneNode(true);
+    newSelect.value = ""; // รีเซ็ตค่า
+    equipmentList.appendChild(newSelect);
+}
 
     function showSummary() {
         let date = document.querySelector('input[name="date"]').value;

@@ -59,12 +59,17 @@ class StudioRentController extends Controller
             throw new \Exception('Error: Booking ID is NULL!');
         }
         
-        foreach ($request->requested_equipments as $equipmentId) {
-            RequirementEquipmentModel::create([
-                'idBook_Studio' => $booking->idBook_Studio, // ✅ ใช้ค่า ID ที่แน่นอน
-                'idEquipment' => $equipmentId,
-                'status' => 'pending',
-            ]);
+        if (!empty($request->requested_equipments)) {
+            foreach ($request->requested_equipments as $equipmentId) {
+                // ข้ามรายการที่ไม่ได้เลือกอุปกรณ์จริง ๆ
+                if ($equipmentId !== "" && $equipmentId !== null) {
+                    RequirementEquipmentModel::create([
+                        'idBook_Studio' => $booking->idBook_Studio, // ✅ ใช้ idBook_Studio จากฐานข้อมูล
+                        'idEquipment' => $equipmentId,
+                        'status' => 'pending',
+                    ]);
+                }
+            }
         }
 
         return redirect()->route('studio.index')->with('success', 'จองสำเร็จ! รอเจ้าของห้องอนุมัติอุปกรณ์เพิ่มเติม');
