@@ -23,6 +23,7 @@ use App\Http\Controllers\StudioManageController;
 */
 
 //ของ neo
+
 Route::get('/nav', function () {
     return view('layouts/navbaruser');
 });
@@ -53,11 +54,16 @@ Route::get('/studio/manage/reject/{id}', [StudioManageController::class, 'reject
 Route::get('/chef', function () {
     return view('chef/navbarchef');
 });
-
-Route::get('/chef/mymenu', function () {
-    return view('chef/mymenu');
+Route::middleware(['auth'])->group(function() {
+    Route::get('/chef/mymenu', [App\Http\Controllers\ChefController::class, 'myMenu'])->name('chef.mymenu');
+    Route::get('/chef/mymenu/create', [App\Http\Controllers\ChefController::class, 'createMenu'])->name('chef.menu.create');
+    Route::post('/chef/mymenu/store', [App\Http\Controllers\ChefController::class, 'storeMenu'])->name('chef.menu.store');
+    // แก้ไขเมนู
+    Route::get('/chef/mymenu/edit/{id}', [App\Http\Controllers\ChefController::class, 'editMenu'])->name('chef.menu.edit');
+    Route::post('/chef/mymenu/update/{id}', [App\Http\Controllers\ChefController::class, 'updateMenu'])->name('chef.menu.update');
+    // ลบเมนู
+    Route::delete('/chef/mymenu/delete/{id}', [App\Http\Controllers\ChefController::class, 'deleteMenu'])->name('chef.menu.delete');
 });
-
 
 Route::get('/aa', [LoginController::class, 'hashAllPasswords']);
 

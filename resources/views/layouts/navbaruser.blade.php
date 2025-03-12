@@ -108,7 +108,7 @@
             
 
             <!-- เมนูเพิ่มเติมสำหรับ Chef/Studio -->
-            @if(trim(session('role')) === 'chef' || trim(session('role')) === 'studio')
+        @if(trim(session('role')) === 'chef' || trim(session('role')) === 'studio')
             @php
                 $userRole = session('role'); // ดึงบทบาทจาก Session
             @endphp
@@ -118,10 +118,13 @@
             @else
                 <a href="{{ route('studio.userindex') }}" class="block px-4 py-2 text-white hover:bg-red-600">🎥 สตูดิโอ</a>
             @endif
-            <a href="#" class="block px-4 py-2 text-white hover:bg-red-600">การเช่าสตูดิโอ</a>
-         
             
+            @if($userRole === 'chef')
+                <a href="#" class="block px-4 py-2 text-white hover:bg-red-600">สร้างคอร์ส</a>
+                <a href="{{ route('chef.mymenu') }}" class="block px-4 py-2 text-white hover:bg-red-600">🍽 เมนูของฉัน</a>
             @endif
+            
+        @endif
 
             <!-- ปุ่มออกจากระบบ -->
             <a href="{{ route('login.logout') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all">🚪 ออกจากระบบ</a>
