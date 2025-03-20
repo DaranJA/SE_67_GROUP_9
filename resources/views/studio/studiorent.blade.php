@@ -144,23 +144,27 @@
         
 </style>
 <script>
+    // ประกาศตัวแปรใน global scope
+    let bookedDates = @json($bookedDates);
+    let bookedTimes = @json($bookedTimes);
+
     function addEquipment() {
-    let equipmentList = document.getElementById('equipment-list');
+        let equipmentList = document.getElementById('equipment-list');
 
-    // ตรวจสอบว่ามี <select> ที่ไม่ได้เลือกอุปกรณ์อยู่หรือไม่
-    let selects = equipmentList.querySelectorAll("select");
-    for (let select of selects) {
-        if (select.value === "") {
-            alert("กรุณาเลือกอุปกรณ์ก่อนเพิ่มรายการใหม่");
-            return;
+        // ตรวจสอบว่ามี <select> ที่ไม่ได้เลือกอุปกรณ์อยู่หรือไม่
+        let selects = equipmentList.querySelectorAll("select");
+        for (let select of selects) {
+            if (select.value === "") {
+                alert("กรุณาเลือกอุปกรณ์ก่อนเพิ่มรายการใหม่");
+                return;
+            }
         }
-    }
 
-    // เพิ่ม dropdown อุปกรณ์ใหม่
-    let newSelect = selects[0].cloneNode(true);
-    newSelect.value = ""; // รีเซ็ตค่า
-    equipmentList.appendChild(newSelect);
-}
+        // เพิ่ม dropdown อุปกรณ์ใหม่
+        let newSelect = selects[0].cloneNode(true);
+        newSelect.value = ""; // รีเซ็ตค่า
+        equipmentList.appendChild(newSelect);
+    }
 
     function validateBooking(event) {
         event.preventDefault();
@@ -177,6 +181,38 @@
         if (!time) {
             alert('กรุณาเลือกเวลา');
             return false;
+        }
+
+        // ตรวจสอบการจองซ้ำ
+        if (bookedDates.includes(date)) {
+            let booked = bookedTimes[date];
+            let hasFullDay = booked.some(bt => bt.time === "08.00-17.00");
+            let hasHalfDayMorning = booked.some(bt => bt.time === "08.00-12.00");
+            let hasHalfDayAfternoon = booked.some(bt => bt.time === "13.00-17.00");
+
+            // ถ้ามีการจองเต็มวัน
+            if (hasFullDay) {
+                alert('ไม่สามารถจองได้ในวันนี้ เนื่องจากมีการจองเต็มวันแล้ว');
+                return false;
+            }
+
+            // ถ้าจองเต็มวัน แต่มีการจองครึ่งวันเช้าหรือบ่าย
+            if (time === "08.00-17.00" && (hasHalfDayMorning || hasHalfDayAfternoon)) {
+                alert('ไม่สามารถจองเต็มวันได้ เนื่องจากมีการจองครึ่งวันแล้ว');
+                return false;
+            }
+
+            // ถ้าจองครึ่งวันเช้า แต่มีการจองเต็มวันหรือครึ่งวันเช้า
+            if (time === "08.00-12.00" && (hasFullDay || hasHalfDayMorning)) {
+                alert('ไม่สามารถจองครึ่งวันเช้าได้ เนื่องจากมีการจองแล้ว');
+                return false;
+            }
+
+            // ถ้าจองครึ่งวันบ่าย แต่มีการจองเต็มวันหรือครึ่งวันบ่าย
+            if (time === "13.00-17.00" && (hasFullDay || hasHalfDayAfternoon)) {
+                alert('ไม่สามารถจองครึ่งวันบ่ายได้ เนื่องจากมีการจองแล้ว');
+                return false;
+            }
         }
 
         // แสดงสรุปการจอง
@@ -209,43 +245,41 @@
     }
 
     document.addEventListener("DOMContentLoaded", function () {
-    setTimeout(() => {
-        document.querySelectorAll(".swiper").forEach((swiperElement) => {
-            let nextBtn = swiperElement.parentElement.querySelector(".swiper-button-next");
-            let prevBtn = swiperElement.parentElement.querySelector(".swiper-button-prev");
+        setTimeout(() => {
+            document.querySelectorAll(".swiper").forEach((swiperElement) => {
+                let nextBtn = swiperElement.parentElement.querySelector(".swiper-button-next");
+                let prevBtn = swiperElement.parentElement.querySelector(".swiper-button-prev");
 
-            console.log("Checking Swiper for:", swiperElement, nextBtn, prevBtn);
+                console.log("Checking Swiper for:", swiperElement, nextBtn, prevBtn);
 
-            if (swiperElement && nextBtn && prevBtn) {
-                new Swiper(swiperElement, {
-                    slidesPerView: 1,
-                    spaceBetween: 10,
-                    loop: true,
-                    autoplay: {
-                        delay: 5000,
-                        disableOnInteraction: false
-                    },
-                    navigation: {
-                        nextEl: nextBtn,
-                        prevEl: prevBtn,
-                    },
-                    pagination: {
-                        el: swiperElement.querySelector(".swiper-pagination"),
-                        clickable: true,
-                    },
-                });
+                if (swiperElement && nextBtn && prevBtn) {
+                    new Swiper(swiperElement, {
+                        slidesPerView: 1,
+                        spaceBetween: 10,
+                        loop: true,
+                        autoplay: {
+                            delay: 5000,
+                            disableOnInteraction: false
+                        },
+                        navigation: {
+                            nextEl: nextBtn,
+                            prevEl: prevBtn,
+                        },
+                        pagination: {
+                            el: swiperElement.querySelector(".swiper-pagination"),
+                            clickable: true,
+                        },
+                    });
 
-                console.log("Swiper initialized successfully!");
-            } else {
-                console.error("Swiper elements missing for:", swiperElement);
-            }
-        });
-    }, 100);
-});
-document.addEventListener("DOMContentLoaded", function () {
-        let bookedDates = @json($bookedDates);
-        let bookedTimes = @json($bookedTimes);
+                    console.log("Swiper initialized successfully!");
+                } else {
+                    console.error("Swiper elements missing for:", swiperElement);
+                }
+            });
+        }, 100);
+    });
 
+    document.addEventListener("DOMContentLoaded", function () {
         let dateInput = document.getElementById("booking-date");
         let timeSelect = document.getElementById("booking-time");
 
@@ -259,15 +293,92 @@ document.addEventListener("DOMContentLoaded", function () {
             `;
 
             if (bookedDates.includes(selectedDate)) {
-                let booked = bookedTimes[selectedDate].map(bt => bt.time);
+                let booked = bookedTimes[selectedDate];
+                
+                // ตรวจสอบว่ามีการจองเต็มวันหรือไม่
+                let hasFullDay = booked.some(bt => bt.time === "08.00-17.00");
+                
+                // ตรวจสอบว่ามีการจองครึ่งวันเช้าหรือบ่ายหรือไม่
+                let hasHalfDayMorning = booked.some(bt => bt.time === "08.00-12.00");
+                let hasHalfDayAfternoon = booked.some(bt => bt.time === "13.00-17.00");
 
-                booked.forEach(time => {
-                    let option = timeSelect.querySelector(`option[value="${time}"]`);
-                    if (option) {
-                        option.disabled = true;
-                        option.textContent += " (ไม่ว่าง)";
+                if (hasFullDay) {
+                    // ถ้ามีการจองเต็มวัน ให้ปิดทุกตัวเลือก
+                    timeSelect.innerHTML = '<option value="" disabled>ไม่สามารถจองได้ในวันนี้ (มีการจองเต็มวัน)</option>';
+                } else {
+                    // ถ้ามีการจองครึ่งวันเช้า
+                    if (hasHalfDayMorning) {
+                        let option = timeSelect.querySelector('option[value="08.00-12.00"]');
+                        if (option) {
+                            option.disabled = true;
+                            option.textContent += " (ไม่ว่าง)";
+                        }
+                        // ปิดตัวเลือกเต็มวันด้วย
+                        let fullDayOption = timeSelect.querySelector('option[value="08.00-17.00"]');
+                        if (fullDayOption) {
+                            fullDayOption.disabled = true;
+                            fullDayOption.textContent = "เต็มวัน (08.00-17.00) (ไม่สามารถเลือกได้เนื่องจากมีการจองครึ่งวันแล้ว)";
+                        }
                     }
-                });
+                    
+                    // ถ้ามีการจองครึ่งวันบ่าย
+                    if (hasHalfDayAfternoon) {
+                        let option = timeSelect.querySelector('option[value="13.00-17.00"]');
+                        if (option) {
+                            option.disabled = true;
+                            option.textContent += " (ไม่ว่าง)";
+                        }
+                        // ปิดตัวเลือกเต็มวันด้วย
+                        let fullDayOption = timeSelect.querySelector('option[value="08.00-17.00"]');
+                        if (fullDayOption) {
+                            fullDayOption.disabled = true;
+                            fullDayOption.textContent = "เต็มวัน (08.00-17.00) (ไม่สามารถเลือกได้เนื่องจากมีการจองครึ่งวันแล้ว)";
+                        }
+                    }
+
+                    // ถ้ามีการจองทั้งครึ่งวันเช้าและบ่าย ให้ปิดตัวเลือกเต็มวัน
+                    if (hasHalfDayMorning && hasHalfDayAfternoon) {
+                        let option = timeSelect.querySelector('option[value="08.00-17.00"]');
+                        if (option) {
+                            option.disabled = true;
+                            option.textContent += " (ไม่ว่าง)";
+                        }
+                    }
+                }
+            }
+        });
+
+        // เพิ่ม event listener สำหรับการเปลี่ยนแปลงเวลา
+        timeSelect.addEventListener("change", function() {
+            let selectedTime = this.value;
+            let selectedDate = dateInput.value;
+            
+            if (bookedDates.includes(selectedDate)) {
+                let booked = bookedTimes[selectedDate];
+                let hasFullDay = booked.some(bt => bt.time === "08.00-17.00");
+                let hasHalfDayMorning = booked.some(bt => bt.time === "08.00-12.00");
+                let hasHalfDayAfternoon = booked.some(bt => bt.time === "13.00-17.00");
+
+                // ถ้าเลือกเต็มวัน แต่มีการจองครึ่งวัน
+                if (selectedTime === "08.00-17.00" && (hasHalfDayMorning || hasHalfDayAfternoon)) {
+                    alert("ไม่สามารถจองเต็มวันได้ เนื่องจากมีการจองครึ่งวันแล้ว");
+                    this.value = ""; // รีเซ็ตการเลือก
+                    return;
+                }
+
+                // ถ้าเลือกครึ่งวันเช้า แต่มีการจองเต็มวัน
+                if (selectedTime === "08.00-12.00" && hasFullDay) {
+                    alert("ไม่สามารถจองครึ่งวันเช้าได้ เนื่องจากมีการจองเต็มวันแล้ว");
+                    this.value = ""; // รีเซ็ตการเลือก
+                    return;
+                }
+
+                // ถ้าเลือกครึ่งวันบ่าย แต่มีการจองเต็มวัน
+                if (selectedTime === "13.00-17.00" && hasFullDay) {
+                    alert("ไม่สามารถจองครึ่งวันบ่ายได้ เนื่องจากมีการจองเต็มวันแล้ว");
+                    this.value = ""; // รีเซ็ตการเลือก
+                    return;
+                }
             }
         });
 

@@ -51,6 +51,37 @@ class StudioRentController extends Controller
                 'requested_equipments' => 'array',
             ]);
 
+            // ตรวจสอบการจองซ้ำ
+            $existingBookings = BookStudioModel::where('idStudio_Kitchen', $id)
+                ->where('date', $request->date)
+                ->whereIn('status', ['complete', 'pending'])
+                ->get();
+
+            foreach ($existingBookings as $booking) {
+                // ถ้ามีการจองเต็มวัน
+                if ($booking->time === '08.00-17.00') {
+                    return redirect()->back()->with('error', 'ไม่สามารถจองได้ในวันนี้ เนื่องจากมีการจองเต็มวันแล้ว');
+                }
+
+                // ถ้าจองเต็มวัน แต่มีการจองครึ่งวันเช้าหรือบ่าย
+                if ($request->time === '08.00-17.00' && 
+                    ($booking->time === '08.00-12.00' || $booking->time === '13.00-17.00')) {
+                    return redirect()->back()->with('error', 'ไม่สามารถจองเต็มวันได้ เนื่องจากมีการจองครึ่งวันแล้ว');
+                }
+
+                // ถ้าจองครึ่งวันเช้า แต่มีการจองเต็มวันหรือครึ่งวันเช้า
+                if ($request->time === '08.00-12.00' && 
+                    ($booking->time === '08.00-17.00' || $booking->time === '08.00-12.00')) {
+                    return redirect()->back()->with('error', 'ไม่สามารถจองครึ่งวันเช้าได้ เนื่องจากมีการจองแล้ว');
+                }
+
+                // ถ้าจองครึ่งวันบ่าย แต่มีการจองเต็มวันหรือครึ่งวันบ่าย
+                if ($request->time === '13.00-17.00' && 
+                    ($booking->time === '08.00-17.00' || $booking->time === '13.00-17.00')) {
+                    return redirect()->back()->with('error', 'ไม่สามารถจองครึ่งวันบ่ายได้ เนื่องจากมีการจองแล้ว');
+                }
+            }
+
             // ดึง idChef ของผู้ใช้ที่ล็อกอินจาก ChefModel
             $chef = ChefModel::where('idAccount', Auth::id())->first();
             \Log::info('Chef data:', ['chef' => $chef]);
