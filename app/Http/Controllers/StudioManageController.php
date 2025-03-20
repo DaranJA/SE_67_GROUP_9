@@ -23,16 +23,59 @@ class StudioManageController extends Controller
         $studioKitchens = StudioKitchenModel::where('idtable1', $user->idAccount)->pluck('idStudio_Kitchen');
 
         // ✅ ดึงเฉพาะการจองของ Studio Owner
-        $bookings = BookStudioModel::whereIn('idStudio_Kitchen', $studioKitchens)
+        $query = BookStudioModel::whereIn('idStudio_Kitchen', $studioKitchens)
             ->where('status', $status)
-            ->with(['chef.account', 'requirementEquipments.equipment'])
-            ->get();
-        $equipments = RequirementEquipmentModel::all();
-        $duplicateIds = $bookings->pluck('idBook_Studio')->duplicates();
-        if ($duplicateIds->isNotEmpty()) {
-            \Log::warning("Duplicate idBook_Studio found: " . $duplicateIds->implode(', '));
+            ->with(['chef.account', 'requirementEquipments.equipment']);
+
+        // เพิ่มเงื่อนไขการค้นหา
+        if ($request->has('search')) {
+            $searchTerm = $request->search;
+            $query->where(function($q) use ($searchTerm) {
+                $q->whereHas('chef.account', function($q) use ($searchTerm) {
+                    $q->where(function($q) use ($searchTerm) {
+                        $q->where('fname', 'like', "%{$searchTerm}%")
+                          ->orWhere('lname', 'like', "%{$searchTerm}%")
+                          ->orWhereRaw("CONCAT(fname, ' ', lname) LIKE ?", ["%{$searchTerm}%"]);
+                    });
+                })
+                ->orWhereHas('studioKitchen', function($q) use ($searchTerm) {
+                    $q->where('roomname', 'like', "%{$searchTerm}%");
+                })
+                ->orWhere('date', 'like', "%{$searchTerm}%")
+                ->orWhere('time', 'like', "%{$searchTerm}%")
+                ->orWhere('amount', 'like', "%{$searchTerm}%");
+            });
         }
-        return view('studio.managebooking', compact('bookings', 'status', 'equipments'));
+
+        // เพิ่มเงื่อนไขการค้นหาด้วยวันที่แยก
+        if ($request->has('date')) {
+            $query->where('date', $request->date);
+        }
+        if ($request->has('day')) {
+            $query->whereDay('date', $request->day);
+        }
+        if ($request->has('month')) {
+            $query->whereMonth('date', $request->month);
+        }
+        if ($request->has('year')) {
+            $query->whereYear('date', $request->year);
+        }
+
+        // ถ้ามีทั้ง day และ month และมีค่าเท่ากัน ให้ค้นหาทั้งสองเงื่อนไข
+        if ($request->has('day') && $request->has('month') && $request->day == $request->month) {
+            $query->where(function($q) use ($request) {
+                $q->whereDay('date', $request->day)
+                  ->orWhereMonth('date', $request->month);
+            });
+        }
+
+        // ดึงข้อมูลการจอง
+        $bookings = $query->get();
+
+        // ดึงข้อมูลอุปกรณ์ทั้งหมด
+        $allEquipments = RequirementEquipmentModel::with('equipment')->get();
+
+        return view('studio.managebooking', compact('bookings', 'status', 'allEquipments'));
     }
 
     public function manageBooking(Request $request)
@@ -58,12 +101,26 @@ class StudioManageController extends Controller
         $chef = ChefModel::where('idAccount', $user->idAccount)->first();
 
         // ดึงการจองที่เกี่ยวข้องกับ Chef และ status
-        $bookings = BookStudioModel::where('idChef', $chef->idChef)
+        $query = BookStudioModel::where('idChef', $chef->idChef)
             ->where('status', $status)
-            ->with(['studioKitchen', 'requirementEquipments.equipment']) // โหลดข้อมูลที่เกี่ยวข้อง
-            ->get();
+            ->with(['studioKitchen', 'requirementEquipments.equipment']);
 
+        // เพิ่มเงื่อนไขการค้นหา
+        if ($request->has('search')) {
+            $searchTerm = $request->search;
+            $query->where(function($q) use ($searchTerm) {
+                $q->whereHas('studioKitchen', function($q) use ($searchTerm) {
+                    $q->where('roomname', 'like', "%{$searchTerm}%");
+                })
+                ->orWhere('date', 'like', "%{$searchTerm}%")
+                ->orWhere('time', 'like', "%{$searchTerm}%")
+                ->orWhere('amount', 'like', "%{$searchTerm}%");
+            });
+        }
+
+        $bookings = $query->get();
         $equipments = RequirementEquipmentModel::all();
+
         // ส่งข้อมูลไปยัง View
         return view('studio.mystudiorent', compact('bookings', 'status', 'equipments'));
     }

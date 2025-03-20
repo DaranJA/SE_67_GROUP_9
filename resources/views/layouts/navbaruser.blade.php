@@ -145,8 +145,35 @@
         let query = document.querySelector('input[placeholder=\"🔍︎ ค้นหา...\"]').value.trim();
         if (query) {
             let currentUrl = window.location.href;
-            if (currentUrl.includes('/studio/mystudios')) {
-                window.location.href = "{{ route('mystudio.search') }}?q=" + encodeURIComponent(query);
+            let userRole = '{{ session('role') }}';
+            
+            // ดึงสถานะปัจจุบันจาก URL
+            let currentStatus = '';
+            if (currentUrl.includes('status=')) {
+                currentStatus = currentUrl.split('status=')[1].split('&')[0];
+            }
+            
+            // ตรวจสอบบทบาทและหน้าที่ปัจจุบัน
+            if (userRole === 'studio') {
+                if (currentUrl.includes('/studio/manage')) {
+                    let searchParams = new URLSearchParams();
+                    if (currentStatus) searchParams.append('status', currentStatus);
+                    searchParams.append('search', query);
+                    window.location.href = "{{ route('studio.manage') }}?" + searchParams.toString();
+                } else if (currentUrl.includes('/studio/mystudios')) {
+                    window.location.href = "{{ route('mystudio.search') }}?q=" + encodeURIComponent(query);
+                } else {
+                    window.location.href = "{{ route('studio.search') }}?q=" + encodeURIComponent(query);
+                }
+            } else if (userRole === 'chef') {
+                if (currentUrl.includes('/chef/booking')) {
+                    let searchParams = new URLSearchParams();
+                    if (currentStatus) searchParams.append('status', currentStatus);
+                    searchParams.append('search', query);
+                    window.location.href = "{{ route('chef.booking') }}?" + searchParams.toString();
+                } else {
+                    window.location.href = "{{ route('studio.search') }}?q=" + encodeURIComponent(query);
+                }
             } else {
                 window.location.href = "{{ route('studio.search') }}?q=" + encodeURIComponent(query);
             }

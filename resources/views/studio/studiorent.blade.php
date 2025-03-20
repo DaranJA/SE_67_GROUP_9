@@ -39,7 +39,7 @@
         </ul>
 
         <!-- ฟอร์มการจอง -->
-        <form action="{{ route('studio.rent.store', $kitchen->idStudio_Kitchen) }}" method="POST">
+        <form action="{{ route('studio.rent.store', $kitchen->idStudio_Kitchen) }}" method="POST" id="booking-form" onsubmit="return validateBooking(event)">
             @csrf
             <div class="mt-4">
                 <label class="block text-sm font-semibold">📅 วันที่เช่า</label>
@@ -99,7 +99,7 @@
         <p id="summary-text" class="text-sm text-gray-600 mt-2"></p>
         <div class="mt-4 flex justify-between">
             <button onclick="closeSummary()" class="bg-gray-500 text-white px-4 py-2 rounded-lg">❌ ยกเลิก</button>
-            <button type="submit" class="bg-green-500 text-white px-6 py-2 rounded-lg">✅ ยืนยัน</button>
+            <button onclick="submitForm()" class="bg-green-500 text-white px-6 py-2 rounded-lg">✅ ยืนยัน</button>
         </div>
     </div>
 </div>
@@ -162,9 +162,35 @@
     equipmentList.appendChild(newSelect);
 }
 
+    function validateBooking(event) {
+        event.preventDefault();
+        
+        // ตรวจสอบวันที่
+        const date = document.getElementById('booking-date').value;
+        if (!date) {
+            alert('กรุณาเลือกวันที่');
+            return false;
+        }
+
+        // ตรวจสอบเวลา
+        const time = document.getElementById('booking-time').value;
+        if (!time) {
+            alert('กรุณาเลือกเวลา');
+            return false;
+        }
+
+        // แสดงสรุปการจอง
+        showSummary();
+        return false;
+    }
+
+    function submitForm() {
+        document.getElementById('booking-form').submit();
+    }
+
     function showSummary() {
-        let date = document.querySelector('input[name="date"]').value;
-        let time = document.querySelector('select[name="time"]').value;
+        let date = document.getElementById('booking-date').value;
+        let time = document.getElementById('booking-time').value;
         let equipment = [...document.querySelectorAll('select[name="requested_equipments[]"]')]
             .map(e => e.options[e.selectedIndex].text)
             .filter(e => e !== "-- เลือกอุปกรณ์ --")
@@ -181,6 +207,7 @@
     function closeSummary() {
         document.getElementById("summary-modal").classList.add("hidden");
     }
+
     document.addEventListener("DOMContentLoaded", function () {
     setTimeout(() => {
         document.querySelectorAll(".swiper").forEach((swiperElement) => {

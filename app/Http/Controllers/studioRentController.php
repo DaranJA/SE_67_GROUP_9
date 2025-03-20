@@ -41,48 +41,76 @@ class StudioRentController extends Controller
     
     public function store(Request $request, $id)
     {
-        $request->validate([
-            'date' => 'required|date',
-            'time' => 'required|in:08.00-12.00,13.00-17.00,08.00-17.00',
-            'requested_equipments' => 'array',
-        ]);
+        try {
+            \Log::info('Starting booking process...');
+            \Log::info('Request data:', $request->all());
 
-        // ดึง idChef ของผู้ใช้ที่ล็อกอินจาก ChefModel
-        $chef = ChefModel::where('idAccount', Auth::id())->first();
-        
-        // ตรวจสอบว่ามีเชฟหรือไม่
-        if (!$chef) {
-            return redirect()->route('home')->with('error', 'คุณไม่ได้เป็นเชฟ');
-        }
-        // สร้างการจองใหม่
-        $booking = BookStudioModel::create([
-            'idStudio_Kitchen' => $id,
-            'idChef' => $chef->idChef, // ใช้ idChef ของ Chef ที่ได้จากการค้นหา
-            'date' => $request->date,
-            'time' => $request->time,
-            'status' => 'pending',
-            'amount' => ($request->time === '08.00-17.00') ? StudioKitchenModel::find($id)->fulldayprice : StudioKitchenModel::find($id)->halfdayprice,
-        ]);
+            $request->validate([
+                'date' => 'required|date',
+                'time' => 'required|in:08.00-12.00,13.00-17.00,08.00-17.00',
+                'requested_equipments' => 'array',
+            ]);
 
-        // ตรวจสอบการสร้างการจอง
-        if (!$booking->idBook_Studio) {
-            throw new \Exception('Error: Booking ID is NULL!');
-        }
+            // ดึง idChef ของผู้ใช้ที่ล็อกอินจาก ChefModel
+            $chef = ChefModel::where('idAccount', Auth::id())->first();
+            \Log::info('Chef data:', ['chef' => $chef]);
+            
+            // ตรวจสอบว่ามีเชฟหรือไม่
+            if (!$chef) {
+                \Log::error('No chef found for user ID: ' . Auth::id());
+                return redirect()->route('home')->with('error', 'คุณไม่ได้เป็นเชฟ');
+            }
 
-        // บันทึกอุปกรณ์ที่ร้องขอ
-        if (!empty($request->requested_equipments)) {
-            foreach ($request->requested_equipments as $equipmentId) {
-                if ($equipmentId !== "" && $equipmentId !== null) {
-                    RequirementEquipmentModel::create([
-                        'idBook_Studio' => $booking->idBook_Studio,
-                        'idEquipment' => $equipmentId,
-                        'status' => 'pending',
-                    ]);
+            // คำนวณราคา
+            $kitchen = StudioKitchenModel::findOrFail($id);
+            \Log::info('Kitchen data:', ['kitchen' => $kitchen]);
+            
+            $amount = ($request->time === '08.00-17.00') ? $kitchen->fulldayprice : $kitchen->halfdayprice;
+            \Log::info('Calculated amount:', ['amount' => $amount]);
+
+            // สร้างการจองใหม่
+            $booking = new BookStudioModel();
+            $booking->idStudio_Kitchen = $id;
+            $booking->idChef = $chef->idChef;
+            $booking->date = $request->date;
+            $booking->time = $request->time;
+            $booking->status = 'pending';
+            $booking->amount = $amount;
+            
+            \Log::info('Attempting to save booking...');
+            $saved = $booking->save();
+            \Log::info('Booking save result:', ['saved' => $saved, 'booking' => $booking]);
+
+            // ตรวจสอบการสร้างการจอง
+            if (!$booking->idBook_Studio) {
+                \Log::error('Booking ID is NULL after save');
+                throw new \Exception('Error: Booking ID is NULL!');
+            }
+
+            // บันทึกอุปกรณ์ที่ร้องขอ
+            if (!empty($request->requested_equipments)) {
+                foreach ($request->requested_equipments as $equipmentId) {
+                    if ($equipmentId !== "" && $equipmentId !== null) {
+                        $requirement = new RequirementEquipmentModel();
+                        $requirement->idBook_Studio = $booking->idBook_Studio;
+                        $requirement->idEquipment = $equipmentId;
+                        $requirement->status = 'pending';
+                        $requirement->save();
+                        \Log::info('Saved equipment requirement:', ['requirement' => $requirement]);
+                    }
                 }
             }
-        }
 
-        return redirect()->route('studio.userindex')->with('success', 'จองสำเร็จ! รอเจ้าของห้องอนุมัติอุปกรณ์เพิ่มเติม');
+            \Log::info('Booking process completed successfully');
+            
+            // Redirect ไปที่หน้าจองของเชฟพร้อมข้อความแจ้งเตือน
+            return redirect()->route('studio.userindex')->with('success', 'จองสำเร็จ! รอเจ้าของห้องอนุมัติอุปกรณ์เพิ่มเติม');
+
+        } catch (\Exception $e) {
+            \Log::error('Booking Error: ' . $e->getMessage());
+            \Log::error('Stack trace: ' . $e->getTraceAsString());
+            return redirect()->back()->with('error', 'เกิดข้อผิดพลาดในการจอง กรุณาลองใหม่อีกครั้ง');
+        }
     }
 
     public function completePayment($id)

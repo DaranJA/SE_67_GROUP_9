@@ -125,13 +125,9 @@
 <script>
 // แก้ไขฟังก์ชัน showEquipmentDetails เพื่อให้สร้าง modal ถูกต้อง
 function showEquipmentDetails(bookingId) {
-    console.log(`Loading equipment details for booking ${bookingId}`);
-    
     fetch(`/studio/manage/equipment/${bookingId}`)
         .then(response => response.json())
         .then(data => {
-            console.log("Equipment data received:", data);
-            
             if (!data || !Array.isArray(data) || data.length === 0) {
                 alert("ไม่มีอุปกรณ์ที่ร้องขอ");
                 return;
@@ -139,7 +135,6 @@ function showEquipmentDetails(bookingId) {
 
             let detailsHtml = '';
             
-            // Add form with inline submit handler
             detailsHtml += `
                 <form id="equipment-form-${bookingId}" 
                     data-booking-id="${bookingId}" 
@@ -167,7 +162,6 @@ function showEquipmentDetails(bookingId) {
                 `;
             });
 
-            // Add form buttons
             detailsHtml += `
                 <div class="mt-4 flex justify-end space-x-2">
                     <button type="button" onclick="document.getElementById('equipment-modal-${bookingId}').classList.add('hidden')" class="bg-gray-500 text-white px-4 py-2 rounded">ยกเลิก</button>
@@ -178,21 +172,15 @@ function showEquipmentDetails(bookingId) {
 
             const detailsElement = document.getElementById(`equipment-details-${bookingId}`);
             if (!detailsElement) {
-                console.error(`Element equipment-details-${bookingId} not found!`);
                 return;
             }
 
-            // Update the DOM
             detailsElement.innerHTML = detailsHtml;
 
-            // Show modal
             const modal = document.getElementById(`equipment-modal-${bookingId}`);
             modal.classList.remove("hidden");
-
-            console.log("Modal and form setup completed");
         })
         .catch(error => {
-            console.error("❌ Error loading equipment details:", error);
             alert("❌ โหลดอุปกรณ์ล้มเหลว! กรุณาลองใหม่");
         });
 }
