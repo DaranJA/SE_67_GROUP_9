@@ -53,8 +53,11 @@ Route::post('/studio/manage/reject/{id}', [StudioManageController::class, 'rejec
 Route::get('/studio/mybooking', [StudioManageController::class, 'chefbookingindex'])->name('chef.booking');
 Route::get('/studio/confirm/{id}', [StudioController::class, 'confirmBooking'])->name('studio.confirm');
 
+// แก้ไข route สำหรับการชำระเงินให้ชี้ไปที่ StudioRentController
+Route::post('/studio/payment/complete/{id}', [StudioRentController::class, 'completePayment'])->name('studio.payment.complete');
+
 Route::get('/studio/manage/equipment/{bookingId}', [StudioManageController::class, 'getEquipmentDetails'])->name('studio.equipment.details');
-Route::post('/studio/manage/equipment/confirm', [StudioManageController::class, 'confirmEquipmentStatus']);
+Route::post('/studio/manage/equipment/confirm', [StudioManageController::class, 'confirmEquipmentStatus'])->name('equipment.confirm');
 
 Route::get('/chef', function () {
     return view('chef/navbarchef');

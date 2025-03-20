@@ -11,6 +11,7 @@ use App\Models\StudioPictureModel;
 use App\Models\StudioKitchenEquipmentModel;
 use App\Models\BookStudioModel;
 use App\Models\RequirementEquipmentModel;
+use App\Models\ChefModel;
 
 class StudioRentController extends Controller
 {  
@@ -37,7 +38,7 @@ class StudioRentController extends Controller
 
         return view('studio.studiorent', compact('kitchen', 'missingEquipments', 'bookedDates', 'bookedTimes'));
     }
-
+    
     public function store(Request $request, $id)
     {
         $request->validate([
@@ -46,25 +47,34 @@ class StudioRentController extends Controller
             'requested_equipments' => 'array',
         ]);
 
+        // ดึง idChef ของผู้ใช้ที่ล็อกอินจาก ChefModel
+        $chef = ChefModel::where('idAccount', Auth::id())->first();
+        
+        // ตรวจสอบว่ามีเชฟหรือไม่
+        if (!$chef) {
+            return redirect()->route('home')->with('error', 'คุณไม่ได้เป็นเชฟ');
+        }
+        // สร้างการจองใหม่
         $booking = BookStudioModel::create([
             'idStudio_Kitchen' => $id,
-            'idChef' => Auth::id(),
+            'idChef' => $chef->idChef, // ใช้ idChef ของ Chef ที่ได้จากการค้นหา
             'date' => $request->date,
             'time' => $request->time,
             'status' => 'pending',
             'amount' => ($request->time === '08.00-17.00') ? StudioKitchenModel::find($id)->fulldayprice : StudioKitchenModel::find($id)->halfdayprice,
         ]);
 
+        // ตรวจสอบการสร้างการจอง
         if (!$booking->idBook_Studio) {
             throw new \Exception('Error: Booking ID is NULL!');
         }
-        
+
+        // บันทึกอุปกรณ์ที่ร้องขอ
         if (!empty($request->requested_equipments)) {
             foreach ($request->requested_equipments as $equipmentId) {
-                // ข้ามรายการที่ไม่ได้เลือกอุปกรณ์จริง ๆ
                 if ($equipmentId !== "" && $equipmentId !== null) {
                     RequirementEquipmentModel::create([
-                        'idBook_Studio' => $booking->idBook_Studio, // ✅ ใช้ idBook_Studio จากฐานข้อมูล
+                        'idBook_Studio' => $booking->idBook_Studio,
                         'idEquipment' => $equipmentId,
                         'status' => 'pending',
                     ]);
@@ -72,6 +82,39 @@ class StudioRentController extends Controller
             }
         }
 
-        return redirect()->route('studio.index')->with('success', 'จองสำเร็จ! รอเจ้าของห้องอนุมัติอุปกรณ์เพิ่มเติม');
+        return redirect()->route('studio.userindex')->with('success', 'จองสำเร็จ! รอเจ้าของห้องอนุมัติอุปกรณ์เพิ่มเติม');
+    }
+
+    public function completePayment($id)
+    {
+        try {
+            // ค้นหาการจอง
+            $booking = BookStudioModel::findOrFail($id);
+
+            // ตรวจสอบว่าการจองอยู่ในสถานะที่ถูกต้อง
+            if ($booking->status !== 'awaiting_confirmation') {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'ไม่สามารถชำระเงินได้: สถานะการจองไม่ถูกต้อง'
+                ], 400);
+            }
+
+            // อัพเดทสถานะการจองเป็น complete
+            $booking->update([
+                'status' => 'complete',
+                'payment_date' => now() // บันทึกวันที่ชำระเงิน
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'การชำระเงินสำเร็จแล้ว'
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'เกิดข้อผิดพลาดในการชำระเงิน: ' . $e->getMessage()
+            ], 500);
+        }
     }
 }

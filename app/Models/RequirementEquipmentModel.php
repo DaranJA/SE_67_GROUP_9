@@ -30,5 +30,5 @@ class RequirementEquipmentModel extends Model
     {
         return $this->belongsTo(EquipmentModel::class, 'idEquipment', 'idEquipment');
     }
-
+    
 }

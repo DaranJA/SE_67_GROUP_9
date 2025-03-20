@@ -3,9 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title')</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/alpinejs" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
     <!-- Swiper CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css"/>
     <script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
@@ -114,16 +115,16 @@
             @endphp
 
             @if($userRole === 'studio')
-                <a href="{{ url('/studio') }}" class="block py-2 hover:bg-red-700">สตูดิโอ</a>
-                <a href="{{ route('studio.manage') }}" class="block py-2 hover:bg-red-700">การเช่าสตูดิโอ</a>
+                <a href="{{ url('/studio') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all"">🏢 สตูดิโอ</a>
+                <a href="{{ route('studio.manage') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all"">📅 การเช่าสตูดิโอ</a>
             @else
-                <a href="{{ route('studio.userindex') }}" class="block py-2 hover:bg-red-700">สตูดิโอ</a>
-                <a href="{{ route('chef.booking') }}" class="block py-2 hover:bg-red-700">การเช่าสตูดิโอ</a>
+                <a href="{{ route('studio.userindex') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all"">🏢 สตูดิโอ</a>
+                <a href="{{ route('chef.booking') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all"">📅 การเช่าสตูดิโอ</a>
             @endif
             
             @if($userRole === 'chef')
-                <a href="#" class="block px-4 py-2 text-white hover:bg-red-600">สร้างคอร์ส</a>
-                <a href="{{ route('chef.mymenu') }}" class="block px-4 py-2 text-white hover:bg-red-600">🍽 เมนูของฉัน</a>
+                <a href="#" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all"">สร้างคอร์ส</a>
+                <a href="{{ route('chef.mymenu') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all"">🍽 เมนูของฉัน</a>
             @endif
             
         @endif
