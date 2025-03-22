@@ -41,24 +41,22 @@
                     {{ session('success') }}
                 </div>
                 @endif
-                <h2 class="text-2xl font-semibold mb-4">รายชื่อสตูดิโอ</h2>
+                <h2 class="text-2xl font-semibold mb-4">รายชื่อขอเป็นสตูดิโอ</h2>
                 <div class="overflow-x-auto">
                     <table class="w-full border-collapse bg-white border border-gray-300 rounded-lg">
                         <thead>
                             <tr class="bg-red-800 text-white">
-                                <th class="p-3 border">idtable1</th>
-                                <th class="p-3 border">name</th>
-                                <th class="p-3 border">pic_idcard</th>
-                                <th class="p-3 border">pic_dbd</th>
-                                <th class="p-3 border">description_status</th>
-                                <th class="p-3 border">status</th>
+                                <th class="p-3 border">Name</th>
+                                <th class="p-3 border">ID Card</th>
+                                <th class="p-3 border">DBD Registered</th>
+                                <th class="p-3 border">Description</th>
+                                <th class="p-3 border">Status</th>
                                 <th class="p-3 border">ตรวจสอบ</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach ($dataStudio as $studio)
                             <tr class="border">
-                                <td class="p-3 border">{{ $studio->idtable1 }}</td>
                                 <td class="p-3 border">{{ $studio->name }}</td>
                                 <td class="p-3 border">
                                     <img src="{{ asset($studio->pic_idcard) }}" alt="ID Card" class="h-12">

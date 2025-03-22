@@ -112,10 +112,7 @@ Route::middleware(['auth'])->group(function () {
 
                 // user
                 Route::get('admin/home',[AdminController::class,'user'])->name('admin.home');
-                // Route::get('admin/userprofile/{id}', [AdminController::class,'profileUser'])->name('admin.userprofile');
-                // Route::get('admin/userprofile', function () {
-                //     return view('admin/userprofile');
-                // });
+                Route::get('admin/userprofile/{id}', [AdminController::class,'profileUser'])->name('admin.userprofile');
                 Route::post('admin/updateuser/{id}', [AdminController::class, 'updateUser'])->name('admin.updateuser');
                 Route::delete('admin/deleteuser/{id}', [AdminController::class, 'destroy'])->name('admin.deleteuser');
 

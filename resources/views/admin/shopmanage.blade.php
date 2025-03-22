@@ -41,13 +41,13 @@
                     <table class="w-full border-collapse bg-white border border-gray-300 rounded-lg">
                         <thead>
                             <tr class="bg-red-800 text-white">
-                                <th class="p-3 border">idShop</th>
-                                <th class="p-3 border">name</th>
-                                <th class="p-3 border">logo</th>
-                                <th class="p-3 border">pic_idcard</th>
-                                <th class="p-3 border">pic_dbd</th>
-                                <th class="p-3 border">description_status</th>
-                                <th class="p-3 border">status</th>
+                                <th class="p-3 border">ID</th>
+                                <th class="p-3 border">Name</th>
+                                <th class="p-3 border">LOGO</th>
+                                <th class="p-3 border">ID Card</th>
+                                <th class="p-3 border">DBD Registered</th>
+                                <th class="p-3 border">Description</th>
+                                <th class="p-3 border">Status</th>
                             </tr>
                         </thead>
                         <tbody>

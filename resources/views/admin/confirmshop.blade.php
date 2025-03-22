@@ -41,25 +41,23 @@
                     {{ session('success') }}
                 </div>
                 @endif
-                <h2 class="text-2xl font-semibold mb-4">รายชื่อร้านค้า</h2>
+                <h2 class="text-2xl font-semibold mb-4">รายชื่อขอเป็นร้านค้า</h2>
                 <div class="overflow-x-auto">
                     <table class="w-full border-collapse bg-white border border-gray-300 rounded-lg">
                         <thead>
                             <tr class="bg-red-800 text-white">
-                                <th class="p-3 border">idShop</th>
                                 <th class="p-3 border">name</th>
-                                <th class="p-3 border">logo</th>
-                                <th class="p-3 border">pic_idcard</th>
-                                <th class="p-3 border">pic_dbd</th>
+                                <th class="p-3 border">LOGO</th>
+                                <th class="p-3 border">ID Card</th>
+                                <th class="p-3 border">DBD Registered</th>
                                 <th class="p-3 border">status</th>
-                                <th class="p-3 border">description_status</th>
+                                <th class="p-3 border">Description</th>
                                 <th class="p-3 border">ตรวจสอบ</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach ($dataShop as $shop)
                             <tr class="border">
-                                <td class="p-3 border">{{ $shop->idShop }}</td>
                                 <td class="p-3 border">{{ $shop->name }}</td>
                                 <td class="p-3 border">
                                     <img src="{{ asset($shop->logo) }}" alt="LOGO" class="h-12">

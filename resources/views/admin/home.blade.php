@@ -54,30 +54,28 @@
                     <table class="w-full border-collapse bg-white border border-gray-300 rounded-lg">
                         <thead>
                             <tr class="bg-red-800 text-white">
-                                <th class="p-3 border">username</th>
-                                <th class="p-3 border">phonenumber</th>
-                                <th class="p-3 border">email</th>
-                                <th class="p-3 border">password</th>
-                                <th class="p-3 border">firstname</th>
-                                <th class="p-3 border">lastname</th>
-                                <th class="p-3 border">picture</th>
-                                <th class="p-3 border">description</th>
-                                <th class="p-3 border">รายละเอียด</th>
+                                <th class="p-3 border">ID</th>
+                                <th class="p-3 border">Email</th>
+                                <th class="p-3 border">Username</th>
+                                <th class="p-3 border">Firstname</th>
+                                <th class="p-3 border">Lastname</th>
+                                <th class="p-3 border">Phone Number</th>
+                                <th class="p-3 border">ดูรายละเอียด</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach ($dataUser as $user)
                             <tr class="border">
-                                <td class="p-3 border">{{ $user->username }}</td>
-                                <td class="p-3 border">{{ $user->phonenumber }}</td>
+                                <td class="p-3 border">{{ $user->idAccount }}</td>
                                 <td class="p-3 border">{{ $user->email }}</td>
+                                <td class="p-3 border">{{ $user->username }}</td>
                                 <td class="p-3 border">{{ $user->fname }}</td>
                                 <td class="p-3 border">{{ $user->lname }}</td>
-                                <td class="p-3 border">{{ $user->username }}</td>
+                                <td class="p-3 border">{{ $user->phonenumber }}</td>
                                 <td class="p-3 border">
-                                    <img src="{{ asset($user->picture) }}" alt="Picture" class="h-12">
+                                    <a href="{{ route('admin.userprofile', ['id' => $user->idAccount]) }}" 
+                                       class="bg-yellow-500 text-white px-3 py-1 rounded hover:bg-yellow-600 transition">ดูรายละเอียด</a>
                                 </td>
-                                <td class="p-3 border">{{ $user->description }}</td>
                                 <!-- <td class="p-3 border">
                                     <form action="{{ route('admin.deleteuser', $user->idAccount) }}" method="POST">
                                         @csrf
