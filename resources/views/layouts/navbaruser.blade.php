@@ -69,7 +69,7 @@
     
     <div class="flex pt-16">
         <!-- 🌟 Sidebar -->
-        <div x-show="sidebarOpen" x-transition
+        <div x-show="sidebarOpen" x-transition style="margin-top: 3.5%"
             class="fixed inset-y-0 left-0 w-64 bg-red-800 text-white p-4 space-y-3 z-40 shadow-xl transform transition-transform duration-300"
             :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'">
             
