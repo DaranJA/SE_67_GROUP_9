@@ -18,7 +18,9 @@ class ChefModel extends Model
     {
         return $this->belongsTo(Account::class, 'idAccount');
     }
-    
+    public function bookings() {
+        return $this->hasMany(BookStudioModel::class, 'idChef');
+    }
     public static function getAllChef() {
         return DB::table('Chef')->get();
     }

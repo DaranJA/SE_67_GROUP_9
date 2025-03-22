@@ -22,7 +22,7 @@
                 <!-- รายการที่ 1 -->
                 <div class="flex items-center bg-white p-4 rounded-lg shadow">
                     <input type="checkbox" class="mr-2 w-5 h-5 accent-red-600 rounded-md cursor-pointer item-checkbox" checked onchange="updateSelectAll()">
-                    <img src="https://via.placeholder.com/50" alt="ไก่" class="w-16 h-16 rounded">
+                    <img src="https://placehold.co/50x50" alt="ไก่" class="w-16 h-16 rounded" onerror="this.src='https://placehold.co/50x50/CCCCCC/666666?text=No+Image'">
                     <div class="ml-4 flex-1">
                         <p class="font-bold">น่องไก่ 300 ก. หน่วยละ: 20 บาท</p>
                     </div>
@@ -36,7 +36,7 @@
                 <!-- รายการที่ 2 -->
                 <div class="flex items-center bg-white p-4 rounded-lg shadow">
                     <input type="checkbox" class="mr-2 w-5 h-5 accent-red-600 rounded-md cursor-pointer item-checkbox" onchange="updateSelectAll()">
-                    <img src="https://via.placeholder.com/50" alt="ไก่" class="w-16 h-16 rounded">
+                    <img src="https://placehold.co/50x50" alt="ไก่" class="w-16 h-16 rounded" onerror="this.src='https://placehold.co/50x50/CCCCCC/666666?text=No+Image'">
                     <div class="ml-4 flex-1">
                         <p class="font-bold">น่องไก่ 300 ก. หน่วยละ: 20 บาท</p>
                     </div>
