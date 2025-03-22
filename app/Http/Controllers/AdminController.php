@@ -33,9 +33,10 @@ class AdminController extends Controller
     }
 
     function updateChefStatus(Request $request, $idChef, $idAccount) {
+        $admin = auth()->id();
         $dataChef = $request->validate([
             'status' => 'required',
-            'description_status' => 'nullable'
+            'description_status' => 'nullable',
         ]);
 
         $updatedChef = ChefModel::updateChef($idChef, $dataChef);
