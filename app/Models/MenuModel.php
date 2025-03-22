@@ -2,6 +2,7 @@
 namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class MenuModel extends Model
 {
@@ -24,6 +25,16 @@ class MenuModel extends Model
     }
 
     public static function updateMenu($id, $data) {
+        $menu = self::get($id);
+        
+        // ถ้ามีการอัพเดตรูปภาพใหม่ และมีรูปภาพเก่าอยู่ ให้ลบรูปภาพเก่า
+        if (isset($data['picture']) && !empty($data['picture']) && !empty($menu->picture)) {
+            // ตรวจสอบว่าไฟล์มีอยู่จริงก่อนลบ
+            if (file_exists(public_path('storage/' . $menu->picture))) {
+                unlink(public_path('storage/' . $menu->picture));
+            }
+        }
+        
         return DB::table('Menu')->where('idMenu', $id)->update($data);
     }
 
@@ -35,6 +46,18 @@ class MenuModel extends Model
     }
 
     public static function remove($id) {
+        $menu = self::get($id);
+        
+        // ลบรูปภาพที่เกี่ยวข้องกับเมนูนี้
+        if (!empty($menu->picture)) {
+            if (file_exists(public_path('storage/' . $menu->picture))) {
+                unlink(public_path('storage/' . $menu->picture));
+            }
+        }
+        
+        // ลบความสัมพันธ์กับวัตถุดิบ (ถ้ามี)
+        DB::table('Menu_Ingredient')->where('idMenu', $id)->delete();
+        
         return DB::table('Menu')->where('idMenu', $id)->delete();
     }
 

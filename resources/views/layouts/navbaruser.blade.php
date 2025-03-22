@@ -3,9 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title')</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/alpinejs" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
     <!-- Swiper CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css"/>
     <script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
@@ -114,14 +115,16 @@
             @endphp
 
             @if($userRole === 'studio')
-                <a href="{{ url('/studio') }}" class="block px-4 py-2 text-white hover:bg-red-600">🎥 สตูดิโอ</a>
+                <a href="{{ url('/studio') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all"">🏢 สตูดิโอ</a>
+                <a href="{{ route('studio.manage') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all"">📅 การเช่าสตูดิโอ</a>
             @else
-                <a href="{{ route('studio.userindex') }}" class="block px-4 py-2 text-white hover:bg-red-600">🎥 สตูดิโอ</a>
+                <a href="{{ route('studio.userindex') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all"">🏢 สตูดิโอ</a>
+                <a href="{{ route('chef.booking') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all"">📅 การเช่าสตูดิโอ</a>
             @endif
             
             @if($userRole === 'chef')
-                <a href="#" class="block px-4 py-2 text-white hover:bg-red-600">สร้างคอร์ส</a>
-                <a href="{{ route('chef.mymenu') }}" class="block px-4 py-2 text-white hover:bg-red-600">🍽 เมนูของฉัน</a>
+                <a href="#" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all"">สร้างคอร์ส</a>
+                <a href="{{ route('chef.mymenu') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all"">🍽 เมนูของฉัน</a>
             @endif
             
         @endif
@@ -142,8 +145,35 @@
         let query = document.querySelector('input[placeholder=\"🔍︎ ค้นหา...\"]').value.trim();
         if (query) {
             let currentUrl = window.location.href;
-            if (currentUrl.includes('/studio/mystudios')) {
-                window.location.href = "{{ route('mystudio.search') }}?q=" + encodeURIComponent(query);
+            let userRole = '{{ session('role') }}';
+            
+            // ดึงสถานะปัจจุบันจาก URL
+            let currentStatus = '';
+            if (currentUrl.includes('status=')) {
+                currentStatus = currentUrl.split('status=')[1].split('&')[0];
+            }
+            
+            // ตรวจสอบบทบาทและหน้าที่ปัจจุบัน
+            if (userRole === 'studio') {
+                if (currentUrl.includes('/studio/manage')) {
+                    let searchParams = new URLSearchParams();
+                    if (currentStatus) searchParams.append('status', currentStatus);
+                    searchParams.append('search', query);
+                    window.location.href = "{{ route('studio.manage') }}?" + searchParams.toString();
+                } else if (currentUrl.includes('/studio/mystudios')) {
+                    window.location.href = "{{ route('mystudio.search') }}?q=" + encodeURIComponent(query);
+                } else {
+                    window.location.href = "{{ route('studio.search') }}?q=" + encodeURIComponent(query);
+                }
+            } else if (userRole === 'chef') {
+                if (currentUrl.includes('/chef/booking')) {
+                    let searchParams = new URLSearchParams();
+                    if (currentStatus) searchParams.append('status', currentStatus);
+                    searchParams.append('search', query);
+                    window.location.href = "{{ route('chef.booking') }}?" + searchParams.toString();
+                } else {
+                    window.location.href = "{{ route('studio.search') }}?q=" + encodeURIComponent(query);
+                }
             } else {
                 window.location.href = "{{ route('studio.search') }}?q=" + encodeURIComponent(query);
             }

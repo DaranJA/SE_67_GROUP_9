@@ -29,10 +29,11 @@ class BookStudioModel extends Model
         return $this->belongsTo(ChefModel::class, 'idChef');
     }
 
-    public function requirementequipment()
+    public function requirementEquipments()
     {
         return $this->hasMany(RequirementEquipmentModel::class, 'idBook_Studio', 'idBook_Studio');
     }
+
 
     public function studioKitchen()
     {

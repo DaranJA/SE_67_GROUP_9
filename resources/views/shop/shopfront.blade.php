@@ -17,7 +17,7 @@
     <div class="container mx-auto mt-6 p-6 bg-white rounded-lg shadow-lg">
         <!-- ส่วนหัวร้านค้า -->
         <div class="flex items-center bg-gray-900 text-white p-4 rounded-lg">
-            <img src="https://via.placeholder.com/80" alt="Logo ร้านค้า" class="w-20 h-20 rounded-full bg-blue-400 p-2">
+            <img src="https://placehold.co/80x80" alt="Logo ร้านค้า" class="w-20 h-20 rounded-full bg-blue-400 p-2" onerror="this.src='https://placehold.co/80x80/CCCCCC/666666?text=No+Image'">
             <div class="ml-4">
                 <p class="font-bold text-lg">ร้านไก่กุ๊กๆ</p>
                 <p>เบอร์โทรร้านค้า : 081xxxxxx82</p>
@@ -34,7 +34,7 @@
         <div class="grid grid-cols-3 gap-6 mt-6">
             <!-- สินค้า 1 -->
             <div class="bg-white p-4 rounded-lg shadow-lg">
-                <img src="https://via.placeholder.com/150" alt="น่องไก่" class="w-full h-32 object-cover rounded">
+                <img src="https://placehold.co/150x150" alt="น่องไก่" class="w-full h-32 object-cover rounded" onerror="this.src='https://placehold.co/150x150/CCCCCC/666666?text=No+Image'">
                 <p class="font-bold mt-2">สินค้า : น่องไก่</p>
                 <p>ราคา : 20 บาท / 300 กรัม</p>
                 <p>เหลือในสต็อก : 62 หน่วย</p>
@@ -47,7 +47,7 @@
             </div>
             <!-- สินค้า 2 -->
             <div class="bg-white p-4 rounded-lg shadow-lg">
-                <img src="https://via.placeholder.com/150" alt="สะโพกไก่" class="w-full h-32 object-cover rounded">
+                <img src="https://placehold.co/150x150" alt="สะโพกไก่" class="w-full h-32 object-cover rounded" onerror="this.src='https://placehold.co/150x150/CCCCCC/666666?text=No+Image'">
                 <p class="font-bold mt-2">สินค้า : สะโพกไก่</p>
                 <p>ราคา : 50 บาท / 500 กรัม</p>
                 <p>เหลือในสต็อก : 5 หน่วย</p>
@@ -60,7 +60,7 @@
             </div>
             <!-- สินค้า 3 -->
             <div class="bg-white p-4 rounded-lg shadow-lg">
-                <img src="https://via.placeholder.com/150" alt="ปีกไก่" class="w-full h-32 object-cover rounded">
+                <img src="https://placehold.co/150x150" alt="ปีกไก่" class="w-full h-32 object-cover rounded" onerror="this.src='https://placehold.co/150x150/CCCCCC/666666?text=No+Image'">
                 <p class="font-bold mt-2">สินค้า : ปีกไก่</p>
                 <p>ราคา : 30 บาท / 300 กรัม</p>
                 <p>เหลือในสต็อก : 8 หน่วย</p>
