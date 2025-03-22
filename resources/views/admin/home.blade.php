@@ -62,11 +62,8 @@
                                 <th class="p-3 border">username</th>
                                 <th class="p-3 border">phonenumber</th>
                                 <th class="p-3 border">email</th>
-                                <th class="p-3 border">password</th>
                                 <th class="p-3 border">firstname</th>
                                 <th class="p-3 border">lastname</th>
-                                <th class="p-3 border">picture</th>
-                                <th class="p-3 border">description</th>
                                 <th class="p-3 border">รายละเอียด</th>
                             </tr>
                         </thead>
@@ -77,7 +74,6 @@
                                 <td class="p-3 border">{{ $user->username }}</td>
                                 <td class="p-3 border">{{ $user->phonenumber }}</td>
                                 <td class="p-3 border">{{ $user->email }}</td>
-                                <td class="p-3 border">{{ $user->password }}</td>
                                 <td class="p-3 border">{{ $user->fname }}</td>
                                 <td class="p-3 border">{{ $user->lname }}</td>
                                 <td class="p-3 border">
@@ -117,13 +113,11 @@
                                                     <td class="p-3 border">${account.username}</td>
                                                     <td class="p-3 border">${account.phonenumber}</td>
                                                     <td class="p-3 border">${account.email}</td>
-                                                    <td class="p-3 border">${account.password}</td>
                                                     <td class="p-3 border">${account.fname}</td>
                                                     <td class="p-3 border">${account.lname}</td>
                                                     <td class="p-3 border">
-                                                        <img src="/${account.picture}" alt="Picture" class="h-12">
-                                                    </td>                                                    
-                                                <td class="p-3 border">${account.description}</td>
+                                                        <a href="/admin/userprofile/${account.idAccount}" class="bg-yellow-500 text-white px-3 py-1 rounded hover:bg-yellow-600 transition">ดูรายละเอียด</a>
+                                                    </td>
                                                 </tr>`;
                                             });
                                         } else {

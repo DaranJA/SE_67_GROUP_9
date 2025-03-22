@@ -36,6 +36,7 @@ class AdminController extends Controller
         $dataChef = $request->validate([
             'status' => 'required',
             'description_status' => 'nullable',
+            'idAdmin' => 'required'
         ]);
 
         $updatedChef = ChefModel::updateChef($idChef, $dataChef);
@@ -86,7 +87,8 @@ class AdminController extends Controller
     function updateShopStatus(Request $request, $idShop, $idAccount) {
         $dataShop = $request->validate([
             'status' => 'required',
-            'description_status' => 'nullable'
+            'description_status' => 'nullable',
+            'idAdmin' => 'required',
         ]);
 
         $updatedShop = ShopModel::updateShop($idShop, $dataShop);
@@ -136,7 +138,8 @@ class AdminController extends Controller
     function updateStudioStatus(Request $request, $idStudio, $idAccount) {
         $dataStudio = $request->validate([
             'status' => 'required',
-            'description_status' => 'nullable'
+            'description_status' => 'nullable',
+            'idAdmin' => 'required'
         ]);
 
         $updatedStudio = StudioModel::updateStudio($idStudio, $dataStudio);

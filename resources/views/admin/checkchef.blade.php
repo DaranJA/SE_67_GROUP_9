@@ -231,6 +231,10 @@
                 </select>
             </div>
 
+            <div class="form-group">
+                <input type="hidden" name="idAdmin" value="{{ auth()->id() }}" class="form-control">           
+            </div>
+
             <div class="btn-group">
                 <button type="submit" class="btn approve-btn">ยืนยัน</button>
             </div>
