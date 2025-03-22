@@ -56,13 +56,13 @@
                                 <td class="p-3 border">{{ $shop->idShop }}</td>
                                 <td class="p-3 border">{{ $shop->name }}</td>
                                 <td class="p-3 border">
-                                    <img src="{{ asset('uploads/'.$shop->logo) }}" alt="LOGO" class="h-12">
+                                    <img src="{{ asset($shop->logo) }}" alt="LOGO" class="h-12">
                                 </td>
                                 <td class="p-3 border">
-                                    <img src="{{ asset('uploads/'.$shop->pic_idcard) }}" alt="ID Card" class="h-12">
+                                    <img src="{{ asset($shop->pic_idcard) }}" alt="ID Card" class="h-12">
                                 </td>
                                 <td class="p-3 border">
-                                    <img src="{{ asset('uploads/'.$shop->pic_dbd) }}" alt="DBD Registered" class="h-12">
+                                    <img src="{{ asset($shop->pic_dbd) }}" alt="DBD Registered" class="h-12">
                                 </td>
                                 <td class="p-3 border">{{ $shop->description_status }}</td>
                                 <td class="p-3 border">

@@ -32,17 +32,19 @@
                         <input type="text" id="priceInput" class="w-full bg-gray-300 p-2 rounded mt-1" placeholder="ราคาสินค้า">
                     </div>
                     <div class="flex-1">
-                        <label class="block font-bold">ปริมาณที่ขาย</label>
-                        <input type="text" id="amountInput" class="w-full bg-gray-300 p-2 rounded mt-1" placeholder="จำนวนสินค้าที่ขาย">
+                        <label class="block font-bold">น้ำหนักต่อหน่วย</label>
+                        <input type="text" id="amountInput" class="w-full bg-gray-300 p-2 rounded mt-1" placeholder="น้ำหนักต่อหน่วย">
                     </div>
-                    <div class="flex-1">
+                    <div class="unit-dropdown">
                         <label class="block font-bold">หน่วย</label>
-                        <input type="text" id="unitInput" class="w-full bg-gray-300 p-2 rounded mt-1" placeholder="หน่วยของสินค้า">
+                        <select id="unit" name="unit">
+                            <option value="กิโลกรัม">กิโลกรัม</option>
+                            <option value="กรัม">กรัม</option>
+                        </select>
                     </div>
                 </div>
-                
-                <label class="block font-bold mt-4">ปริมาณหน่วยย่อยทั้งหมดที่มีขาย</label>
-                <input type="text" class="w-full bg-gray-300 p-2 rounded mt-1" placeholder="ปริมาณหน่วยย่อยทั้งหมดที่มีขาย">
+                <label class="block font-bold mt-4">ปริมาณที่ขายทั้งหมด (หน่วย)</label>
+                <input type="text" class="w-full bg-gray-300 p-2 rounded mt-1" placeholder="ปริมาณที่ขายทั้งหมด">
             </div>
         </div>
         

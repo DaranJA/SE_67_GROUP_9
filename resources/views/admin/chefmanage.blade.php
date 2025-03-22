@@ -55,10 +55,10 @@
                                 <td class="p-3 border">{{ $chef->idChef }}</td>
                                 <td class="p-3 border">{{ $chef->name }}</td>
                                 <td class="p-3 border">
-                                    <img src="{{ asset('uploads/'.$chef->pic_idcard) }}" alt="ID Card" class="h-12">
+                                    <img src="{{ asset($chef->pic_idcard) }}" alt="ID Card" class="h-12">
                                 </td>
                                 <td class="p-3 border">
-                                    <img src="{{ asset('uploads/'.$chef->pic_certificate) }}" alt="Certificate" class="h-12">
+                                    <img src="{{ asset($chef->pic_certificate) }}" alt="Certificate" class="h-12">
                                 </td>
                                 <td class="p-3 border">{{ $chef->description_status }}</td>
                                 <td class="p-3 border">

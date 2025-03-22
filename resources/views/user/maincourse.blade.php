@@ -130,7 +130,7 @@
             paginatedCourses.forEach(course => {
                 container.innerHTML += `
                     <div class="bg-white p-4 rounded-lg shadow-md flex space-x-4 mb-4">
-                        <img src="https://via.placeholder.com/100" alt="${course.title}" class="w-24 h-24 rounded-lg object-cover">
+                        <img src="https://placehold.co/100x100" alt="${course.title}" class="w-24 h-24 rounded-lg object-cover" onerror="this.src='https://placehold.co/100x100/CCCCCC/666666?text=No+Image'">
                         <div>
                             <h3 class="font-bold text-lg">${course.title}</h3>
                             <p class="text-sm text-gray-600">โดย ${course.chef}</p>
