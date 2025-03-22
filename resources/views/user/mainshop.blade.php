@@ -16,7 +16,9 @@
     <!-- Navbar -->
     <div class="flex justify-center space-x-4 p-4">
         <button class="bg-red-700 text-white px-4 py-2 rounded-lg">ร้านค้าทั้งหมด</button>
-        <button class="bg-red-600 text-white px-4 py-2 rounded-lg" onclick="window.location.href='/manageshop';">ร้านค้าของฉัน</button>
+        @if (in_array('shop', session('user_roles', [])))
+            <button class="bg-red-600 text-white px-4 py-2 rounded-lg" onclick="window.location.href='/manageshop';">ร้านค้าของฉัน</button>
+        @endif
         <button class="bg-red-500 text-white px-4 py-2 rounded-lg">สถานะคำสั่งซื้อ</button>
     </div>
 

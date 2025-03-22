@@ -134,10 +134,10 @@ class AdminController extends Controller
         return view('admin.home',compact('dataUser'));
     }
 
-    public function editUser($id) {
-        $datauser = Account::getUser($id);
-        return view('admin.edituser',compact('datauser'));
-    }
+    // public function profileUser($id) {
+    //     $datauser = Account::getUser($id);
+    //     return view('admin.userprofile',compact('datauser'));
+    // }
 
     public function updateUser(Request $request, $id)
     {
