@@ -58,12 +58,12 @@
                     <table class="w-full border-collapse bg-white border border-gray-300 rounded-lg">
                         <thead>
                             <tr class="bg-red-800 text-white">
-                                <th class="p-3 border">Id</th>
-                                <th class="p-3 border">username</th>
-                                <th class="p-3 border">phonenumber</th>
-                                <th class="p-3 border">email</th>
-                                <th class="p-3 border">firstname</th>
-                                <th class="p-3 border">lastname</th>
+                                <th class="p-3 border">ID</th>
+                                <th class="p-3 border">Username</th>
+                                <th class="p-3 border">Phone Number</th>
+                                <th class="p-3 border">Email</th>
+                                <th class="p-3 border">Firstname</th>
+                                <th class="p-3 border">Lastname</th>
                                 <th class="p-3 border">รายละเอียด</th>
                             </tr>
                         </thead>
