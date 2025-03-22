@@ -334,8 +334,8 @@ class UserController extends Controller
         $validatedData = $request->validate([
             'first_name' => 'required|string|max:255',
             'chef_name' => 'required|string|max:255',
-            'id_card' => 'required|image|mimes:jpeg,png,jpg,webp,jfif|max:2048',
-            'education_cert' => 'required|image|mimes:jpeg,png,jpg,webp,jfif|max:2048',
+            'id_card' => 'required|image|mimes:jpeg,png,jpg,webp,jfif,pdf|max:2048',
+            'education_cert' => 'required|image|mimes:jpeg,png,jpg,webp,jfif,pdf|max:2048',
         ]);
     } catch (ValidationException $e) {
         return back()->withErrors($e->errors())->withInput();
