@@ -19,7 +19,6 @@
         @if (in_array('shop', session('user_roles', [])))
             <button class="bg-red-600 text-white px-4 py-2 rounded-lg" onclick="window.location.href='/manageshop';">ร้านค้าของฉัน</button>
         @endif
-        <!-- <button class="bg-red-600 text-white px-4 py-2 rounded-lg" onclick="window.location.href='/manageshop';">ร้านค้าของฉัน</button> -->
         <button class="bg-red-500 text-white px-4 py-2 rounded-lg">สถานะคำสั่งซื้อ</button>
     </div>
 

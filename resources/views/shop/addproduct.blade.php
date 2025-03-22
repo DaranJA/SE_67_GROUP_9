@@ -56,7 +56,10 @@
                     </div>
                     <div class="flex-1">
                         <label class="font-semibold text-gray-700">หน่วย</label>
-                        <input type="text" id="unitInput" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring focus:ring-blue-300" placeholder="เช่น กรัม / ชิ้น">
+                        <select id="unitSelect" class="px-3 py-2 border border-gray-300 rounded-md bg-white shadow-sm focus:ring focus:ring-blue-300 transition" onchange="convertWeight()">
+                            <option value="g">กรัม/ชิ้น</option>
+                            <option value="kg">กิโลกรัม/ชิ้น</option>
+                        </select>
                     </div>
                 </div>
 

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>UwU</title>
+    <title>Admin</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/alpinejs" defer></script>
 </head>
@@ -54,21 +54,20 @@
                     <table class="w-full border-collapse bg-white border border-gray-300 rounded-lg">
                         <thead>
                             <tr class="bg-red-800 text-white">
-                                <th class="p-3 border">idAccount</th>
                                 <th class="p-3 border">username</th>
                                 <th class="p-3 border">phonenumber</th>
                                 <th class="p-3 border">email</th>
                                 <th class="p-3 border">password</th>
-                                <th class="p-3 border">fname</th>
-                                <th class="p-3 border">lname</th>
+                                <th class="p-3 border">firstname</th>
+                                <th class="p-3 border">lastname</th>
                                 <th class="p-3 border">picture</th>
                                 <th class="p-3 border">description</th>
+                                <th class="p-3 border">รายละเอียด</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach ($dataUser as $user)
                             <tr class="border">
-                                <td class="p-3 border">{{ $user->idAccount }}</td>
                                 <td class="p-3 border">{{ $user->username }}</td>
                                 <td class="p-3 border">{{ $user->phonenumber }}</td>
                                 <td class="p-3 border">{{ $user->email }}</td>
@@ -79,10 +78,6 @@
                                     <img src="{{ asset('uploads/'.$user->picture) }}" alt="Picture" class="h-12">
                                 </td>
                                 <td class="p-3 border">{{ $user->description }}</td>
-                                <!-- <td class="p-3 border">
-                                    <a href="{{ route('admin.edituser', ['id' => $user->idAccount]) }}" 
-                                       class="bg-yellow-500 text-white px-3 py-1 rounded hover:bg-yellow-600 transition">แก้ไข</a>
-                                </td> -->
                                 <!-- <td class="p-3 border">
                                     <form action="{{ route('admin.deleteuser', $user->idAccount) }}" method="POST">
                                         @csrf
