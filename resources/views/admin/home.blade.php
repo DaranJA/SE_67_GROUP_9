@@ -81,9 +81,9 @@
                                 <td class="p-3 border">{{ $user->fname }}</td>
                                 <td class="p-3 border">{{ $user->lname }}</td>
                                 <td class="p-3 border">
-                                    <img src="{{ asset($user->picture) }}" alt="Picture" class="h-12">
+                                    <a href="{{ route('admin.userprofile', ['id' => $user->idAccount]) }}" 
+                                       class="bg-yellow-500 text-white px-3 py-1 rounded hover:bg-yellow-600 transition">ดูรายละเอียด</a>
                                 </td>
-                                <td class="p-3 border">{{ $user->description }}</td>
                                 <!-- <td class="p-3 border">
                                     <form action="{{ route('admin.deleteuser', $user->idAccount) }}" method="POST">
                                         @csrf
