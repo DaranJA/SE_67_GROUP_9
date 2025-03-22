@@ -142,8 +142,6 @@
             let nextBtn = swiperElement.parentElement.querySelector(".swiper-button-next");
             let prevBtn = swiperElement.parentElement.querySelector(".swiper-button-prev");
 
-            console.log("Checking Swiper for:", swiperElement, nextBtn, prevBtn);
-
             if (swiperElement && nextBtn && prevBtn) {
                 new Swiper(swiperElement, {
                     slidesPerView: 1,

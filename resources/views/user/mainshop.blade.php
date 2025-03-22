@@ -27,7 +27,7 @@
         <!-- สินค้า 1 -->
         <div class="bg-white p-4 rounded-lg shadow-lg">
     
-    <img src="https://via.placeholder.com/150" alt="สินค้า" class="w-full h-32 object-cover rounded">
+    <img src="https://placehold.co/150x150" alt="สินค้า" class="w-full h-32 object-cover rounded" onerror="this.src='https://placehold.co/150x150/CCCCCC/666666?text=No+Image'">
     <h2 class="text-lg font-semibold mt-2">ชื่อวัตถุดิบ: น่องไก่</h2>
     <p>ราคา: 20 บาท</p>
     <p>ปริมาณ 1 หน่วย: 300 กรัม</p>
@@ -47,7 +47,7 @@
 
         <!-- สินค้า 2 -->
         <div class="bg-white p-4 rounded-lg shadow-lg">
-            <img src="https://via.placeholder.com/150" alt="สินค้า" class="w-full h-32 object-cover rounded">
+            <img src="https://placehold.co/150x150" alt="สินค้า" class="w-full h-32 object-cover rounded" onerror="this.src='https://placehold.co/150x150/CCCCCC/666666?text=No+Image'">
             <h2 class="text-lg font-semibold mt-2">ชื่อวัตถุดิบ: สันคอหมู</h2>
             <p>ราคา: 136 บาท</p>
             <p>ปริมาณ 1 หน่วย: 1.0 กิโลกรัม</p>
@@ -64,7 +64,7 @@
 
         <!-- สินค้า 3 -->
         <div class="bg-white p-4 rounded-lg shadow-lg">
-            <img src="https://via.placeholder.com/150" alt="สินค้า" class="w-full h-32 object-cover rounded">
+            <img src="https://placehold.co/150x150" alt="สินค้า" class="w-full h-32 object-cover rounded" onerror="this.src='https://placehold.co/150x150/CCCCCC/666666?text=No+Image'">
             <h2 class="text-lg font-semibold mt-2">ชื่อวัตถุดิบ: ผักกาดขาวปลี</h2>
             <p>ราคา: 40 บาท</p>
             <p>ปริมาณ 1 หน่วย: 1.0 กิโลกรัม</p>

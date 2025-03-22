@@ -12,7 +12,7 @@ class ShopModel extends Model
     use HasFactory;
     protected $table = 'Shop'; // เชื่อมกับตาราง Shop
     protected $primaryKey = 'idShop';
-    protected $fillable = ['name','logo','pic_idcard','pic_dbd','status','description_status' , 'idAccount']; // ระบุคอลัมน์ที่แก้ไขได้
+    protected $fillable = ['name','logo','pic_idcard','pic_dbd','status','description_status' , 'idAccount', 'idAdmin']; // ระบุคอลัมน์ที่แก้ไขได้
     public $timestamps = false; 
 
     public static function getAllShop() {
@@ -30,7 +30,10 @@ class ShopModel extends Model
     public static function searchShop($keyword) {
         return DB::select("SELECT * FROM Shop WHERE name like '$keyword' or status like '$keyword'");
     }
-
+    public static function searchShopByAccount($keyword) {
+        return self::where('status', 'LIKE', 'complete')
+                ->Where('idAccount', 'LIKE', "%$keyword%")->get();
+    }
     public static function updateShop($id, $data)
     {
         $shop = self::find($id);
