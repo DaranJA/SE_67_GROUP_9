@@ -30,10 +30,18 @@ class ShopModel extends Model
     public static function searchShop($keyword) {
         return DB::select("SELECT * FROM Shop WHERE name like '$keyword' or status like '$keyword'");
     }
+    
     public static function searchShopByAccount($keyword) {
         return self::where('status', 'LIKE', 'complete')
                 ->Where('idAccount', 'LIKE', "%$keyword%")->get();
     }
+
+    public static function AdminSearchShop($keyword) {
+        return self::where('name', 'LIKE', "%$keyword%")
+                ->where('status', 'LIKE', "complete")
+                ->get();
+    }
+
     public static function updateShop($id, $data)
     {
         $shop = self::find($id);

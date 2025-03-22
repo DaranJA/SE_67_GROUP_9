@@ -33,7 +33,6 @@ class AdminController extends Controller
     }
 
     function updateChefStatus(Request $request, $idChef, $idAccount) {
-        $admin = auth()->id();
         $dataChef = $request->validate([
             'status' => 'required',
             'description_status' => 'nullable',
@@ -51,6 +50,19 @@ class AdminController extends Controller
         }
 
         return back()->withErrors(['msg' => 'ไม่สามารถอัปเดตสถานะได้']);
+    }
+
+    public function searchChef(Request $request)
+    {
+        $query = $request->input('query');
+        if ($query) {
+            $chef = ChefModel::AdminSearchChef($query);
+        } 
+        else {
+            $chef = ChefModel::searchChef('complete'); // ถ้าไม่ค้นหาให้แสดงทั้งหมด
+        }
+
+        return response()->json($chef);
     }
 
     // Shop
@@ -90,6 +102,19 @@ class AdminController extends Controller
         return back()->withErrors(['msg' => 'ไม่สามารถอัปเดตสถานะได้']);
     }
 
+    public function searchShop(Request $request)
+    {
+        $query = $request->input('query');
+        if ($query) {
+            $shop = ShopModel::AdminSearchShop($query);
+        } 
+        else {
+            $shop = ShopModel::searchShop('complete');// ถ้าไม่ค้นหาให้แสดงทั้งหมด
+        }
+
+        return response()->json($shop);
+    }
+
     // Studio
 
     function studiomanage() {
@@ -126,6 +151,19 @@ class AdminController extends Controller
 
         return back()->withErrors(['msg' => 'ไม่สามารถอัปเดตสถานะได้']);
     }
+    public function searchStudio(Request $request)
+    {
+        $query = $request->input('query');
+        if ($query) {
+            $studio = StudioModel::AdminSearchStudio($query);
+        } 
+        else {
+            $studio = StudioModel::search('complete'); // ถ้าไม่ค้นหาให้แสดงทั้งหมด
+        }
+
+        return response()->json($studio);
+    }
+
 
     // User
 
@@ -164,6 +202,20 @@ class AdminController extends Controller
         return redirect()->route('admin.home')->with('success', 'บัญชีถูกลบแล้ว!');
     }
     
+    public function searchUser(Request $request)
+    {
+        $query = $request->input('query');
+        if ($query) {
+            $accounts = Account::searchUser($query);
+        } 
+        else {
+            $accounts = Account::getAllUser(); // ถ้าไม่ค้นหาให้แสดงทั้งหมด
+        }
+
+        return response()->json($accounts);
+    }
+
+
     //test function 
     public function getRole(){
         $id = 1;

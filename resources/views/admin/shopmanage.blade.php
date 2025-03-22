@@ -6,13 +6,15 @@
     <title>Admin</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/alpinejs" defer></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
 </head>
 <body class="bg-gray-100" x-data="{ sidebarOpen: false }">
     
     <!-- แถบด้านบน (Top Bar) -->
     <div class="bg-red-900 text-white fixed top-0 left-0 right-0 p-4 flex justify-between items-center z-50">
         <button @click="sidebarOpen = !sidebarOpen" class="text-white text-2xl">☰</button>
-        <input type="text" placeholder="🔍︎ Search" class="px-4 py-1 rounded-lg text-black w-1/2">
+        <input type="text" id="search" placeholder="🔍︎ Search" class="px-4 py-1 rounded-lg text-black w-1/2">
         <div class="rounded-full bg-gray-300 w-8 h-8"></div>
     </div>
     
@@ -50,7 +52,7 @@
                                 <th class="p-3 border">status</th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody id="shopTable">
                             @foreach ($dataShop as $shop)
                             <tr class="border">
                                 <td class="p-3 border">{{ $shop->idShop }}</td>
@@ -90,6 +92,49 @@
                             @endforeach
                         </tbody>
                     </table>
+                    <script>
+                        $(document).ready(function() {
+                            $('#search').on('keyup', function() {
+                                let query = $(this).val();
+                                
+                                $.ajax({
+                                    url: "{{ route('admin.searchShop') }}",
+                                    type: "GET",
+                                    data: { query: query },
+                                    success: function(data) {
+                                        let output = "";
+                                        if (data.length > 0) {
+                                            data.forEach(shop => {
+                                                output += `<tr>
+                                                    <td class="p-3 border">${shop.idShop}</td>
+                                                    <td class="p-3 border">${shop.name}</td>
+                                                    <td class="p-3 border">
+                                                        <img src="/${shop.logo}" alt="Picture" class="h-12">
+                                                    </td>   
+                                                    <td class="p-3 border">
+                                                        <img src="/${shop.pic_idcard}" alt="Picture" class="h-12">
+                                                    </td> 
+                                                    <td class="p-3 border">
+                                                        <img src="/${shop.pic_dbd}" alt="Picture" class="h-12">
+                                                    </td> 
+                                                    <td class="p-3 border">${shop.description_status}</td>
+                                                    <td class="p-3 border">
+                                                        <span class="px-3 py-1 rounded-lg 
+                                                            ${shop.status} == 'complete' ? 'bg-green-500' : (${shop.status} == 'decline' ? 'bg-red-500' : 'bg-blue-500') }}">
+                                                            ${shop.status}
+                                                        </span>
+                                                    </td>   
+                                                </tr>`;
+                                            });
+                                        } else {
+                                            output = `<tr><td colspan="2">ไม่พบข้อมูล</td></tr>`;
+                                        }
+                                        $('#shopTable').html(output);
+                                    }
+                                });
+                            });
+                        });
+                    </script>
                 </div>
             </div>
         </div>

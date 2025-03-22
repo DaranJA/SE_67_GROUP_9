@@ -37,6 +37,12 @@ class ChefModel extends Model
         return DB::select("SELECT * FROM Chef WHERE name like '$keyword' or status like '$keyword'");
     }
 
+    public static function AdminSearchChef($keyword) {
+        return self::where('name', 'LIKE', "%$keyword%")
+                ->where('status', 'LIKE', "complete")
+                ->get();
+    }
+    
     public static function updateChef($id, $data)
     {
         $chef = self::find($id);

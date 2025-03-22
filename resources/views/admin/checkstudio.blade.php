@@ -116,7 +116,7 @@
         <div class="back-btn" onclick="location.href='/admin/confirmstudio'">← ย้อนกลับ</div>
 
         <div class="profile-section">
-            <img src="profile-placeholder.png" alt="Profile Picture" class="profile-pic">
+            <img src="{{ asset($dataUser->picture) }}" alt="Profile Picture" class="profile-pic">
             <div>
             <div class="form-group">
                     <label>ชื่อ</label>

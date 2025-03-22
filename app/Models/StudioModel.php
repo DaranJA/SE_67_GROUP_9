@@ -43,6 +43,12 @@ class StudioModel extends Model
             ->get();
     }
 
+    public static function AdminSearchStudio($keyword) {
+        return self::where('name', 'LIKE', "%$keyword%")
+                ->where('status', 'LIKE', "complete")
+                ->get();
+    }
+
     public static function remove($id) {
         return DB::table('Studio')->where('idtable1', $id)->delete();
     }
