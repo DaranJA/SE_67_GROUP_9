@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\Controller;
@@ -31,69 +32,244 @@ class UserController extends Controller
     public function editProfile(Request $request)
     {
         // รับข้อมูลผู้ใช้ที่ล็อกอินอยู่
-        $user = Auth::user();
-    
-        // ตรวจสอบข้อมูลที่รับเข้ามา
-        $request->validate([
-            'username' => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:Account,email,' . $user->idAccount . ',idAccount',
-            'phonenumber' => 'nullable|string|max:20',
-            'password' => 'nullable|min:6|confirmed',
-            'fname' => 'nullable|string|max:255',
-            'lname' => 'nullable|string|max:255',
-            'picture' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-            'description' => 'nullable|string|max:45',
-        ]);
-    
-        // กำหนดค่าเริ่มต้นของรูปภาพ
-        $picture = $user->picture; // ใช้รูปเดิมถ้าไม่มีอัปโหลดใหม่
-    
-        // ตรวจสอบว่ามีการอัปโหลดรูปภาพใหม่หรือไม่
-        if ($request->hasFile('picture')) {
-            $file = $request->file('picture'); 
-            $filename = time() . '.' . $file->getClientOriginalExtension();
-            $file->move(public_path('storage/uploads'), $filename);
-            $picture = 'storage/uploads/' . $filename; // อัปเดต path ใหม่
+        if(session('role') == "user")
+        {
+            $user = Auth::user();
+            // dd( $request);
+            // ตรวจสอบข้อมูลที่รับเข้ามา
+          
+            try {
+                $validatedData = $request->validate([
+                    'username' => 'required|string|max:255',
+                    'email' => 'required|email|max:255|unique:Account,email,' . Auth::user()->email . ',email',
+                    'phonenumber' => 'nullable|string|max:20',
+                    'password' => 'nullable|min:6|confirmed',
+                    'fname' => 'nullable|string|max:255',
+                    'lname' => 'nullable|string|max:255',
+                    'picture' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp,jfif|max:2048',
+                    'description' => 'nullable|string|max:45',
+                ]);
+        
+                
+        
+            } catch (ValidationException $e) {
+                dd($e->errors()); // แสดง error message ของ validation
+            }
+            
+           
+            
+            // กำหนดค่าเริ่มต้นของรูปภาพ
+            $picture = $user->picture; // ใช้รูปเดิมถ้าไม่มีอัปโหลดใหม่
+          
+            // ตรวจสอบว่ามีการอัปโหลดรูปภาพใหม่หรือไม่
+            if ($request->hasFile('picture')) {
+                $file = $request->file('picture'); 
+                $filename = time() . '.' . $file->getClientOriginalExtension();
+                $file->move(public_path('storage/uploads/profile/'), $filename);
+                $picture = 'storage/uploads/profile/' . $filename; // อัปเดต path ใหม่
+            }
+           
+        
+            // กำหนดค่าพารามิเตอร์ที่จะอัปเดต
+            $idAccount = $user->idAccount;
+            $username = $request->username;
+            $phonenumber = $request->phonenumber;
+            $email = $request->email;
+            $password = Hash::make($request->password);
+            $fname = $request->fname;
+            $lname = $request->lname;
+            $description = $request->description;
+        
+            // ใช้ SQL อัปเดตข้อมูลในฐานข้อมูล
+            DB::update("UPDATE Account 
+                SET username = ?, phonenumber = ?, email = ?, fname = ?, lname = ?, picture = ?, description = ? 
+                WHERE idAccount = ?", 
+            [
+                $username, $phonenumber, $email, $fname, $lname, $picture, $description, $idAccount
+            ]);
+        
+        
+            return redirect()->route('user.index')
+                ->with('success', 'อัปเดตโปรไฟล์สำเร็จ!');
         }
-    
-        // กำหนดค่าพารามิเตอร์ที่จะอัปเดต
-        $idAccount = $user->idAccount;
-        $username = $request->username;
-        $phonenumber = $request->phonenumber;
-        $email = $request->email;
-        $password = Hash::make($request->password);
-        $fname = $request->fname;
-        $lname = $request->lname;
-        $description = $request->description;
-    
-        // ใช้ SQL อัปเดตข้อมูลในฐานข้อมูล
-        DB::update("UPDATE Account 
-            SET username = ?, phonenumber = ?, email = ?, fname = ?, lname = ?, picture = ?, description = ? 
-            WHERE idAccount = ?", 
-        [
-            $username, $phonenumber, $email, $fname, $lname, $picture, $description, $idAccount
-        ]);
-    
-        return redirect()->route('user.index')
-            ->with('success', 'อัปเดตโปรไฟล์สำเร็จ!');
+
+        else if(session('role') == "chef")
+        {
+            $user = Auth::user();
+            $idchef = DB::table('Chef')->where('idAccount', $user->idAccount)->value('idChef');
+          
+        
+            // ตรวจสอบข้อมูลที่รับเข้ามา
+            $request->validate([
+                'username' => 'required|string|max:255',
+                'picture' => 'nullable|image|mimes:jpeg,png,jpg,gif,jfif|max:2048',
+                'description' => 'nullable|string|max:45',
+            ]);
+        
+            // กำหนดค่าเริ่มต้นของรูปภาพ
+            $picture = $user->picture; // ใช้รูปเดิมถ้าไม่มีอัปโหลดใหม่
+        
+            // ตรวจสอบว่ามีการอัปโหลดรูปภาพใหม่หรือไม่
+            if ($request->hasFile('picture')) {
+                $file = $request->file('picture'); 
+                $filename = time() . '.' . $file->getClientOriginalExtension();
+                $file->move(public_path('storage/uploads/profile/'), $filename);
+                $picture = 'storage/uploads/profile/' . $filename; // อัปเดต path ใหม่
+            }
+        
+            // กำหนดค่าพารามิเตอร์ที่จะอัปเดต
+            $idAccount = $user->idAccount;
+            $username = $request->username;
+            $description = $request->description;
+            $phonenumber = $request->phonenumber;
+        
+            // ใช้ SQL อัปเดตข้อมูลในฐานข้อมูล
+            DB::update("UPDATE Account 
+                SET  phonenumber = ?, picture = ?, description = ? 
+                WHERE idAccount = ?", 
+            [
+                $phonenumber,$picture, $description, $idAccount
+            ]);
+
+            DB::update("UPDATE Chef 
+            SET  name = ? 
+            WHERE idChef = ?", 
+            [
+            $username, $idchef
+            ]);
+        
+        
+            return redirect()->route('user.index')
+                ->with('success', 'อัปเดตโปรไฟล์สำเร็จ!');
+        }
+
+        else if(session('role') == "studio")
+        {
+            $user = Auth::user();
+            $idstudio = DB::table('Studio')->where('idAccount', $user->idAccount)->value('idtable1');
+          
+        
+            // ตรวจสอบข้อมูลที่รับเข้ามา
+            $request->validate([
+                'username' => 'required|string|max:255',
+                'picture' => 'nullable|image|mimes:jpeg,png,jpg,gif,jfif|max:2048',
+                'description' => 'nullable|string|max:45',
+            ]);
+        
+            // กำหนดค่าเริ่มต้นของรูปภาพ
+            $picture = $user->picture; // ใช้รูปเดิมถ้าไม่มีอัปโหลดใหม่
+        
+            // ตรวจสอบว่ามีการอัปโหลดรูปภาพใหม่หรือไม่
+            if ($request->hasFile('picture')) {
+                $file = $request->file('picture'); 
+                $filename = time() . '.' . $file->getClientOriginalExtension();
+                $file->move(public_path('storage/uploads/profile/'), $filename);
+                $picture = 'storage/uploads/profile/' . $filename; // อัปเดต path ใหม่
+            }
+        
+            // กำหนดค่าพารามิเตอร์ที่จะอัปเดต
+            $idAccount = $user->idAccount;
+            $username = $request->username;
+            $description = $request->description;
+            $phonenumber = $request->phonenumber;
+        
+            // ใช้ SQL อัปเดตข้อมูลในฐานข้อมูล
+            DB::update("UPDATE Account 
+                SET  phonenumber = ?, picture = ?, description = ? 
+                WHERE idAccount = ?", 
+            [
+                $phonenumber,$picture, $description, $idAccount
+            ]);
+
+            DB::update("UPDATE Studio
+            SET  name = ? 
+            WHERE idtable1 = ?", 
+            [
+            $username, $idstudio
+            ]);
+        
+        
+            return redirect()->route('user.index')
+                ->with('success', 'อัปเดตโปรไฟล์สำเร็จ!');
+        }
+
+        else if(session('role') == "shop")
+        {
+            $user = Auth::user();
+            $idshop = DB::table('Shop')->where('idAccount', $user->idAccount)->value('idShop');
+            $shop = DB::table('Shop')->where('idAccount', $user->idAccount)->where('status', "complete")->first();
+          
+        
+            // ตรวจสอบข้อมูลที่รับเข้ามา
+            try {
+                $validatedData = $request->validate([
+                    'username' => 'required|string|max:255',
+                    'picture' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp,jfif|max:2048',
+                    'description' => 'nullable|string|max:45',
+                ]);
+        
+                
+        
+            } catch (ValidationException $e) {
+                dd($e->errors()); // แสดง error message ของ validation
+            }
+        
+            // กำหนดค่าเริ่มต้นของรูปภาพ
+            $picture = $shop->logo; // ใช้รูปเดิมถ้าไม่มีอัปโหลดใหม่
+        
+            // ตรวจสอบว่ามีการอัปโหลดรูปภาพใหม่หรือไม่
+            if ($request->hasFile('picture')) {
+                $file = $request->file('picture'); 
+                $filename = time() . '.' . $file->getClientOriginalExtension();
+                $file->move(public_path('storage/uploads/logo/'), $filename);
+                $picture = 'storage/uploads/logo/' . $filename; // อัปเดต path ใหม่
+            }
+           
+        
+            // กำหนดค่าพารามิเตอร์ที่จะอัปเดต
+            $idAccount = $user->idAccount;
+            $username = $request->username;
+            $description = $request->description;
+            $phonenumber = $request->phonenumber;
+        
+            // ใช้ SQL อัปเดตข้อมูลในฐานข้อมูล
+            DB::update("UPDATE Account 
+                SET  phonenumber = ?,  description = ? 
+                WHERE idAccount = ?", 
+            [
+                $phonenumber, $description, $idAccount
+            ]);
+
+            DB::update("UPDATE Shop
+            SET  name = ? , logo = ?
+            WHERE idshop = ?", 
+            [
+            $username, $picture, $idshop
+            ]);
+        
+        
+            return redirect()->route('user.index')
+                ->with('success', 'อัปเดตโปรไฟล์สำเร็จ!');
+        }
     }
     
 
 
     public function formeditprofile()
     {
-        // if(session(['role' => "chef"])){
-        //     return view('chef.profile');
-        // }
-        // else
-        // {
+        if (session('role') == "chef") {
+            return view('chef.formeditprofile');
+        } elseif (session('role') == "shop") {
+            return view('shop.formeditprofile');
+        } elseif (session('role') == "studio") {
+            return view('studio.formeditprofile');
+        } else {
             return view('user.formeditprofile');
-        // }
+        }
       
     }
 
   
-
 
 
 
@@ -153,68 +329,96 @@ class UserController extends Controller
     }
     
     public function chef(Request $request)
-    {
-        // ตรวจสอบข้อมูลที่รับมา
-        $request->validate([
+{
+    try {
+        $validatedData = $request->validate([
             'first_name' => 'required|string|max:255',
             'chef_name' => 'required|string|max:255',
-            'description' => 'required|string|max:255',
-            'id_card' => 'required|image|mimes:jpeg,png,jpg|max:2048',
-            'education_cert' => 'required|image|mimes:jpeg,png,jpg|max:2048',
+            'id_card' => 'required|image|mimes:jpeg,png,jpg,webp,jfif|max:2048',
+            'education_cert' => 'required|image|mimes:jpeg,png,jpg,webp,jfif|max:2048',
         ]);
-    
-        // โฟลเดอร์สำหรับเก็บไฟล์ (ใน public/uploads)
-        $destinationPath = public_path('storage/uploads');
-    
-        // อัปโหลดไฟล์ไปยัง public/uploads และสร้างชื่อไฟล์ใหม่
-        $idCardFileName = time() . '_idcard.' . $request->file('id_card')->getClientOriginalExtension();
-        $educationCertFileName = time() . '_certificate.' . $request->file('education_cert')->getClientOriginalExtension();
-    
-        $request->file('id_card')->move($destinationPath, $idCardFileName);
-        $request->file('education_cert')->move($destinationPath, $educationCertFileName);
-        $accountId = DB::table('Account')->where('fname',  $request->first_name)->value('idAccount');
-
-        // บันทึกข้อมูลลงในฐานข้อมูล
-        ChefModel::create([
-            'name' => $request->chef_name,
-            'pic_idcard' => $idCardFileName,
-            'pic_certificate' => $educationCertFileName,
-            'idAccount' =>  $accountId,
-            'status' => "pending"
-        ]);
-
-        return back()->with('success', 'ส่งคำขอเรียบร้อยแล้ว!');
+    } catch (ValidationException $e) {
+        return back()->withErrors($e->errors())->withInput();
     }
+
+
+    if ($request->hasFile('id_card')) {
+        $file = $request->file('id_card'); 
+        $filename = time() . '.' . $file->getClientOriginalExtension();
+        $file->move(public_path('storage/uploads/id_cards/'), $filename);
+        $id_card = 'storage/uploads/id_cards/' . $filename; // อัปเดต path ใหม่
+    }
+
+    if ($request->hasFile('education_cert')) {
+        $file = $request->file('education_cert'); 
+        $filename = time() . '.' . $file->getClientOriginalExtension();
+        $file->move(public_path('storage/uploads/education_certs/'), $filename);
+        $education_cert = 'storage/uploads/education_certs/' . $filename; // อัปเดต path ใหม่
+    }
+
+    $accountId = DB::table('Account')->where('fname', $request->first_name)->value('idAccount');
+
+    // บันทึกข้อมูลลงในฐานข้อมูล
+    ChefModel::create([
+        'name' => $request->chef_name,
+        'pic_idcard' => $id_card,
+        'pic_certificate' => $education_cert,
+        'idAccount' => $accountId,
+        'status' => "pending"
+    ]);
+
+    return redirect()->route('course.main')->with('success', 'ส่งคำขอเรียบร้อยแล้ว!');
+}
+
 
     public function shop(Request $request)
     {
-        // ตรวจสอบข้อมูลที่รับมา
-        $request->validate([
-            'first_name' => 'required|string|max:255',
-            'shop_name' => 'required|string|max:255',
-            'id_card' => 'required|image|mimes:jpeg,png,jpg|max:2048',
-            'education_cert' => 'required|image|mimes:jpeg,png,jpg|max:2048',
-            'logo' => 'required|image|mimes:jpeg,png,jpg|max:2048',
-        ]);
+            // ตรวจสอบข้อมูลที่รับมา
+        try {
+            $request->validate([
+                'first_name' => 'required|string|max:255',
+                'shop_name' => 'required|string|max:255',
+                'id_card' => 'required|image|mimes:jpeg,png,jpg,webp|max:2048',
+                'education_cert' => 'required|image|mimes:jpeg,png,jpg,webp|max:2048',
+                'logo' => 'required|image|mimes:jpeg,png,jpg,webp|max:2048',
+            ]);
+        } catch (ValidationException $e) {
+            return back()->withErrors($e->errors())->withInput();
+        }
+       
+       
     
         // โฟลเดอร์สำหรับเก็บไฟล์ (ใน public/uploads)
-        $destinationPath = public_path('storage/uploads');
+        
+        if ($request->hasFile('id_card')) {
+            $file = $request->file('id_card'); 
+            $filename = time() . '.' . $file->getClientOriginalExtension();
+            $file->move(public_path('storage/uploads/id_cards/'), $filename);
+            $id_card = 'storage/uploads/id_cards/' . $filename; // อัปเดต path ใหม่
+        }
     
-        // อัปโหลดไฟล์ไปยัง public/uploads และสร้างชื่อไฟล์ใหม่
-        $idCardFileName = time() . '_idcard.' . $request->file('id_card')->getClientOriginalExtension();
-        $educationCertFileName = time() . '_certificate.' . $request->file('education_cert')->getClientOriginalExtension();
-        $logo = time() . '_logo.' . $request->file('logo')->getClientOriginalExtension();
-    
-        $request->file('id_card')->move($destinationPath, $idCardFileName);
-        $request->file('education_cert')->move($destinationPath, $educationCertFileName);
-        $request->file('logo')->move($destinationPath, $logo);
+        if ($request->hasFile('education_cert')) {
+            $file = $request->file('education_cert'); 
+            $filename = time() . '.' . $file->getClientOriginalExtension();
+            $file->move(public_path('storage/uploads/education_certs/'), $filename);
+            $education_cert = 'storage/uploads/education_certs/' . $filename; // อัปเดต path ใหม่
+        }
+
+        if ($request->hasFile('logo')) {
+            $file = $request->file('logo'); 
+            $filename = time() . '.' . $file->getClientOriginalExtension();
+            $file->move(public_path('storage/uploads/education_certs/'), $filename);
+            $logo = 'storage/uploads/logo/' . $filename; // อัปเดต path ใหม่
+        }
+
+
         $accountId = DB::table('Account')->where('fname',  $request->first_name)->value('idAccount');
 
         // บันทึกข้อมูลลงในฐานข้อมูล
         ShopModel::create([
             'name' => $request->shop_name,
-            'pic_idcard' => $idCardFileName,
-            'pic_dbd' => $educationCertFileName,
+            'pic_idcard' => $id_card,
+            'pic_dbd' => $education_cert,
             'logo' => $logo,
             'idAccount' =>  $accountId,
             'status' => "pending"
@@ -227,28 +431,38 @@ class UserController extends Controller
     public function studio(Request $request)
     {
         // ตรวจสอบข้อมูลที่รับมา
-        $request->validate([
-            'first_name' => 'required|string|max:255',
-            'studio_name' => 'required|string|max:255',
-            'id_card' => 'required|image|mimes:jpeg,png,jpg|max:2048',
-            'logo' => 'required|image|mimes:jpeg,png,jpg|max:2048',
-        ]);
+
+        try {
+            $request->validate([
+                'first_name' => 'required|string|max:255',
+                'studio_name' => 'required|string|max:255',
+                'id_card' => 'required|image|mimes:jpeg,png,jpg,webp|max:2048',
+                'dbd' => 'required|image|mimes:jpeg,png,jpg,webp|max:2048',
+            ]);
+        } catch (ValidationException $e) {
+            return back()->withErrors($e->errors())->withInput();
+        }
+       
     
-        // โฟลเดอร์สำหรับเก็บไฟล์ (ใน public/uploads)
-        $destinationPath = public_path('storage/uploads');
-    
-        // อัปโหลดไฟล์ไปยัง public/uploads และสร้างชื่อไฟล์ใหม่
-        $idCardFileName = time() . '_idcard.' . $request->file('id_card')->getClientOriginalExtension();
-        $logo = time() . '_logo.' . $request->file('logo')->getClientOriginalExtension();
-    
-        $request->file('id_card')->move($destinationPath, $idCardFileName);
-        $request->file('logo')->move($destinationPath, $logo);
+        if ($request->hasFile('id_card')) {
+            $file = $request->file('id_card'); 
+            $filename = time() . '.' . $file->getClientOriginalExtension();
+            $file->move(public_path('storage/uploads/id_cards/'), $filename);
+            $id_card = 'storage/uploads/id_cards/' . $filename; // อัปเดต path ใหม่
+        }
+
+        if ($request->hasFile('dbd')) {
+            $file = $request->file('dbd'); 
+            $filename = time() . '.' . $file->getClientOriginalExtension();
+            $file->move(public_path('storage/uploads/dbd/'), $filename);
+            $logo = 'storage/uploads/dbd/' . $filename; // อัปเดต path ใหม่
+        }
         $accountId = DB::table('Account')->where('fname',  $request->first_name)->value('idAccount');
 
         // บันทึกข้อมูลลงในฐานข้อมูล
         StudioModel::create([
             'name' => $request->studio_name,
-            'pic_idcard' => $idCardFileName,
+            'pic_idcard' => $id_card,
             'pic_dbd' => $logo,
             'idAccount' =>  $accountId,
             'status' => "pending"
@@ -257,6 +471,14 @@ class UserController extends Controller
         return redirect()->route('course.main')->with('success', 'ส่งคำขอเรียบร้อยแล้ว!');
 
     }
+
+    public function checkrole()
+    {
+        return view('user.checkrole');
+
+    }
+
+    
 
 
 }

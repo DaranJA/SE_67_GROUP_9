@@ -11,9 +11,14 @@ class ChefModel extends Model
     use HasFactory;
     protected $table = 'Chef'; // เชื่อมกับตาราง Chef
     protected $primaryKey = 'idChef';
-    protected $fillable = ['name','pic_idcard','pic_certificate','status','description_status','idAccount']; // ระบุคอลัมน์ที่แก้ไขได้
+    protected $fillable = ['name','pic_idcard','pic_certificate','status','description_status','idAccount', 'idAdmin']; // ระบุคอลัมน์ที่แก้ไขได้
     public $timestamps = false; 
 
+    public function account()
+    {
+        return $this->belongsTo(Account::class, 'idAccount');
+    }
+    
     public static function getAllChef() {
         return DB::table('Chef')->get();
     }

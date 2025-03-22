@@ -2,11 +2,13 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdminController;
-use App\Http\Controllers\CoruseController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\StudioController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ShopController;
+use App\Http\Controllers\CoruseController;
+use App\Http\Controllers\StudioRentController;
+use App\Http\Controllers\StudioManageController;
 
 
 /*
@@ -21,6 +23,7 @@ use App\Http\Controllers\ShopController;
 */
 
 //ของ neo
+
 Route::get('/nav', function () {
     return view('layouts/navbaruser');
 });
@@ -39,18 +42,28 @@ Route::get('/studio/create', [StudioController::class, 'create'])->name('studio.
 Route::post('/studio/store', [StudioController::class, 'store'])->name('studio.store');
 Route::get('/studio/mystudios/search', [StudioController::class, 'searchMyStudio'])->name('mystudio.search');
 Route::get('/studio/search', [StudioController::class, 'searchStudios'])->name('studio.search');
-
 Route::get('/studio/all', [StudioController::class, 'userindex'])->name('studio.userindex');
 
+Route::get('/studio/rent/{id}', [StudioRentController::class, 'create'])->name('studio.rent');
+Route::post('/studio/rent/{id}', [StudioRentController::class, 'store'])->name('studio.rent.store');
+
+Route::get('/studio/manage', [StudioManageController::class, 'index'])->name('studio.manage');
+Route::get('/studio/manage/approve/{id}', [StudioManageController::class, 'approve']);
+Route::get('/studio/manage/reject/{id}', [StudioManageController::class, 'reject']);
 
 Route::get('/chef', function () {
     return view('chef/navbarchef');
 });
-
-Route::get('/chef/mymenu', function () {
-    return view('chef/mymenu');
+Route::middleware(['auth'])->group(function() {
+    Route::get('/chef/mymenu', [App\Http\Controllers\ChefController::class, 'myMenu'])->name('chef.mymenu');
+    Route::get('/chef/mymenu/create', [App\Http\Controllers\ChefController::class, 'createMenu'])->name('chef.menu.create');
+    Route::post('/chef/mymenu/store', [App\Http\Controllers\ChefController::class, 'storeMenu'])->name('chef.menu.store');
+    // แก้ไขเมนู
+    Route::get('/chef/mymenu/edit/{id}', [App\Http\Controllers\ChefController::class, 'editMenu'])->name('chef.menu.edit');
+    Route::post('/chef/mymenu/update/{id}', [App\Http\Controllers\ChefController::class, 'updateMenu'])->name('chef.menu.update');
+    // ลบเมนู
+    Route::delete('/chef/mymenu/delete/{id}', [App\Http\Controllers\ChefController::class, 'deleteMenu'])->name('chef.menu.delete');
 });
-
 
 Route::get('/aa', [LoginController::class, 'hashAllPasswords']);
 
@@ -135,6 +148,7 @@ Route::middleware(['auth'])->group(function () {
             Route::post('user/chef', [UserController::class,'chef'])->name('user.chef');
             Route::post('user/shop', [UserController::class,'shop'])->name('user.shop');
             Route::post('user/studio', [UserController::class,'studio'])->name('user.studio');
+            Route::get('user/checkrole', [UserController::class,'checkrole'])->name('user.checkrole');
 
             Route::get('studio', [StudioController::class,'index'])->name('studio.index');
             Route::get('course/main', [CoruseController::class,'main'])->name('course.main');
@@ -146,7 +160,25 @@ Route::middleware(['auth'])->group(function () {
 
          //Main
 
+         //Shop
+        Route::get('/manageshop', [ShopController::class,'myShops'])->name('shop.manageshop');
 
-       
-
+        Route::get('/cart', function () {
+            return view('shop.cart');
+        });
+        Route::get('/shopfront', function () {
+            return view('shop.shopfront');
+        });
+        Route::get('/addproduct', function () {
+            return view('shop.addproduct');
+        });
+        Route::get('/orderhistory', function () {
+            return view('shop.orderhistory');
+        });
+        Route::get('/orderstatus', function () {
+            return view('shop.orderstatus');
+        });
+        Route::get('/productdetail', function () {
+            return view('shop.productdetail');
+        });
     });

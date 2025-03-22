@@ -25,8 +25,8 @@
                 <div class="swiper-button-prev prev-{{ $kitchen->idStudio_Kitchen }}"></div>
                 <div class="swiper-button-next next-{{ $kitchen->idStudio_Kitchen }}"></div>
             @endif
+            </div>
         </div>
-    </div>
 
         <!-- รายละเอียดห้องครัว -->
         <h2 class="text-lg font-semibold">รายละเอียด</h2>

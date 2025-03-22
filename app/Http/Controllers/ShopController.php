@@ -25,22 +25,20 @@ class ShopController extends Controller
     public function myShops()
     {
         $ownerId = auth()->id(); // ดึง ID เจ้าของ (ถ้าใช้ Authentication)
-        
-        $shop = ShopModel::getShop($ownerId);
-        return view('', compact('shop'));
+        $shop = ShopModel::searchShopByAccount($ownerId)->first();
+        $ShopIngredients = $shop->ingredients;
+        //dd($ShopIngredients);
+        return view('shop.manageshop', compact('shop', 'ShopIngredients'));
     }
 
-    public function getShopIngredient($id){
-        $shop = ShopModel::getShop($id);
-        $ingredients = $shop->ingredients;
-
-        return view('', compact('sjop'));
-    }
+    
 
     //test function 
     public function testShopIngredient(){
         $id = 1;
-        $shop = ShopModel::getShop($id);
+        //$shop = ShopModel::getShop($id);
+        $shop = ShopModel::searchShopByAccount($id)->first();
+
         $ingredients = $shop->ingredients;
         
         foreach($ingredients as $ingredient){

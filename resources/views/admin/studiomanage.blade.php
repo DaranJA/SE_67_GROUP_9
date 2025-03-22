@@ -55,10 +55,10 @@
                                 <td class="p-3 border">{{ $studio->idtable1 }}</td>
                                 <td class="p-3 border">{{ $studio->name }}</td>
                                 <td class="p-3 border">
-                                    <img src="{{ asset('uploads/'.$studio->pic_idcard) }}" alt="ID Card" class="h-12">
+                                    <img src="{{ asset($studio->pic_idcard) }}" alt="ID Card" class="h-12">
                                 </td>
                                 <td class="p-3 border">
-                                    <img src="{{ asset('uploads/'.$studio->pic_dbd) }}" alt="DBD Registered" class="h-12">
+                                    <img src="{{ asset($studio->pic_dbd) }}" alt="DBD Registered" class="h-12">
                                 </td>
                                 <td class="p-3 border">{{ $studio->description_status }}</td>
                                 <td class="p-3 border">

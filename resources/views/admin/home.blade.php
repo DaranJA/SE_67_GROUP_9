@@ -76,7 +76,7 @@
                                 <td class="p-3 border">{{ $user->lname }}</td>
                                 <td class="p-3 border">{{ $user->username }}</td>
                                 <td class="p-3 border">
-                                    <img src="{{ asset('uploads/'.$user->picture) }}" alt="Picture" class="h-12">
+                                    <img src="{{ asset($user->picture) }}" alt="Picture" class="h-12">
                                 </td>
                                 <td class="p-3 border">{{ $user->description }}</td>
                                 <!-- <td class="p-3 border">
