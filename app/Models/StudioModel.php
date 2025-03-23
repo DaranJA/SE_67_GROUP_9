@@ -9,7 +9,7 @@ class StudioModel extends Model
     protected $primaryKey = 'idtable1';
     public $timestamps = false;
 
-    protected $fillable = ['name', 'pic_idcard', 'pic_dbd', 'status', 'description_status', 'idAccount', 'idAdmin'];
+    protected $fillable = ['name', 'pic_idcard', 'pic_dbd', 'status', 'description_status', 'idAccount', 'idAdmin' ,'timeRequest'];
 
     public function equipments()
     {
