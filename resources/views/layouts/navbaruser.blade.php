@@ -46,6 +46,17 @@
 
             <div x-show="open" @click.away="open = false"
                 class="absolute right-0 mt-2 w-48 bg-white text-black rounded-lg shadow-lg border border-gray-300 overflow-hidden z-50">
+                <!-- เพิ่ม user role เสมอ -->
+                @if(session('role') !== 'user')
+                <form method="POST" action="{{ route('login.changerole') }}">
+                    @csrf
+                    <input type="hidden" name="role" value="user">
+                    <button type="submit" class="block w-full text-left px-4 py-2 hover:bg-gray-200 transition-all">
+                        user
+                    </button>
+                </form>
+                @endif
+                
                 @foreach(session('user_roles', []) as $role)
                 <form method="POST" action="{{ route('login.changerole') }}">
                     @csrf
@@ -73,10 +84,13 @@
         <div x-show="sidebarOpen" x-transition
             class="fixed inset-y-0 left-0 w-64 bg-red-800 text-white p-4 space-y-3 z-40 shadow-xl transform transition-transform duration-300"
             :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'">
-            
+            <br>
+            <br>
             <!-- เมนูหลัก -->
-            <a href="{{ route('course.main') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all">📚 คอร์สเรียน</a>
-            <a href="{{ route('shop.main') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all">🛍️ ร้านค้า</a>
+            @if(trim(session('role')) === 'user' || trim(session('role')) === 'chef')
+                <a href="{{ url('allcourse') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all">📚 คอร์สเรียนทั้งหมด</a>
+            @endif
+                <a href="{{ route('shop.main') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all">🛍️ ร้านค้า</a>
 
             <!-- Dropdown สมัครบทบาท -->
             <div x-data="{ open: false }" class="relative">

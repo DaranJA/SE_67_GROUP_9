@@ -21,6 +21,12 @@ class ChefModel extends Model
     public function bookings() {
         return $this->hasMany(BookStudioModel::class, 'idChef');
     }
+
+    public function courses()
+    {
+        return $this->hasMany(CourseModel::class, 'idChef', 'idChef');
+    }
+
     public static function getAllChef() {
         return DB::table('Chef')->get();
     }

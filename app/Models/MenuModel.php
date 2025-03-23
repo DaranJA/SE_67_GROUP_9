@@ -5,12 +5,24 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class MenuModel extends Model
-{
+{   
+    use HasFactory;
     protected $table = 'Menu';
     protected $primaryKey = 'idMenu';
     public $timestamps = false;
 
     protected $fillable = ['name', 'description', 'picture', 'idChef'];
+
+    public function chef()
+    {
+        return $this->belongsTo(ChefModel::class, 'idChef', 'idChef');
+    }
+
+    // ความสัมพันธ์กับ Course_Menu
+    public function courseMenus()
+    {
+        return $this->hasMany(CourseMenuModel::class, 'idMenu', 'idMenu');
+    }
 
     public static function getAll() {
         return DB::table('Menu')->get();
