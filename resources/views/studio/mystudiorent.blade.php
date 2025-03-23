@@ -85,12 +85,12 @@
                                         'pending' => '⏳ รอการอนุมัติ',
                                         'awaiting_confirmation' => '📝 รอผู้เช่ายืนยัน',
                                         'confirmed' => '✅ ยืนยันแล้ว',
-                                        'declined' => '❌ ถูกปฏิเสธ',
+                                        'declined' => $booking->description_status === "ยกเลิกการจอง" ? '❌ ยกเลิกการจอง' : '❌ ถูกปฏิเสธ',
                                         'complete' => '✅ ชำระเงินแล้ว'
                                     ];
                                 @endphp
                                 {{ $statusMap[$booking->status] ?? ucfirst($booking->status) }}
-                                @if ($booking->status == 'declined' && $booking->description_status)
+                                @if ($booking->status == 'declined' && $booking->description_status && $booking->description_status !== "ยกเลิกการจอง")
                                     <div class="text-sm text-red-600 mt-1">
                                         เหตุผล: {{ $booking->description_status }}
                                     </div>
@@ -136,8 +136,43 @@
     </div>
 </div>
 
+<!-- เพิ่ม Modal สำหรับยืนยันการชำระเงิน -->
+<div id="confirm-payment-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white p-6 rounded-lg shadow-lg w-96 text-center">
+        <h3 class="text-xl font-bold mb-4">ยืนยันการชำระเงิน</h3>
+        <p class="mb-6">คุณยืนยันการชำระเงินใช่หรือไม่?</p>
+        <div class="flex justify-center space-x-4">
+            <button onclick="closeConfirmPaymentModal()" class="bg-gray-500 text-white px-4 py-2 rounded-lg">ยกเลิก</button>
+            <button onclick="processPayment()" class="bg-green-500 text-white px-4 py-2 rounded-lg">ยืนยัน</button>
+        </div>
+    </div>
+</div>
+
+<!-- เพิ่ม Modal สำหรับแสดงผลการชำระเงิน -->
+<div id="notification-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white p-6 rounded-lg shadow-lg w-96 text-center">
+        <p id="notification-message" class="text-xl mb-6"></p>
+        <button onclick="closeNotificationModal()" class="bg-green-500 text-white px-6 py-2 rounded-lg hover:bg-green-600 transition">
+            ตกลง
+        </button>
+    </div>
+</div>
+
+<!-- เพิ่ม Modal สำหรับยืนยันการยกเลิกการจอง -->
+<div id="confirm-cancel-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white p-6 rounded-lg shadow-lg w-96 text-center">
+        <h3 class="text-xl font-bold mb-4">ยืนยันการยกเลิกการจอง</h3>
+        <p class="mb-6">คุณต้องการยกเลิกการจองนี้หรือไม่?</p>
+        <div class="flex justify-center space-x-4">
+            <button onclick="closeConfirmCancelModal()" class="bg-gray-500 text-white px-4 py-2 rounded-lg">ยกเลิก</button>
+            <button onclick="processCancelBooking()" class="bg-red-500 text-white px-4 py-2 rounded-lg">ยืนยัน</button>
+        </div>
+    </div>
+</div>
+
 <script>
     let currentBookingId = null;
+    let currentCancelBookingId = null;
 
     // ฟังก์ชันแสดงหน้าต่างสรุปข้อมูลการชำระเงิน
     function showPaymentSummary(bookingId, studioName, roomName, date, time, amount) {
@@ -158,51 +193,92 @@
 
     // ฟังก์ชันยืนยันการชำระเงิน
     function confirmPayment() {
-        if (confirm("คุณยืนยันการชำระเงินใช่หรือไม่?")) {
-            fetch(`/studio/payment/complete/${currentBookingId}`, {
-                method: "POST",
-                headers: {
-                    "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').getAttribute("content"),
-                    "Content-Type": "application/json"
-                }
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    alert("✅ การชำระเงินสำเร็จแล้ว");
+        document.getElementById('confirm-payment-modal').classList.remove('hidden');
+    }
+
+    // ฟังก์ชันปิด Modal ยืนยันการชำระเงิน
+    function closeConfirmPaymentModal() {
+        document.getElementById('confirm-payment-modal').classList.add('hidden');
+    }
+
+    // ฟังก์ชันแสดง Modal แจ้งเตือน
+    function showNotification(message) {
+        document.getElementById('notification-message').textContent = message;
+        document.getElementById('notification-modal').classList.remove('hidden');
+    }
+
+    // ฟังก์ชันปิด Modal แจ้งเตือน
+    function closeNotificationModal() {
+        document.getElementById('notification-modal').classList.add('hidden');
+    }
+
+    // ฟังก์ชันประมวลผลการชำระเงิน
+    function processPayment() {
+        fetch(`/studio/payment/complete/${currentBookingId}`, {
+            method: "POST",
+            headers: {
+                "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').getAttribute("content"),
+                "Content-Type": "application/json"
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showNotification("✅ การชำระเงินสำเร็จแล้ว");
+                setTimeout(() => {
                     location.reload();
-                } else {
-                    alert("⚠️ ไม่สามารถชำระเงินได้: " + (data.message || "เกิดข้อผิดพลาด"));
-                }
-            })
-            .catch(error => {
-                console.error("❌ Error:", error);
-                alert("ไม่สามารถชำระเงินได้");
-            });
-        }
+                }, 2000);
+            } else {
+                showNotification("⚠️ ไม่สามารถชำระเงินได้: " + (data.message || "เกิดข้อผิดพลาด"));
+            }
+        })
+        .catch(error => {
+            console.error("❌ Error:", error);
+            showNotification("ไม่สามารถชำระเงินได้");
+        });
+        
+        closeConfirmPaymentModal();
     }
 
     // ฟังก์ชันยกเลิกการจอง
     function cancelBooking(bookingId) {
-        if (confirm("คุณต้องการยกเลิกการจองนี้หรือไม่?")) {
-            fetch(`/studio/manage/reject/${bookingId}`, {
-                method: "POST",
-                headers: {
-                    "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').getAttribute("content"),
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({ reason: "ยกเลิกการจอง" })
-            })
-            .then(response => response.json())
-            .then(data => {
-                alert("การจองถูกยกเลิกแล้ว");
-                location.reload();
-            })
-            .catch(error => {
-                console.error("❌ Error:", error);
-                alert("ไม่สามารถยกเลิกการจองได้");
-            });
-        }
+        currentCancelBookingId = bookingId;
+        document.getElementById('confirm-cancel-modal').classList.remove('hidden');
+    }
+
+    // ฟังก์ชันปิด Modal ยืนยันการยกเลิก
+    function closeConfirmCancelModal() {
+        document.getElementById('confirm-cancel-modal').classList.add('hidden');
+        currentCancelBookingId = null;
+    }
+
+    // ฟังก์ชันประมวลผลการยกเลิกการจอง
+    function processCancelBooking() {
+        fetch(`/studio/manage/reject/${currentCancelBookingId}`, {
+            method: "POST",
+            headers: {
+                "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').getAttribute("content"),
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ reason: "ยกเลิกการจอง" })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showNotification("✅ การจองถูกยกเลิกแล้ว");
+                setTimeout(() => {
+                    location.reload();
+                }, 2000);
+            } else {
+                showNotification("⚠️ ไม่สามารถยกเลิกการจองได้: " + (data.message || "เกิดข้อผิดพลาด"));
+            }
+        })
+        .catch(error => {
+            console.error("❌ Error:", error);
+            showNotification("ไม่สามารถยกเลิกการจองได้");
+        });
+        
+        closeConfirmCancelModal();
     }
 </script>
 

@@ -166,11 +166,11 @@
                     window.location.href = "{{ route('studio.search') }}?q=" + encodeURIComponent(query);
                 }
             } else if (userRole === 'chef') {
-                if (currentUrl.includes('/chef/booking')) {
+                if (currentUrl.includes('/studio/mybooking')) {
                     let searchParams = new URLSearchParams();
                     if (currentStatus) searchParams.append('status', currentStatus);
                     searchParams.append('search', query);
-                    window.location.href = "{{ route('chef.booking') }}?" + searchParams.toString();
+                    window.location.href = "/studio/mybooking?" + searchParams.toString();
                 } else {
                     window.location.href = "{{ route('studio.search') }}?q=" + encodeURIComponent(query);
                 }

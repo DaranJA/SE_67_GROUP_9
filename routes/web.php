@@ -48,6 +48,7 @@ Route::get('/studio/rent/{id}', [StudioRentController::class, 'create'])->name('
 Route::post('/studio/rent/{id}', [StudioRentController::class, 'store'])->name('studio.rent.store');
 Route::get('/studio/manage', [StudioManageController::class, 'index'])->name('studio.manage');
 Route::get('/studio/manage/approve/{id}', [StudioManageController::class, 'approve']);
+Route::post('/studio/manage/decline/{id}', [StudioManageController::class, 'reject'])->name('studio.manage.decline');
 Route::post('/studio/manage/reject/{id}', [StudioManageController::class, 'reject'])->name('studio.reject');
 
 Route::get('/studio/mybooking', [StudioManageController::class, 'chefbookingindex'])->name('chef.booking');
