@@ -22,7 +22,7 @@
                     <p>วันที่สั่งซื้อ: 25/01/2568 15:30:35</p>
                     <p>สถานะ: จัดส่งแล้ว</p>
                 </div>
-                <span class="text-gray-600 text-xl">&#x25B6;</span>
+                <!-- <span class="text-gray-600 text-xl">&#x25B6;</span> -->
             </div>
             
             <div class="flex justify-between items-center bg-gray-300 p-4 rounded-lg shadow">
@@ -34,7 +34,7 @@
                     <p>วันที่สั่งซื้อ: 04/02/2568 12:24:19</p>
                     <p>สถานะ: รอสินค้า</p>
                 </div>
-                <span class="text-gray-600 text-xl">&#x25B6;</span>
+                <!-- <span class="text-gray-600 text-xl">&#x25B6;</span> -->
             </div>
         </div>
     </div>
