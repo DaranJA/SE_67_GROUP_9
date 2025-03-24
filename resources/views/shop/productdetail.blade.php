@@ -24,15 +24,18 @@
             <div class="flex-1 space-y-4">
                 <div>
                     <label class="font-semibold text-gray-700">ชื่อวัตถุดิบ</label>
-                    <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring focus:ring-blue-300" value="หอม">
+                    <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring focus:ring-blue-300" value="{{ $productDetail->ingredients->first()->ingredient_name }}">
                 </div>
                 <div>
                     <label class="font-semibold text-gray-700">น้ำหนัก</label>
                     <div class="flex items-center gap-2">
                         <input type="number" id="weightInput" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring focus:ring-blue-300" value="300">
                         <select id="unitSelect" class="px-3 py-2 border border-gray-300 rounded-md bg-white shadow-sm focus:ring focus:ring-blue-300 transition" onchange="convertWeight()">
-                            <option value="g">กรัม</option>
-                            <option value="kg">กิโลกรัม</option>
+                            <option value="กรัม">กรัม</option>
+                            <option value="กิโลกรัม">กิโลกรัม</option>
+                            <option value="มิลลิลิตร">มิลลิลิตร</option>
+                            <option value="ลิตร">ลิตร</option>
+                            <option value="ชิ้น">ชิ้น</option>
                         </select>
                     </div>
                 </div>
@@ -78,7 +81,7 @@
             let weight = parseFloat(weightInput.value);
             if (isNaN(weight)) return;
 
-            if (unitSelect.value === "kg") {
+            if (unitSelect.value === "กิโลกรัม") {
                 weightInput.value = (weight / 1000).toFixed(3);
             } else {
                 weightInput.value = (weight * 1000).toFixed(0);

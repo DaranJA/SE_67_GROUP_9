@@ -23,6 +23,7 @@ class ShopModel extends Model
         return self::find($id);
     }
 
+    
     public static function storeShop($data){
         return self::create($data);
     }
@@ -64,6 +65,12 @@ class ShopModel extends Model
     public function ingredients(): BelongsToMany
     {
         return $this->belongsToMany(IngredientModel::class, 'Shop_Ingredient', 'idShop', 'idIngredeint')
-                    ->withPivot('picture','weightperunit','unitname','priceperunit','count');
+                    ->withPivot('idShop_Ingredient', 'picture','weightperunit','unitname','priceperunit','count');
     }
+
+    public function accounts()
+    {
+        return $this->belongsTo(Account::class, 'idAccount', 'idAccount');
+    }
+
 }

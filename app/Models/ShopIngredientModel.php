@@ -14,5 +14,4 @@ class ShopIngredientModel extends Model
     public $timestamps = false; 
     
 
-
 }

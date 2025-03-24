@@ -165,33 +165,32 @@ Route::middleware(['auth'])->group(function () {
 
             Route::get('studio', [StudioController::class,'index'])->name('studio.index');
             Route::get('course/main', [CoruseController::class,'main'])->name('course.main');
+
+            
+            
+            
+            
+            
+            
+            //Main
+            
+            //Shop
             Route::get('shop/main', [ShopController::class,'main'])->name('shop.main');
+            Route::get('manageshop', [ShopController::class,'myShops'])->name('shop.manageshop');
+            Route::get('shopfrontMain/{id}', [ShopController::class,'selectShopFirstPage'])->name('shop.shopfrontMain');
+            Route::get('shopfrontProduct/{id}', [ShopController::class,'selectShopProduct'])->name('shop.shopfrontProduct');
+            Route::get('productdetail/{idShop}/{idProduct}', [ShopController::class,'editProduct'])->name('shop.editProduct');
 
-
-
-
-
-         //Main
-
-         //Shop
-        Route::get('/manageshop', [ShopController::class,'myShops'])->name('shop.manageshop');
-
-        Route::get('/cart', function () {
-            return view('shop.cart');
-        });
-        Route::get('/shopfront', function () {
-            return view('shop.shopfront');
-        });
-        Route::get('/addproduct', function () {
-            return view('shop.addproduct');
-        });
-        Route::get('/orderhistory', function () {
-            return view('shop.orderhistory');
-        });
-        Route::get('/orderstatus', function () {
-            return view('shop.orderstatus');
-        });
-        Route::get('/productdetail', function () {
-            return view('shop.productdetail');
-        });
+            Route::get('/cart', function () {
+                return view('shop.cart');
+            });
+            Route::get('/addproduct', function () {
+                return view('shop.addproduct');
+            });
+            Route::get('/orderhistory', function () {
+                return view('shop.orderhistory');
+            });
+            Route::get('/orderstatus', function () {
+                return view('shop.orderstatus');
+            });
     });

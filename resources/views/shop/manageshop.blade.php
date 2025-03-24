@@ -19,8 +19,8 @@
         <div class="flex gap-8 mt-8 h-[calc(100vh-150px)]">
             <!-- เมนูร้านค้า -->
             <div class="w-1/5 bg-gray-100 p-6 rounded-lg shadow-md flex flex-col items-center">
-                <img src="/images/store_logo.png" alt="โลโก้ร้าน" class="w-28 h-28 object-cover rounded-full border-4 border-gray-300 shadow">
-                <h2 class="font-bold text-xl text-gray-700 mt-2">ร้านได้กุ๊กๆ</h2>
+                <img src="{{ asset($shop->logo) }}" alt="โลโก้ร้าน" class="w-28 h-28 object-cover rounded-full border-4 border-gray-300 shadow">
+                <h2 class="font-bold text-xl text-gray-700 mt-2">{{ $shop->name }}</h2>
 
                 <button class="mt-4 w-full bg-blue-600 text-white font-semibold px-6 py-3 rounded-full shadow-md hover:bg-blue-500 transition"
                         onclick="location.href='/addproduct'">
@@ -42,46 +42,25 @@
             <div class="w-4/5 bg-gray-100 p-6 rounded-lg shadow-md overflow-y-auto h-full">
                 <h3 class="text-2xl font-bold text-gray-700 mb-4">📋 รายการสินค้า</h3>
 
-                <div class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                    <!-- Template ของสินค้า (แสดงผลแบบ Grid) -->
-                    <div class="flex items-center bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition">
-                        <img src="/images/garlic.png" alt="กระเทียม" class="w-20 h-20 object-cover rounded-lg border border-gray-300 shadow-sm">
-                        <div class="ml-4 flex-1">
-                            <p class="font-bold text-gray-700">ชื่อวัตถุดิบ: หอม 300 ก.</p>
-                            <p class="text-gray-600">💰 ราคา: 20 บาท</p>
-                            <p class="text-gray-600">📦 คงเหลือ: 9 กก.</p>
+                <div class="flex flex-col gap-4">
+                    <!-- Template ของสินค้า (แนวนอนเรียงลงล่าง) -->
+                    @foreach ($ShopIngredients as $ingredients)
+                        <div class="flex items-center bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition">
+                            <img src="{{ asset($ingredients->pivot->picture) }}" alt="picture" class="w-20 h-20 object-cover rounded-lg border border-gray-300 shadow-sm">
+                            <div class="ml-4 flex-1">
+                                <p class="font-bold text-gray-700">ชื่อวัตถุดิบ: {{ $ingredients->name }} {{ $ingredients->pivot->weightperunit }} {{ $ingredients->pivot->unitname }}</p>
+                                <p class="text-gray-600">💰 ราคา: {{ $ingredients->pivot->priceperunit }} บาท</p>
+                                <p class="text-gray-600">📦 คงเหลือ: {{ $ingredients->pivot->count }} หน่วย</p>
+                            </div>
+                            <button class="text-gray-500 hover:text-black text-2xl" onclick="window.location.href='/productdetail/{{ $shop->idShop }}/{{ $ingredients->pivot->idShop_Ingredient}}';">✏️</button>
                         </div>
-                        <button class="text-gray-500 hover:text-black text-2xl" onclick="location.href='/productdetail'">✏️</button>
-                    </div>
+                    @endforeach
 
-                    <div class="flex items-center bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition">
-                        <img src="/images/pork.png" alt="หมูบด" class="w-20 h-20 object-cover rounded-lg border border-gray-300 shadow-sm">
-                        <div class="ml-4 flex-1">
-                            <p class="font-bold text-gray-700">ชื่อวัตถุดิบ: สันนอกหมู 1 กก.</p>
-                            <p class="text-gray-600">💰 ราคา: 136 บาท</p>
-                            <p class="text-gray-600">📦 คงเหลือ: 10 กก.</p>
-                        </div>
-                        <button class="text-gray-500 hover:text-black text-2xl">✏️</button>
-                    </div>
-
-                    <div class="flex items-center bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition">
-                        <img src="/images/beef.png" alt="เนื้อวัว" class="w-20 h-20 object-cover rounded-lg border border-gray-300 shadow-sm">
-                        <div class="ml-4 flex-1">
-                            <p class="font-bold text-gray-700">ชื่อวัตถุดิบ: เนื้อสันคอวัว 500 ก.</p>
-                            <p class="text-gray-600">💰 ราคา: 145 บาท</p>
-                            <p class="text-gray-600">📦 คงเหลือ: 10 กก.</p>
-                        </div>
-                        <button class="text-gray-500 hover:text-black text-2xl">✏️</button>
-                    </div>
-
-                    <div class="flex items-center bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition">
-                        <img src="/images/cabbage.png" alt="ผักกาดขาว" class="w-20 h-20 object-cover rounded-lg border border-gray-300 shadow-sm">
-                        <div class="ml-4 flex-1">
-                            <p class="font-bold text-gray-700">ชื่อวัตถุดิบ: ผักกาดขาว 1 กก.</p>
-                            <p class="text-gray-600">💰 ราคา: 40 บาท</p>
-                            <p class="text-gray-600">📦 คงเหลือ: 5 กก.</p>
-                        </div>
-                        <button class="text-gray-500 hover:text-black text-2xl">✏️</button>
+                    
+                    
+                    <!-- ปุ่มแบ่งหน้า -->
+                    <div>
+                        {{ $ShopIngredients->links() }}
                     </div>
                 </div>
             </div>
