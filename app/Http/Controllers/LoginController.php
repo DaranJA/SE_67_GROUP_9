@@ -71,7 +71,7 @@ class LoginController  extends Controller
                 return response()->json([
                     'status' => 'success',
                     'message' => 'Authenticated',
-                    'redirect' => url('/user/maincourse')
+                    'redirect' => url('course/all')
                 ]);
             }
     }
@@ -111,12 +111,17 @@ class LoginController  extends Controller
             if ($chefId) {
                 Session::put('idChef', $chefId);
             } else {
-                return redirect('/user/maincourse')->with('error', 'ไม่พบข้อมูลเชฟ กรุณาติดต่อผู้ดูแลระบบ');
+                return redirect('/course/all')->with('error', 'ไม่พบข้อมูลเชฟ กรุณาติดต่อผู้ดูแลระบบ');
             }
         }
 
-        // Redirect ไปหน้า main/course
-        return redirect('/user/maincourse');
+        // ถ้าเป็น studio ให้ไปหน้า /studio
+        if ($role === 'studio') {
+            return redirect('/studio');
+        }
+
+        // Redirect ไปหน้า main/course สำหรับ role อื่นๆ
+        return redirect('/course/all');
     }
 
     

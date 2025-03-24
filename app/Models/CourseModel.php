@@ -1,6 +1,7 @@
 <?php
 namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class CourseModel extends Model
 {
@@ -26,6 +27,11 @@ class CourseModel extends Model
     public function students()
     {
         return $this->hasMany(CourseStudentModel::class, 'idCourse', 'idCourse');
+    }
+
+    public function dateCourses()
+    {
+        return $this->hasMany(DateCourse::class, 'idCourse');
     }
     
     public function getAllCourses() {
