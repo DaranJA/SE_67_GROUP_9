@@ -165,6 +165,18 @@ Route::middleware(['auth'])->group(function () {
 
             Route::get('studio', [StudioController::class,'index'])->name('studio.index');
             Route::get('course/main', [CoruseController::class,'main'])->name('course.main');
+            Route::get('shop/main', [ShopController::class,'main'])->name('shop.main');
+            Route::get('user/address', [UserController::class,'address'])->name('user.address');
+            Route::post('user/address', [UserController::class,'add_address'])->name('user.add_address');
+
+
+
+
+
+         //Main
+
+         //Shop
+        Route::get('/manageshop', [ShopController::class,'myShops'])->name('shop.manageshop');
 
             
             

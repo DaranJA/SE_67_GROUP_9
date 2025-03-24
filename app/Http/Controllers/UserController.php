@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
+use Carbon\Carbon;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
@@ -28,6 +29,36 @@ class UserController extends Controller
         }
         
     }
+    public function  address()
+    {
+        return view('user.address');
+    }
+
+    public function  add_address(Request $request)
+    {
+        try {
+            $validatedData = $request->validate([
+                'location' => 'required|string|max:255',
+                'name' => 'required|string|max:255',
+                'phonenumber' => 'nullable|string|max:20',
+            ]);
+    
+            $user = Auth::user();
+    
+        } catch (ValidationException $e) {
+            dd($e->errors()); // แสดง error message ของ validation
+        }
+
+        DB::table('Location')->insert([
+            'idAccount' => $user->idAccount,
+            'location' => $request->location,
+            'name' => $request->name,
+            'phonenumber' => $request->phone,
+        ]);
+        return redirect()->back()->with('success', 'ที่อยู่ใหม่ถูกเพิ่มเรียบร้อย');
+    }
+
+   
 
     public function editProfile(Request $request)
     {
@@ -357,14 +388,17 @@ class UserController extends Controller
     }
 
     $accountId = DB::table('Account')->where('fname', $request->first_name)->value('idAccount');
-
+    $timeRequest = Carbon::now('Asia/Bangkok');
     // บันทึกข้อมูลลงในฐานข้อมูล
-    ChefModel::create([
-        'name' => $request->chef_name,
-        'pic_idcard' => $id_card,
-        'pic_certificate' => $education_cert,
-        'idAccount' => $accountId,
-        'status' => "pending"
+    DB::insert("INSERT INTO Chef (name, pic_idcard, pic_certificate, idAccount, status , timeRequest) 
+    VALUES (?, ?, ?, ?, ?,?)", 
+    [
+        $request->chef_name,         // ชื่อเชฟจาก request
+        $id_card,                    // รหัสบัตรประชาชน
+        $education_cert,             // ใบรับรองการศึกษา
+        $accountId,                  // ไอดีของบัญชี
+        'pending'         ,           // สถานะของเชฟ
+        $timeRequest
     ]);
 
     return redirect()->route('course.main')->with('success', 'ส่งคำขอเรียบร้อยแล้ว!');
@@ -411,18 +445,22 @@ class UserController extends Controller
             $logo = 'storage/uploads/logo/' . $filename; // อัปเดต path ใหม่
         }
 
-
+        $timeRequest = Carbon::now('Asia/Bangkok');
         $accountId = DB::table('Account')->where('fname',  $request->first_name)->value('idAccount');
 
         // บันทึกข้อมูลลงในฐานข้อมูล
-        ShopModel::create([
-            'name' => $request->shop_name,
-            'pic_idcard' => $id_card,
-            'pic_dbd' => $education_cert,
-            'logo' => $logo,
-            'idAccount' =>  $accountId,
-            'status' => "pending"
+        DB::insert("INSERT INTO Shop (name, pic_idcard, pic_dbd, logo, idAccount, status, timeRequest) 
+        VALUES (?, ?, ?, ?, ?, ?,?)", 
+        [
+            $request->shop_name,  // ชื่อร้านจาก request
+            $id_card,              // รหัสบัตรประชาชน
+            $education_cert,       // ใบรับรองการศึกษา
+            $logo,                 // โลโก้ของร้าน
+            $accountId,            // ไอดีของบัญชี
+            'pending'    ,          // สถานะร้านที่กำหนด
+            $timeRequest
         ]);
+
 
         return redirect()->route('course.main')->with('success', 'ส่งคำขอเรียบร้อยแล้ว!');
 
@@ -458,15 +496,19 @@ class UserController extends Controller
             $logo = 'storage/uploads/dbd/' . $filename; // อัปเดต path ใหม่
         }
         $accountId = DB::table('Account')->where('fname',  $request->first_name)->value('idAccount');
-
-        // บันทึกข้อมูลลงในฐานข้อมูล
-        StudioModel::create([
-            'name' => $request->studio_name,
-            'pic_idcard' => $id_card,
-            'pic_dbd' => $logo,
-            'idAccount' =>  $accountId,
-            'status' => "pending"
-        ]);
+       
+        $timeRequest = Carbon::now('Asia/Bangkok');
+        
+        DB::insert("INSERT INTO Studio (name, pic_idcard, pic_dbd, idAccount, status, timeRequest) 
+            VALUES (?, ?, ?, ?, ?, ?)", 
+            [
+                $request->studio_name,  // ค่าจากฟอร์ม studio_name
+                $id_card,                // ค่าของ id_card
+                $logo,                   // ค่าของ logo
+                $accountId,              // ค่าของ accountId
+                'pending',               // ค่า status ที่กำหนด
+                $timeRequest    // เวลาที่จะเก็บใน timeRequest
+            ]);
 
         return redirect()->route('course.main')->with('success', 'ส่งคำขอเรียบร้อยแล้ว!');
 

@@ -7,21 +7,14 @@
     <title>@yield('title')</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
-    <!-- Swiper CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css"/>
     <script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
 </head>
 
-<style>
-    .font{
-        font-size: 29px;
-    }
-</style>
-
 <body class="bg-gray-100" x-data="{ sidebarOpen: false }">
     
     <!-- 🔥 Navbar -->
-    <div class="bg-red-900 text-white fixed top-0 left-0 right-0 p-4 flex justify-between items-center z-50 shadow-lg">
+    <div class="bg-red-900 text-white fixed top-0 left-0 right-0 p-4 flex justify-between items-center z-50 space-x-4">
         
         <!-- 📌 ปุ่มเปิด Sidebar -->
         <button @click="sidebarOpen = !sidebarOpen" class="text-white text-2xl px-3 py-1 rounded-lg hover:bg-red-800">
@@ -33,29 +26,31 @@
             <input 
                 type="text" 
                 placeholder="🔍︎ ค้นหา..." 
-                class="px-4 py-2 rounded-full text-black w-1/2 shadow-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-red-500"
-                onkeydown="if(event.key === 'Enter') searchFunction()">
+                class="px-4 py-2 rounded-full text-black w-1/2 shadow-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-red-500">
         </div>
 
         <!-- 🔽 Dropdown บทบาท -->
-        <div class="relative" x-data="{ open: false, selectedRole: '{{ session('role', 'เลือกบทบาท') }}' }">
-            <button @click="open = !open" 
-                class="bg-gray-300 text-black px-4 py-2 rounded-lg flex items-center space-x-2 shadow-md hover:bg-gray-400 transition-all">
-                <span x-text="selectedRole"></span> ▼
+        <div class="relative" x-data="{ open: false, selectedRole: '{{ session('role', 'เลือกบทบาท') }}', roleCount: {{ count(session('user_roles', [])) }} }">
+            <button @click="roleCount > 1 ? open = !open : null"
+                    :disabled="roleCount === 1"
+                    class="bg-gray-300 text-black px-4 py-2 rounded-lg flex items-center space-x-2 shadow-md hover:bg-gray-400 transition-all cursor-pointer"
+                    :class="{ 'cursor-not-allowed': roleCount === 1 }">
+                <span x-text="selectedRole"></span>
+                <span x-show="roleCount > 1" class="ml-2">▼</span>
             </button>
-
+        
             <div x-show="open" @click.away="open = false"
-                class="absolute right-0 mt-2 w-48 bg-white text-black rounded-lg shadow-lg border border-gray-300 overflow-hidden z-50">
+                 class="absolute right-0 mt-2 w-48 bg-white text-black rounded-lg shadow-lg border border-gray-300 overflow-hidden z-50">
                 @foreach(session('user_roles', []) as $role)
-                <form method="POST" action="{{ route('login.changerole') }}">
-                    @csrf
-                    @if($role != session('role'))
-                    <input type="hidden" name="role" value="{{ $role }}">
-                    <button type="submit" class="block w-full text-left px-4 py-2 hover:bg-gray-200 transition-all">
-                        {{ $role }}
-                    </button>
-                    @endif
-                </form>
+                    <form method="POST" action="{{ route('login.changerole') }}">
+                        @csrf
+                        @if($role != session('role'))
+                            <input type="hidden" name="role" value="{{ $role }}">
+                            <button type="submit" class="block w-full text-left px-4 py-2 hover:bg-gray-200 transition-all">
+                                {{ $role }}
+                            </button>
+                        @endif
+                    </form>
                 @endforeach
             </div>
         </div>
@@ -68,10 +63,10 @@
         </a>
     </div>
     
-    <div class="flex pt-16">
+    <div class="flex pt-20"> <!-- Increase top padding to give space for the navbar -->
         <!-- 🌟 Sidebar -->
         <div x-show="sidebarOpen" x-transition style="margin-top: 3.5%"
-            class="fixed inset-y-0 left-0 w-64 bg-red-800 text-white p-4 space-y-3 z-40 shadow-xl transform transition-transform duration-300"
+            class="fixed inset-y-0 left-0 w-64 bg-red-800 text-white p-6 space-y-3 z-40 shadow-xl transform transition-transform duration-300"
             :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'">
             
             <!-- เมนูหลัก -->
@@ -106,28 +101,6 @@
                     @endif
                 </div>
             </div>
-            
-
-            <!-- เมนูเพิ่มเติมสำหรับ Chef/Studio -->
-        @if(trim(session('role')) === 'chef' || trim(session('role')) === 'studio')
-            @php
-                $userRole = session('role'); // ดึงบทบาทจาก Session
-            @endphp
-
-            @if($userRole === 'studio')
-                <a href="{{ url('/studio') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all"">🏢 สตูดิโอ</a>
-                <a href="{{ route('studio.manage') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all"">📅 การเช่าสตูดิโอ</a>
-            @else
-                <a href="{{ route('studio.userindex') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all"">🏢 สตูดิโอ</a>
-                <a href="{{ route('chef.booking') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all"">📅 การเช่าสตูดิโอ</a>
-            @endif
-            
-            @if($userRole === 'chef')
-                <a href="#" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all"">สร้างคอร์ส</a>
-                <a href="{{ route('chef.mymenu') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all"">🍽 เมนูของฉัน</a>
-            @endif
-            
-        @endif
 
             <!-- ปุ่มออกจากระบบ -->
             <a href="{{ route('login.logout') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all">🚪 ออกจากระบบ</a>
@@ -138,6 +111,7 @@
             @yield('content')
         </div>
     </div>
+
 </body>
 
 <script>
@@ -147,33 +121,22 @@
             let currentUrl = window.location.href;
             let userRole = '{{ session('role') }}';
             
-            // ดึงสถานะปัจจุบันจาก URL
             let currentStatus = '';
             if (currentUrl.includes('status=')) {
                 currentStatus = currentUrl.split('status=')[1].split('&')[0];
             }
             
-            // ตรวจสอบบทบาทและหน้าที่ปัจจุบัน
             if (userRole === 'studio') {
                 if (currentUrl.includes('/studio/manage')) {
                     let searchParams = new URLSearchParams();
                     if (currentStatus) searchParams.append('status', currentStatus);
                     searchParams.append('search', query);
                     window.location.href = "{{ route('studio.manage') }}?" + searchParams.toString();
-                } else if (currentUrl.includes('/studio/mystudios')) {
-                    window.location.href = "{{ route('mystudio.search') }}?q=" + encodeURIComponent(query);
                 } else {
                     window.location.href = "{{ route('studio.search') }}?q=" + encodeURIComponent(query);
                 }
             } else if (userRole === 'chef') {
-                if (currentUrl.includes('/chef/booking')) {
-                    let searchParams = new URLSearchParams();
-                    if (currentStatus) searchParams.append('status', currentStatus);
-                    searchParams.append('search', query);
-                    window.location.href = "{{ route('chef.booking') }}?" + searchParams.toString();
-                } else {
-                    window.location.href = "{{ route('studio.search') }}?q=" + encodeURIComponent(query);
-                }
+                window.location.href = "{{ route('chef.booking') }}?" + query;
             } else {
                 window.location.href = "{{ route('studio.search') }}?q=" + encodeURIComponent(query);
             }
