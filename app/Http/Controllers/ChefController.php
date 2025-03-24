@@ -151,4 +151,9 @@ class ChefController extends Controller
         MenuModel::remove($id);
         return redirect()->route('chef.mymenu')->with('success', 'ลบเมนูเรียบร้อย');
     }
+
+    public function createCourse()
+    {
+        return view('chef.createCourse');
+    }
 }

@@ -8,7 +8,7 @@ class CourseModel extends Model
 
     protected $table = 'Course';
     protected $primaryKey = 'idCourse';
-    protected $fillable = ['price', 'dataclose', 'maxpeople', 'idChef'];
+    protected $fillable = ['price', 'dataclose', 'maxpeople', 'idChef' ,'name'];
 
     // ความสัมพันธ์กับ Chef
     public function chef()

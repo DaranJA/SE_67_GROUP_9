@@ -70,4 +70,24 @@ class ChefModel extends Model
     public static function remove($id) {
         return DB::table('Chef')->where('idChef', $id)->delete();
     }
+
+    public function chef()
+    {
+        return $this->hasOne(Chef::class, 'idAccount', 'idAccount');
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'idAccount', 'idAccount');
+    }
+    
+    public function menus()
+    {
+        return $this->hasMany(Menu::class, 'idChef', 'idChef');
+    }
+    
+    public function bookings()
+    {
+        return $this->hasMany(BookStudio::class, 'idChef', 'idChef');
+    }
 }

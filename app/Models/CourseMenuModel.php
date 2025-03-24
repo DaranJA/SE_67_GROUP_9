@@ -11,6 +11,7 @@ class CourseMenu extends Model
 
     protected $table = 'Course_Menu';
     protected $primaryKey = 'idCourse_Menu';
+    public $timestamps = false;
     protected $fillable = ['idCourse', 'idMenu'];
 
     // ความสัมพันธ์กับ Course

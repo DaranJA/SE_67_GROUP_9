@@ -9,6 +9,7 @@ use App\Http\Controllers\ShopController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\StudioRentController;
 use App\Http\Controllers\StudioManageController;
+use App\Http\Controllers\ChefController;
 
 
 /*
@@ -74,6 +75,9 @@ Route::middleware(['auth'])->group(function() {
     // ลบเมนู
     Route::delete('/chef/mymenu/delete/{id}', [App\Http\Controllers\ChefController::class, 'deleteMenu'])->name('chef.menu.delete');
     // เพิ่ม route สำหรับหน้า myCourse
+    Route::get('/chef/create-course', [App\Http\Controllers\ChefController::class, 'createCourse'])->name('chef.createCourse');
+    Route::post('/chef/course/store', [CourseController::class, 'store'])->name('course.store');
+
     Route::get('/chef/myCourse', [CourseController::class, 'myCourse'])->name('course.myCourse');
     Route::get('/allcourse', [CourseController::class, 'main'])->name('course.all');
     Route::get('user/maincourse', [CourseController::class, 'main'])->name('course.main');
