@@ -99,7 +99,21 @@ class LoginController  extends Controller
 
     public function changerole(Request $request)
     {
-        Session::put('role', $request->input('role'));
+        $role = $request->input('role');
+        Session::put('role', $role);
+
+        // ถ้าเป็น chef ให้ดึง idChef จากตาราง Chef
+        if ($role === 'chef') {
+            $chefId = DB::table('Chef')
+                ->where('idAccount', auth()->id())
+                ->value('idChef');
+            
+            if ($chefId) {
+                Session::put('idChef', $chefId);
+            } else {
+                return redirect('/user/maincourse')->with('error', 'ไม่พบข้อมูลเชฟ กรุณาติดต่อผู้ดูแลระบบ');
+            }
+        }
 
         // Redirect ไปหน้า main/course
         return redirect('/user/maincourse');

@@ -4,7 +4,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
 class MenuModel extends Model
-{
+{   
+    use HasFactory;
     protected $table = 'Menu';
     protected $primaryKey = 'idMenu';
     public $timestamps = false;

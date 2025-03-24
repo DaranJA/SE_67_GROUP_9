@@ -18,6 +18,10 @@ class StudioController extends Controller
                 ->paginate(10);
         return view('studio/main', compact('kitchens'));
     }
+    public static function getStudio()
+    {
+        return self::all(); // ดึงข้อมูลทั้งหมดจากตาราง studios
+    }
     public function userindex()
     {
         $kitchens = StudioKitchenModel::with(['pictures', 'equipments', 'studio'])
@@ -38,7 +42,7 @@ class StudioController extends Controller
 
         return view('studio.studiorent', compact('kitchen'));
     }
-
+    
     public function getPictures($id)
     {
         $pictures = StudioPictureModel::where('idStudio_kitchen', $id)->get();
