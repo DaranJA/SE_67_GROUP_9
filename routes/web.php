@@ -77,7 +77,6 @@ Route::middleware(['auth'])->group(function() {
     Route::get('/course/detail/{id}', [CourseController::class, 'detail'])->name('course.detail');
     Route::get('/course/mycourse/search', [CourseController::class, 'myCourseSearch'])->name('course.myCourseSearch');
     Route::get('/course/main/search', [CourseController::class, 'mainSearch'])->name('course.mainSearch');
-    // เพิ่ม route สำหรับหน้า myCourse
     Route::get('/chef/create-course', [App\Http\Controllers\ChefController::class, 'createCourse'])->name('chef.createCourse');
     Route::post('/chef/course/store', [CourseController::class, 'store'])->name('course.store');
 
