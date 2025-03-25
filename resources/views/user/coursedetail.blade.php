@@ -149,13 +149,65 @@
                 <!-- ปุ่มสมัครคอร์ส -->
                 @if(auth()->check() && session('role') == 'user')
                     <div class="mt-6 text-right">
-                        <a href="{{ route('course.register', $course->id) }}" 
-                           class="bg-red-500 text-white px-6 py-3 rounded-lg hover:bg-red-600 transition duration-300 inline-flex items-center">
-                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
-                            </svg>
-                            สมัครคอร์ส
-                        </a>
+                        @if(isset($registration_success))
+                            <!-- แสดงสรุปการสมัครและปุ่มชำระเงิน -->
+                            <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                                <div class="bg-white p-8 rounded-lg shadow-xl max-w-2xl w-full mx-4">
+                                    <div class="text-center mb-6">
+                                        <svg class="w-16 h-16 text-green-500 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                                        </svg>
+                                        <h3 class="text-2xl font-bold text-gray-800 mb-2">สมัครคอร์สสำเร็จ!</h3>
+                                        <p class="text-gray-600">กรุณาชำระเงินเพื่อยืนยันการสมัคร</p>
+                                    </div>
+
+                                    <!-- สรุปรายละเอียดการชำระเงิน -->
+                                    <div class="bg-gray-50 p-6 rounded-lg mb-6">
+                                        <h4 class="text-lg font-semibold text-gray-800 mb-4">สรุปรายละเอียดการชำระเงิน</h4>
+                                        <div class="space-y-3">
+                                            <div class="flex justify-between">
+                                                <span class="text-gray-600">รายการ</span>
+                                                <span class="font-medium">{{ implode(', ', explode(',', $course->menu_names)) }}</span>
+                                            </div>
+                                            <div class="flex justify-between">
+                                                <span class="text-gray-600">จำนวนเงิน</span>
+                                                <span class="text-xl font-bold text-red-600">{{ number_format($course->price) }} บาท</span>
+                                            </div>
+                                            <div class="border-t border-gray-200 pt-3 mt-3">
+                                                <div class="flex justify-between">
+                                                    <span class="text-gray-600">ยอดรวมทั้งหมด</span>
+                                                    <span class="text-2xl font-bold text-red-600">{{ number_format($course->price) }} บาท</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- ปุ่มชำระเงิน -->
+                                    <div class="flex justify-center space-x-4">
+                                        <button onclick="window.location.href='{{ route('course.main') }}'" 
+                                                class="bg-gray-500 text-white px-6 py-3 rounded-lg hover:bg-gray-600 transition duration-300">
+                                            ยกเลิก
+                                        </button>
+                                        <button onclick="window.location.href='{{ route('course.main') }}'" 
+                                                class="bg-red-500 text-white px-6 py-3 rounded-lg hover:bg-red-600 transition duration-300">
+                                            ชำระเงิน
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        @else
+                            <!-- ปุ่มสมัครคอร์สปกติ -->
+                            <form action="{{ route('course.register', $course->id) }}" method="POST" class="inline">
+                                @csrf
+                                <button type="submit" 
+                                        class="bg-red-500 text-white px-6 py-3 rounded-lg hover:bg-red-600 transition duration-300 inline-flex items-center">
+                                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                                    </svg>
+                                    สมัครคอร์ส
+                                </button>
+                            </form>
+                        @endif
                     </div>
                 @endif
             </div>
