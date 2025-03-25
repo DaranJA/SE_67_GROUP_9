@@ -127,15 +127,43 @@ class CourseController extends Controller
 
     public function detail($id)
     {
-        // ค้นหาคอร์ส
-        $course = DB::table('Course')->where('Course.idCourse', $id)->first();
-        
-        if (!$course) {
-            return redirect()->route('course.main')->with('error', 'ไม่พบข้อมูลคอร์ส');
+        try {
+            // ดึงข้อมูลคอร์สพร้อมข้อมูลที่เกี่ยวข้อง
+            $course = DB::table('Course')
+                ->join('Chef', 'Course.idChef', '=', 'Chef.idChef')
+                ->join('Course_Menu', 'Course.idCourse', '=', 'Course_Menu.idCourse')
+                ->join('Menu', 'Course_Menu.idMenu', '=', 'Menu.idMenu')
+                ->leftJoin('DateCourse', 'Course.idCourse', '=', 'DateCourse.idCourse')
+                ->leftJoin('Book_Studio', 'DateCourse.idBook_Studio', '=', 'Book_Studio.idBook_Studio')
+                ->leftJoin('Studio_Kitchen', 'Book_Studio.idStudio_Kitchen', '=', 'Studio_Kitchen.idStudio_Kitchen')
+                ->leftJoin('Course_Student', 'Course.idCourse', '=', 'Course_Student.idCourse')
+                ->where('Course.idCourse', $id)
+                ->select(
+                    'Course.idCourse as id',
+                    'Course.price',
+                    'Course.maxpeople as spots',
+                    'Course.dateclose as deadline',
+                    'Chef.name as chef',
+                    DB::raw('GROUP_CONCAT(DISTINCT Studio_Kitchen.location) as locations'),
+                    DB::raw('GROUP_CONCAT(DISTINCT DateCourse.date) as course_dates'),
+                    DB::raw('GROUP_CONCAT(DISTINCT DateCourse.time) as course_times'),
+                    DB::raw('GROUP_CONCAT(DISTINCT Menu.name) as menu_names'),
+                    DB::raw('GROUP_CONCAT(DISTINCT Menu.description) as menu_descriptions'),
+                    DB::raw('GROUP_CONCAT(DISTINCT Menu.picture) as menu_pictures'),
+                    DB::raw('COUNT(DISTINCT Course_Student.idCourse_Student) as current_students')
+                )
+                ->groupBy('Course.idCourse', 'Course.price', 'Course.maxpeople', 'Course.dateclose', 'Chef.name')
+                ->first();
+            
+            if (!$course) {
+                return redirect()->route('course.main')->with('error', 'ไม่พบข้อมูลคอร์ส');
+            }
+
+            return view('user.coursedetail', ['course' => $course]);
+            
+        } catch (\Exception $e) {
+            return redirect()->route('course.main')->with('error', 'เกิดข้อผิดพลาดในการดึงข้อมูลคอร์ส: ' . $e->getMessage());
         }
-        
-        // ทดลองส่งข้อมูลอย่างง่ายไปยัง view
-        return view('user.coursedetail', ['course' => $course]);
     }
 
     public function myCourseSearch(Request $request)
