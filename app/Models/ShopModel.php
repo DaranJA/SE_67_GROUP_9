@@ -12,7 +12,7 @@ class ShopModel extends Model
     use HasFactory;
     protected $table = 'Shop'; // เชื่อมกับตาราง Shop
     protected $primaryKey = 'idShop';
-    protected $fillable = ['name','logo','pic_idcard','pic_dbd','status','description_status' , 'idAccount', 'idAdmin']; // ระบุคอลัมน์ที่แก้ไขได้
+    protected $fillable = ['name','logo','pic_idcard','pic_dbd','status','description_status' , 'idAccount', 'idAdmin', 'timeRequest']; // ระบุคอลัมน์ที่แก้ไขได้
     public $timestamps = false; 
 
     public static function getAllShop() {
@@ -42,6 +42,27 @@ class ShopModel extends Model
                 ->where('status', 'LIKE', "complete")
                 ->get();
     }
+
+    public static function searchShopByIngredient($keyword)
+    {
+        return self::join('Shop_Ingredient', 'Shop.idShop', '=', 'Shop_Ingredient.idShop')
+            ->join('Ingredient', 'Ingredient.idIngredeint', '=', 'Shop_Ingredient.idIngredeint')
+            ->join('Account', 'Shop.idAccount', '=', 'Account.idAccount')
+            ->where('Ingredient.name', 'LIKE', "%{$keyword}%")
+            ->select(
+                'Shop.*',
+                'Ingredient.name as ingredient_name',
+                'Shop_Ingredient.picture',
+                'Shop_Ingredient.priceperunit',
+                'Shop_Ingredient.weightperunit',
+                'Shop_Ingredient.unitname',
+                'Shop_Ingredient.count',
+                'Account.phonenumber'
+            )
+            ->get();
+    }
+
+
 
     public static function updateShop($id, $data)
     {

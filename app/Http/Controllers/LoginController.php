@@ -71,7 +71,7 @@ class LoginController  extends Controller
                 return response()->json([
                     'status' => 'success',
                     'message' => 'Authenticated',
-                    'redirect' => url('/user/maincourse')
+                    'redirect' => url('course/all')
                 ]);
             }
     }
@@ -99,10 +99,29 @@ class LoginController  extends Controller
 
     public function changerole(Request $request)
     {
-        Session::put('role', $request->input('role'));
+        $role = $request->input('role');
+        Session::put('role', $role);
 
-        // Redirect ไปหน้า main/course
-        return redirect('/user/maincourse');
+        // ถ้าเป็น chef ให้ดึง idChef จากตาราง Chef
+        if ($role === 'chef') {
+            $chefId = DB::table('Chef')
+                ->where('idAccount', auth()->id())
+                ->value('idChef');
+            
+            if ($chefId) {
+                Session::put('idChef', $chefId);
+            } else {
+                return redirect('/course/all')->with('error', 'ไม่พบข้อมูลเชฟ กรุณาติดต่อผู้ดูแลระบบ');
+            }
+        }
+
+        // ถ้าเป็น studio ให้ไปหน้า /studio
+        if ($role === 'studio') {
+            return redirect('/studio');
+        }
+
+        // Redirect ไปหน้า main/course สำหรับ role อื่นๆ
+        return redirect('/course/all');
     }
 
     

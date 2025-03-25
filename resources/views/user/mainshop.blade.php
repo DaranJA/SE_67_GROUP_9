@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ร้านค้า</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 </head>
 <body class="bg-gray-100 p-6">
 
@@ -23,7 +24,7 @@
     </div>
 
     <!-- รายการสินค้า -->
-    <div class="grid grid-cols-3 gap-6 p-6">
+    <div id="shop-results" class="grid grid-cols-3 gap-6 p-6">
         <!-- สินค้า 1 -->
         @foreach ($shops as $shop)
             @foreach ($shop->ingredients as $ingredients)
@@ -47,8 +48,73 @@
             </div>
             @endforeach
         @endforeach
-
-        
     </div>
+    <script>
+    $(document).ready(function () {
+        let allDataCache = [];
+
+        // โหลดข้อมูลทั้งหมดครั้งเดียว
+        $.ajax({
+            url: "{{ route('shop.all.ajax') }}",
+            type: "GET",
+            success: function (data) {
+                allDataCache = data;
+                renderResults(allDataCache); // แสดงตอนแรก
+            }
+        });
+
+        $('#search-ingredient').on('keyup', function () {
+            let query = $(this).val().trim().toLowerCase();
+
+            if (query === "") {
+                renderResults(allDataCache); // ถ้า query ว่าง ใช้ข้อมูลทั้งหมด
+            } else {
+                let filtered = allDataCache.filter(item =>
+                    item.ingredient_name.toLowerCase().includes(query)
+                );
+                renderResults(filtered);
+            }
+        });
+
+        function renderResults(data) {
+            let output = "";
+
+            if (data.length > 0) {
+                data.forEach(shop => {
+                    output += `
+                        <div class="bg-white p-4 rounded-lg shadow-lg">
+                            <img src="${shop.picture ? '/storage/' + shop.picture : 'https://placehold.co/150x150/CCCCCC/666666?text=No+Image'}" 
+                                alt="สินค้า" 
+                                class="w-full h-32 object-cover rounded"
+                                onerror="this.src='https://placehold.co/150x150/CCCCCC/666666?text=No+Image'">
+                            
+                            <h2 class="text-lg font-semibold mt-2">ชื่อวัตถุดิบ: ${shop.ingredient_name}</h2>
+                            <p>ราคา: ${shop.priceperunit} บาท</p>
+                            <p>ปริมาณ 1 หน่วย: ${shop.weightperunit} ${shop.unitname}</p>
+
+                            <a href="/shopfrontMain/${shop.idShop}">
+                                <div class="bg-blue-100 text-blue-700 p-2 mt-2 rounded">ร้านค้า: ${shop.shop_name}</div>
+                            </a>
+
+                            <p>เบอร์โทรศัพท์: ${shop.phonenumber}</p>
+                            <p>จำนวนสินค้าคงเหลือ: ${shop.count} หน่วย</p>
+
+                            <div class="flex justify-between items-center mt-4">
+                                <button class="bg-gray-300 px-3 py-1 rounded">-</button>
+                                <span>1</span>
+                                <button class="bg-gray-300 px-3 py-1 rounded">+</button>
+                                <button class="bg-gray-800 text-white px-3 py-1 rounded">🛒</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            } else {
+                output = `<div class="col-span-3 text-center text-gray-500">ไม่พบร้านค้าที่มีวัตถุดิบนี้</div>`;
+            }
+
+            $('#shop-results').html(output);
+        }
+    });
+</script>
 </body>
 </html>
