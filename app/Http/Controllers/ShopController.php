@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\IngredientModel;
 use App\Models\ShopIngredientModel;
 use App\Models\ShopModel;
-use App\Models\IngredientModel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
