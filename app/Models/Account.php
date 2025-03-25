@@ -55,7 +55,14 @@ class Account extends Authenticatable
         }
         return false;    
     }
-    
+    public static function searchUser($keyword) {
+        return self::where('username', 'LIKE', "%$keyword%")
+                ->orWhere('phonenumber', 'LIKE', "%$keyword%")
+                ->orWhere('email', 'LIKE', "%$keyword%")
+                ->orWhere('fname', 'LIKE', "%$keyword%")
+                ->orWhere('lname', 'LIKE', "%$keyword%")
+                ->get();
+    }
     public function roles(): BelongsToMany
     {
         return $this->belongsToMany(RoleModel::class, 'Role_Account', 'idAccount', 'idRole');

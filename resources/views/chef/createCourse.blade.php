@@ -3,118 +3,416 @@
 @section('title', 'สร้างคอร์สเรียน')
 
 @section('content')
-<div class="container mx-auto px-4 py-8">
-    <h1 class="text-3xl font-bold mb-6">สร้างคอร์สเรียนใหม่</h1>
+<div class="container mx-auto px-4 py-8 max-w-5xl">
+    <!-- Animated Header -->
+    <div class="text-center mb-10 animate__animated animate__fadeIn">
+        <h1 class="text-4xl font-extrabold text-red-800 mb-2">สร้างคอร์สเรียนใหม่</h1>
+        <div class="w-24 h-1 bg-red-600 mx-auto rounded-full"></div>
+        <p class="mt-4 text-gray-600 text-lg">ออกแบบประสบการณ์การเรียนรู้ที่ไม่เหมือนใคร</p>
+    </div>
     
     @php
-        $user = auth()->user();
-        $chef = DB::table('Chef')->where('idAccount', $user->idAccount)->where('status', 'complete')->first();
+    $user = auth()->user();
+    $chef = DB::table('Chef')->where('idAccount', $user->idAccount)->where('status', 'complete')->first();
+    
+    if ($chef) {
+        $chefId = $chef->idChef;
         
-        if ($chef) {
-            $chefId = $chef->idChef;
+        // ดึงเมนูของเชฟพร้อมรูปภาพ
+        $menus = DB::table('Menu')->where('idChef', $chefId)->get();
+        
+        // ดึงการจองสตูดิโอที่ชำระเงินแล้ว
+        $completedBookings = DB::table('Book_Studio')
+            ->where('idChef', $chefId)
+            ->where('status', 'complete')
+            ->join('Studio_Kitchen', 'Book_Studio.idStudio_Kitchen', '=', 'Studio_Kitchen.idStudio_Kitchen')
+            ->select('Book_Studio.*', 'Studio_Kitchen.roomname', 'Studio_Kitchen.location', 'Studio_Kitchen.idStudio_Kitchen')
+            ->get();
             
-            // ดึงเมนูของเชฟ
-            $menus = DB::table('Menu')->where('idChef', $chefId)->get();
-            
-            // ดึงการจองสตูดิโอที่ชำระเงินแล้ว
-            $completedBookings = DB::table('Book_Studio')
-                ->where('idChef', $chefId)
-                ->where('status', 'complete')
-                ->join('Studio_Kitchen', 'Book_Studio.idStudio_Kitchen', '=', 'Studio_Kitchen.idStudio_Kitchen')
-                ->select('Book_Studio.*', 'Studio_Kitchen.roomname', 'Studio_Kitchen.location')
+        // ดึงรูปภาพของสตูดิโอ
+        $studioImages = [];
+        foreach ($completedBookings as $booking) {
+            $pictures = DB::table('Studio_picture')
+                ->where('idStudio_Kitchen', $booking->idStudio_Kitchen)
                 ->get();
+                
+            if ($pictures->count() > 0) {
+                $studioImages[$booking->idStudio_Kitchen] = $pictures;
+            }
         }
-    @endphp
+    }
+@endphp
     
     @if(!isset($chef))
-        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative" role="alert">
-            <strong class="font-bold">ข้อผิดพลาด!</strong>
-            <span class="block sm:inline">คุณยังไม่ได้ลงทะเบียนเป็นเชฟ กรุณาลงทะเบียนเป็นเชฟก่อน</span>
-            <a href="{{ route('user.formchef') }}" class="mt-2 inline-block bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
-                ลงทะเบียนเป็นเชฟ
-            </a>
+        <div class="bg-gradient-to-r from-red-50 to-red-100 border-l-4 border-red-500 text-red-700 p-6 rounded-lg shadow-md animate__animated animate__fadeIn" role="alert">
+            <div class="flex items-center">
+                <div class="py-1">
+                    <svg class="w-12 h-12 mr-4 text-red-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                </div>
+                <div>
+                    <p class="font-bold text-xl mb-2">ข้อผิดพลาด!</p>
+                    <p class="text-base">คุณยังไม่ได้ลงทะเบียนเป็นเชฟ กรุณาลงทะเบียนเป็นเชฟก่อน</p>
+                    <a href="{{ route('user.formchef') }}" class="mt-4 inline-block bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-6 rounded-full transition-all duration-300 transform hover:scale-105 hover:shadow-lg">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
+                            </svg>
+                            ลงทะเบียนเป็นเชฟ
+                        </div>
+                    </a>
+                </div>
+            </div>
         </div>
     @elseif($chef->status != 'complete')
-        <div class="bg-yellow-100 border border-yellow-400 text-yellow-700 px-4 py-3 rounded relative" role="alert">
-            <strong class="font-bold">รอการอนุมัติ!</strong>
-            <span class="block sm:inline">คุณได้ลงทะเบียนเป็นเชฟแล้ว แต่ยังไม่ได้รับการอนุมัติ กรุณารอการอนุมัติก่อนสร้างคอร์ส</span>
+        <div class="bg-gradient-to-r from-yellow-50 to-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-6 rounded-lg shadow-md animate__animated animate__fadeIn" role="alert">
+            <div class="flex items-center">
+                <div class="py-1">
+                    <svg class="w-12 h-12 mr-4 text-yellow-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <p class="font-bold text-xl mb-2">รอการอนุมัติ!</p>
+                    <p class="text-base">คุณได้ลงทะเบียนเป็นเชฟแล้ว แต่ยังไม่ได้รับการอนุมัติ กรุณารอการอนุมัติก่อนสร้างคอร์ส</p>
+                </div>
+            </div>
         </div>
     @else
-        <form method="POST" action="{{ route('course.store') }}" class="bg-white shadow-md rounded-lg p-6">
+        <form method="POST" action="{{ route('course.store') }}" class="bg-white shadow-xl rounded-2xl p-8 transition-all duration-300 hover:shadow-2xl">
             @csrf
-            <div class="mb-6">
-                <label for="course_name" class="block text-gray-700 text-sm font-bold mb-2">ชื่อคอร์ส:</label>
-                <input type="text" id="course_name" name="course_name" required 
-                        class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+            
+            <!-- Progress Indicator -->
+            <div class="mb-8">
+                <div class="flex items-center justify-between">
+                    <div class="flex flex-col items-center">
+                        <div class="w-10 h-10 bg-red-800 rounded-full flex items-center justify-center text-white font-bold">1</div>
+                        <span class="text-xs mt-1">ข้อมูลพื้นฐาน</span>
+                    </div>
+                    <div class="flex-1 h-1 mx-2 bg-red-200">
+                        <div class="h-1 bg-red-800 w-full"></div>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <div class="w-10 h-10 bg-red-800 rounded-full flex items-center justify-center text-white font-bold">2</div>
+                        <span class="text-xs mt-1">เลือกเมนู</span>
+                    </div>
+                    <div class="flex-1 h-1 mx-2 bg-red-200">
+                        <div class="h-1 bg-red-800 w-full"></div>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <div class="w-10 h-10 bg-red-800 rounded-full flex items-center justify-center text-white font-bold">3</div>
+                        <span class="text-xs mt-1">เลือกสตูดิโอ</span>
+                    </div>
+                </div>
             </div>
 
-            <div class="mb-6">
-                <label for="price" class="block text-gray-700 text-sm font-bold mb-2">ราคา (บาท):</label>
-                <input type="number" id="price" name="price" step="0.01" required 
-                       class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
-            </div>
-            
-            <div class="mb-6">
-                <label for="maxpeople" class="block text-gray-700 text-sm font-bold mb-2">จำนวนผู้เรียนสูงสุด:</label>
-                <input type="number" id="maxpeople" name="maxpeople" required 
-                       class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
-            </div>
-            
-            <div class="mb-6">
-                <label for="dateclose" class="block text-gray-700 text-sm font-bold mb-2">วันปิดรับสมัคร:</label>
-                <input type="date" id="dateclose" name="dateclose" required 
-                       class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
-            </div>
-            
-            <div class="mb-6">
-                <label class="block text-gray-700 text-sm font-bold mb-2">เลือกเมนูสำหรับคอร์สนี้:</label>
-                <div class="bg-gray-100 p-4 rounded-lg max-h-60 overflow-y-auto">
-                    @if(count($menus) > 0)
-                        @foreach($menus as $menu)
-                        <div class="mb-2">
-                            <label class="inline-flex items-center">
-                                <input type="checkbox" name="menus[]" value="{{ $menu->idMenu }}" class="form-checkbox">
-                                <span class="ml-2">{{ $menu->name }}</span>
-                            </label>
+            <!-- Section 1: Basic Information -->
+            <div class="mb-10 bg-gray-50 p-6 rounded-xl">
+                <h2 class="text-2xl font-bold text-red-800 mb-6 flex items-center">
+                    <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    ข้อมูลคอร์ส
+                </h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="mb-4">
+                        <label for="course_name" class="block text-gray-700 text-sm font-bold mb-2 flex items-center">
+                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
+                            </svg>
+                            ชื่อคอร์ส:
+                        </label>
+                        <input type="text" id="course_name" name="course_name" required 
+                                class="shadow-sm border border-gray-300 rounded-lg w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent transition-all duration-300">
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="price" class="block text-gray-700 text-sm font-bold mb-2 flex items-center">
+                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            ราคา (บาท):
+                        </label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <span class="text-gray-500">฿</span>
+                            </div>
+                            <input type="number" id="price" name="price" step="0.01" required 
+                                class="pl-8 shadow-sm border border-gray-300 rounded-lg w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent transition-all duration-300">
                         </div>
-                        @endforeach
-                    @else
-                        <p class="text-red-500">คุณยังไม่มีเมนู กรุณาสร้างเมนูก่อนสร้างคอร์ส</p>
-                    @endif
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="maxpeople" class="block text-gray-700 text-sm font-bold mb-2 flex items-center">
+                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                            </svg>
+                            จำนวนผู้เรียนสูงสุด:
+                        </label>
+                        <input type="number" id="maxpeople" name="maxpeople" required 
+                            class="shadow-sm border border-gray-300 rounded-lg w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent transition-all duration-300">
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="dateclose" class="block text-gray-700 text-sm font-bold mb-2 flex items-center">
+                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                            วันปิดรับสมัคร:
+                        </label>
+                        <input type="date" id="dateclose" name="dateclose" required 
+                            class="shadow-sm border border-gray-300 rounded-lg w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent transition-all duration-300">
+                            </div>
                 </div>
             </div>
             
-            <div class="mb-6">
-                <label class="block text-gray-700 text-sm font-bold mb-2">เลือกสตูดิโอที่จองแล้ว:</label>
-                <div class="bg-gray-100 p-4 rounded-lg">
-                    @if(count($completedBookings) > 0)
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            @foreach($completedBookings as $booking)
-                            <div class="border p-4 rounded-lg bg-white">
-                                <label class="flex items-start">
-                                    <input type="checkbox" name="bookings[]" value="{{ $booking->idBook_Studio }}" class="form-checkbox mt-1">
-                                    <div class="ml-2">
-                                        <p class="font-bold">{{ $booking->roomname }}</p>
-                                        <p class="text-sm">วันที่: {{ \Carbon\Carbon::parse($booking->date)->format('d/m/Y') }}</p>
-                                        <p class="text-sm">เวลา: {{ $booking->time }}</p>
-                                        <p class="text-sm">สถานที่: {{ $booking->location }}</p>
-                                    </div>
-                                </label>
+            <!-- Section 2: Menu Selection -->
+            <div class="mb-10 bg-gray-50 p-6 rounded-xl">
+                <h2 class="text-2xl font-bold text-red-800 mb-6 flex items-center">
+                    <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                    </svg>
+                    เลือกเมนูสำหรับคอร์สนี้
+                </h2>
+                
+                <div class="bg-white p-4 rounded-lg border border-gray-200 shadow-inner">
+                    @if(count($menus) > 0)
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-h-96 overflow-y-auto p-2">
+                            @foreach($menus as $menu)
+                            <div class="menu-item-card bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-md transition-all duration-300 hover:border-red-300 group">
+                            <div class="relative h-40 overflow-hidden bg-gray-100">
+    @if(!empty($menu->picture))
+        <img src="{{ asset('storage/' . $menu->picture) }}" alt="{{ $menu->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onerror="this.onerror=null; this.src='{{ asset('images/default-menu.jpg') }}';">
+    @else
+        <div class="flex items-center justify-center h-full bg-gray-200">
+            <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+            </svg>
+        </div>
+    @endif
+    <div class="absolute top-2 right-2">
+        <input type="checkbox" name="menus[]" value="{{ $menu->idMenu }}" class="form-checkbox h-5 w-5 text-red-600 rounded border-gray-300 focus:ring-red-500 transition-all duration-300">
+    </div>
+</div>
+
+                                <div class="p-4">
+                                    <h3 class="font-medium text-gray-800 group-hover:text-red-700 transition-colors duration-300">{{ $menu->name }}</h3>
+                                    <p class="text-sm text-gray-500 mt-1">{{ Str::limit($menu->description, 50) }}</p>
+                                </div>
                             </div>
                             @endforeach
                         </div>
                     @else
-                        <p class="text-red-500">คุณยังไม่มีการจองสตูดิโอที่ชำระเงินแล้ว กรุณาจองสตูดิโอก่อนสร้างคอร์ส</p>
+                        <div class="flex flex-col items-center justify-center py-8 text-center">
+                            <svg class="w-16 h-16 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                            </svg>
+                            <p class="text-red-500 font-medium">คุณยังไม่มีเมนู กรุณาสร้างเมนูก่อนสร้างคอร์ส</p>
+                            <a href="{{ route('chef.mymenu') }}" class="mt-4 inline-block bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-6 rounded-full transition-all duration-300 transform hover:scale-105">
+                                <div class="flex items-center">
+                                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                    สร้างเมนูใหม่
+                                </div>
+                            </a>
+                        </div>
                     @endif
                 </div>
             </div>
+
+            <!-- Section 3: Studio Selection -->
+<div class="mb-10 bg-gray-50 p-6 rounded-xl">
+    <h2 class="text-2xl font-bold text-red-800 mb-6 flex items-center">
+        <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+        </svg>
+        เลือกสตูดิโอที่จองแล้ว
+    </h2>
+    
+    <div class="bg-white p-4 rounded-lg border border-gray-200 shadow-inner">
+        @if(count($completedBookings) > 0)
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-96 overflow-y-auto p-2">
+                @foreach($completedBookings as $booking)
+                <div class="studio-card bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition-all duration-300 hover:border-red-300 group">
+                    <!-- ตรงนี้คือส่วนที่ต้องแทนที่ด้วยโค้ดในข้อ 2 -->
+                    <div class="relative h-48 overflow-hidden bg-gray-100">
+                        @if(isset($studioImages[$booking->idStudio_Kitchen]) && count($studioImages[$booking->idStudio_Kitchen]) > 0)
+                            <!-- ถ้ามีรูปภาพมากกว่า 1 รูป ให้แสดงเป็น Swiper -->
+                            @if(count($studioImages[$booking->idStudio_Kitchen]) > 1)
+                                <div class="swiper studioSwiper-{{ $booking->idStudio_Kitchen }} h-full">
+                                    <div class="swiper-wrapper">
+                                        @foreach($studioImages[$booking->idStudio_Kitchen] as $picture)
+                                            <div class="swiper-slide flex items-center justify-center">
+                                                <img src="{{ asset('storage/' . $picture->picture) }}" 
+                                                    alt="{{ $booking->roomname }}" 
+                                                    class="w-full h-full object-cover">
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                    <div class="swiper-pagination"></div>
+                                    <div class="swiper-button-prev"></div>
+                                    <div class="swiper-button-next"></div>
+                                </div>
+                            @else
+                                <!-- ถ้ามีรูปภาพเพียง 1 รูป -->
+                                <img src="{{ asset('storage/' . $studioImages[$booking->idStudio_Kitchen][0]->picture) }}" 
+                                    alt="{{ $booking->roomname }}" 
+                                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                            @endif
+                        @else
+                            <!-- ถ้าไม่มีรูปภาพ -->
+                            <div class="flex items-center justify-center h-full bg-gray-200">
+                                <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                                </svg>
+                            </div>
+                        @endif
+                        <div class="absolute top-2 right-2">
+                            <input type="checkbox" name="bookings[]" value="{{ $booking->idBook_Studio }}" class="form-checkbox h-5 w-5 text-red-600 rounded border-gray-300 focus:ring-red-500 transition-all duration-300">
+                        </div>
+                        <div class="absolute top-2 left-2">
+                            <span class="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full font-medium">จองแล้ว</span>
+                        </div>
+                    </div>
+                    
+                    <div class="p-4">
+                        <h3 class="font-bold text-lg text-gray-800 group-hover:text-red-700 transition-colors duration-300">{{ $booking->roomname }}</h3>
+                        
+                        <div class="mt-3 space-y-2">
+                            <div class="flex items-center text-gray-600">
+                                <svg class="w-4 h-4 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                </svg>
+                                <span>{{ \Carbon\Carbon::parse($booking->date)->format('d/m/Y') }}</span>
+                            </div>
+                            
+                            <div class="flex items-center text-gray-600">
+                                <svg class="w-4 h-4 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                <span>{{ $booking->time }}</span>
+                            </div>
+                            
+                            <div class="flex items-center text-gray-600">
+                                <svg class="w-4 h-4 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                </svg>
+                                <span class="text-sm">{{ Str::limit($booking->location, 50) }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                @endforeach
+            </div>
+        @else
+            <!-- ส่วนแสดงเมื่อไม่มีการจองสตูดิโอ -->
+        @endif
+    </div>
+</div>
             
+            <!-- Submit Button -->
             <div class="flex items-center justify-between">
-                <button type="submit" class="bg-red-800 hover:bg-red-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline">
+                <button type="submit" class="w-full bg-gradient-to-r from-red-700 to-red-800 hover:from-red-800 hover:to-red-900 text-white font-bold py-3 px-8 rounded-lg focus:outline-none focus:shadow-outline transition-all duration-300 transform hover:scale-105 hover:shadow-lg flex items-center justify-center">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                    </svg>
                     สร้างคอร์ส
                 </button>
             </div>
         </form>
     @endif
 </div>
+
+<!-- Add some JavaScript for better UX -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize Swiper for studio images
+        document.querySelectorAll('[class^="studioSwiper-"]').forEach(function(swiperElement) {
+            new Swiper(swiperElement, {
+                slidesPerView: 1,
+                spaceBetween: 0,
+                loop: true,
+                pagination: {
+                    el: swiperElement.querySelector('.swiper-pagination'),
+                    clickable: true,
+                },
+                navigation: {
+                    nextEl: swiperElement.querySelector('.swiper-button-next'),
+                    prevEl: swiperElement.querySelector('.swiper-button-prev'),
+                },
+                autoplay: {
+                    delay: 3000,
+                    disableOnInteraction: false,
+                },
+            });
+        });
+        
+        // Validate date to ensure it's in the future
+        const dateCloseInput = document.getElementById('dateclose');
+        if (dateCloseInput) {
+            dateCloseInput.addEventListener('change', function() {
+                const selectedDate = new Date(this.value);
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                
+                if (selectedDate < today) {
+                    alert('กรุณาเลือกวันที่ในอนาคต');
+                    this.value = '';
+                }
+            });
+        }
+        
+        // Validate price to ensure it's positive
+        const priceInput = document.getElementById('price');
+        if (priceInput) {
+            priceInput.addEventListener('input', function() {
+                if (parseFloat(this.value) <= 0) {
+                    this.setCustomValidity('ราคาต้องมากกว่า 0');
+                } else {
+                    this.setCustomValidity('');
+                }
+            });
+        }
+        
+        // Validate max people to ensure it's positive
+        const maxPeopleInput = document.getElementById('maxpeople');
+        if (maxPeopleInput) {
+            maxPeopleInput.addEventListener('input', function() {
+                if (parseInt(this.value) <= 0) {
+                    this.setCustomValidity('จำนวนผู้เรียนต้องมากกว่า 0');
+                } else {
+                    this.setCustomValidity('');
+                }
+            });
+        }
+        
+        // Add hover effect to menu and studio cards
+        const menuCards = document.querySelectorAll('.menu-item-card');
+        menuCards.forEach(card => {
+            card.addEventListener('click', function(e) {
+                // Don't toggle if clicking on the checkbox directly
+                if (e.target.type !== 'checkbox') {
+                    const checkbox = this.querySelector('input[type="checkbox"]');
+                    checkbox.checked = !checkbox.checked;
+                }
+            });
+        });
+        
+        const studioCards = document.querySelectorAll('.studio-card');
+        studioCards.forEach(card => {
+            card.addEventListener('click', function(e) {
+                // Don't toggle if clicking on the checkbox directly
+                if (e.target.type !== 'checkbox') {
+                    const checkbox = this.querySelector('input[type="checkbox"]');
+                    checkbox.checked = !checkbox.checked;
+                }
+            });
+        });
+    });
+</script>
 @endsection
+

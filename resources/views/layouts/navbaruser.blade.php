@@ -7,21 +7,14 @@
     <title>@yield('title')</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
-    <!-- Swiper CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css"/>
     <script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
 </head>
 
-<style>
-    .font{
-        font-size: 29px;
-    }
-</style>
-
 <body class="bg-gray-100" x-data="{ sidebarOpen: false }">
     
     <!-- 🔥 Navbar -->
-    <div class="bg-red-900 text-white fixed top-0 left-0 right-0 p-4 flex justify-between items-center z-50 shadow-lg">
+    <div class="bg-red-900 text-white fixed top-0 left-0 right-0 p-4 flex justify-between items-center z-50 space-x-4">
         
         <!-- 📌 ปุ่มเปิด Sidebar -->
         <button @click="sidebarOpen = !sidebarOpen" class="text-white text-2xl px-3 py-1 rounded-lg hover:bg-red-800">
@@ -33,17 +26,19 @@
             <input 
                 type="text" 
                 placeholder="🔍︎ ค้นหา..." 
-                class="px-4 py-2 rounded-full text-black w-1/2 shadow-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-red-500"
-                onkeydown="if(event.key === 'Enter') searchFunction()">
+                class="px-4 py-2 rounded-full text-black w-1/2 shadow-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-red-500">
         </div>
 
         <!-- 🔽 Dropdown บทบาท -->
-        <div class="relative" x-data="{ open: false, selectedRole: '{{ session('role', 'เลือกบทบาท') }}' }">
-            <button @click="open = !open" 
-                class="bg-gray-300 text-black px-4 py-2 rounded-lg flex items-center space-x-2 shadow-md hover:bg-gray-400 transition-all">
-                <span x-text="selectedRole"></span> ▼
+        <div class="relative" x-data="{ open: false, selectedRole: '{{ session('role', 'เลือกบทบาท') }}', roleCount: {{ count(session('user_roles', [])) }} }">
+            <button @click="roleCount > 1 ? open = !open : null"
+                    :disabled="roleCount === 1"
+                    class="bg-gray-300 text-black px-4 py-2 rounded-lg flex items-center space-x-2 shadow-md hover:bg-gray-400 transition-all cursor-pointer"
+                    :class="{ 'cursor-not-allowed': roleCount === 1 }">
+                <span x-text="selectedRole"></span>
+                <span x-show="roleCount > 1" class="ml-2">▼</span>
             </button>
-
+        
             <div x-show="open" @click.away="open = false"
                 class="absolute right-0 mt-2 w-48 bg-white text-black rounded-lg shadow-lg border border-gray-300 overflow-hidden z-50">
                 <!-- เพิ่ม user role เสมอ -->
@@ -58,15 +53,15 @@
                 @endif
                 
                 @foreach(session('user_roles', []) as $role)
-                <form method="POST" action="{{ route('login.changerole') }}">
-                    @csrf
-                    @if($role != session('role'))
-                    <input type="hidden" name="role" value="{{ $role }}">
-                    <button type="submit" class="block w-full text-left px-4 py-2 hover:bg-gray-200 transition-all">
-                        {{ $role }}
-                    </button>
-                    @endif
-                </form>
+                    <form method="POST" action="{{ route('login.changerole') }}">
+                        @csrf
+                        @if($role != session('role'))
+                            <input type="hidden" name="role" value="{{ $role }}">
+                            <button type="submit" class="block w-full text-left px-4 py-2 hover:bg-gray-200 transition-all">
+                                {{ $role }}
+                            </button>
+                        @endif
+                    </form>
                 @endforeach
             </div>
         </div>
@@ -79,13 +74,11 @@
         </a>
     </div>
     
-    <div class="flex pt-16">
+    <div class="flex pt-20"> <!-- Increase top padding to give space for the navbar -->
         <!-- 🌟 Sidebar -->
-        <div x-show="sidebarOpen" x-transition
-            class="fixed inset-y-0 left-0 w-64 bg-red-800 text-white p-4 space-y-3 z-40 shadow-xl transform transition-transform duration-300"
+        <div x-show="sidebarOpen" x-transition style="margin-top: 3.5%"
+            class="fixed inset-y-0 left-0 w-64 bg-red-800 text-white p-6 space-y-3 z-40 shadow-xl transform transition-transform duration-300"
             :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'">
-            <br>
-            <br>
             <!-- เมนูหลัก -->
             @if(trim(session('role')) === 'user' || trim(session('role')) === 'chef')
                 <a href="{{ url('/course/all') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all">📚 คอร์สเรียนทั้งหมด</a>
@@ -118,7 +111,7 @@
                     @endif
                 
                     @if (!in_array('studio', session('user_roles', [])))
-                    <a href="{{ route('user.formstudio') }}" class="block px-4 py-3 text-white hover:bg-red-600 transition-all">🎥 สตู</a>
+                    <a href="{{ route('user.formstudio') }}" class="block px-4 py-3 text-white hover:bg-red-600 transition-all">🎥 สตูดิโอ</a>
                     @endif
                 </div>
             </div>
@@ -154,6 +147,7 @@
             @yield('content')
         </div>
     </div>
+
 </body>
 
 <script>

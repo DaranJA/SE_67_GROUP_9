@@ -395,50 +395,56 @@ class CourseController extends Controller
     }
     
     public function store(Request $request)
-    {
-        // ตรวจสอบว่าผู้ใช้มีข้อมูล Chef หรือไม่
-        $user = auth()->user();
-        $chef = DB::table('Chef')->where('idAccount', $user->idAccount)->where('status', 'complete')->first();
-        
-        if (!$chef) {
-            return redirect()->back()->with('error', 'คุณไม่มีสิทธิ์สร้างคอร์ส');
-        }
-        
-        // บันทึกข้อมูลคอร์ส
-        $courseId = DB::table('Course')->insertGetId([
-            'price' => $request->price,
-            'dateclose' => $request->dateclose,
-            'maxpeople' => $request->maxpeople,
-            'idChef' => $chef->idChef
+{
+    // Validate the request
+    $validated = $request->validate([
+        'course_name' => 'required|string|max:255',
+        'price' => 'required|numeric|min:0',
+        'maxpeople' => 'required|integer|min:1',
+        'dateclose' => 'required|date',
+        'menus' => 'required|array',
+        'bookings' => 'required|array',
+    ]);
+
+    // Get the authenticated user
+    $user = auth()->user();
+    $chef = DB::table('Chef')->where('idAccount', $user->idAccount)->first();
+
+    // Create the course
+    $courseId = DB::table('Course')->insertGetId([
+        'price' => $validated['price'],
+        'dateclose' => $validated['dateclose'],
+        'maxpeople' => $validated['maxpeople'],
+        'idChef' => $chef->idChef,
+        // Add course name if you have a column for it
+    ]);
+
+    // Associate menus with the course
+    foreach ($validated['menus'] as $menuId) {
+        DB::table('Course_Menu')->insert([
+            'idCourse' => $courseId,
+            'idMenu' => $menuId,
         ]);
-        
-        // บันทึกเมนูที่เลือก
-        if ($request->has('menus')) {
-            foreach ($request->menus as $menuId) {
-                DB::table('Course_Menu')->insert([
-                    'idCourse' => $courseId,
-                    'idMenu' => $menuId
-                ]);
-            }
-        }
-        
-        // บันทึกการจองสตูดิโอที่เลือก
-        if ($request->has('bookings')) {
-            foreach ($request->bookings as $bookingId) {
-                $booking = DB::table('Book_Studio')->where('idBook_Studio', $bookingId)->first();
-                
-                DB::table('DateCourse')->insert([
-                    'idBook_Studio' => $bookingId,
-                    'time' => $booking->time,
-                    'date' => $booking->date,
-                    'idCourse' => $courseId
-                ]);
-            }
-        }
-        
-        return redirect()->route('course.myCourse')->with('success', 'สร้างคอร์สเรียบร้อยแล้ว');
     }
 
+    // Associate bookings with the course and update their status to 'used'
+    foreach ($validated['bookings'] as $bookingId) {
+        // Create date course entry
+        $booking = DB::table('Book_Studio')->where('idBook_Studio', $bookingId)->first();
+        
+        DB::table('DateCourse')->insert([
+            'idBook_Studio' => $bookingId,
+            'time' => $booking->time,
+            'date' => $booking->date,
+            'idCourse' => $courseId,
+        ]);
+        
+        // Update booking status to 'used'
+        DB::table('Book_Studio')
+            ->where('idBook_Studio', $bookingId)
+            ->update(['status' => 'used']);
+    }
+}
     public function register($id)
 {
     try {
@@ -529,4 +535,8 @@ class CourseController extends Controller
     }
 }
 
+    return redirect()->route('chef.mymenu')->with('success', 'คอร์สถูกสร้างเรียบร้อยแล้ว');
+}
+
+    
 }

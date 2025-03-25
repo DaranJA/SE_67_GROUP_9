@@ -7,10 +7,9 @@ class ChefModel extends Model
 {
     protected $table = 'Chef';
     protected $primaryKey = 'idChef';
-    public $timestamps = false;
+    protected $fillable = ['name','pic_idcard','pic_certificate','status','description_status','idAccount', 'idAdmin']; // ระบุคอลัมน์ที่แก้ไขได้
+    public $timestamps = false; 
     public $incrementing = true;
-
-    protected $fillable = ['name', 'pic_idcard', 'pic_certificate', 'status', 'description_status', 'idAccount', 'idAdmin'];
 
     /**
      * ดึงข้อมูลเชฟทั้งหมด
@@ -55,6 +54,12 @@ class ChefModel extends Model
         
         DB::table('Chef')->insert($validData);
         return $newId;
+    }
+
+    public static function AdminSearchChef($keyword) {
+        return self::where('name', 'LIKE', "%$keyword%")
+                ->where('status', 'LIKE', "complete")
+                ->get();
     }
 
     /**

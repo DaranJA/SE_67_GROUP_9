@@ -1,4 +1,8 @@
 <?php
+
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+
  $user = Auth::user();
  $shopuser = DB::table('Shop')
  ->where('idAccount', $user->idAccount)
