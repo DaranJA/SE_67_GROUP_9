@@ -326,17 +326,20 @@ class UserController extends Controller
         $userId = Auth::id(); // ดึง id ของผู้ใช้ที่ล็อกอิน
 
         // ตรวจสอบว่าผู้ใช้เคยส่งคำขอหรือไม่
+     
         $existingRequest = StudioModel::where('idAccount', $userId)
                                     ->where('status', 'pending')
                                     ->first();
+        
     
         if ($existingRequest) {
-            return redirect()->route('course.main')->with('error', 'คุณได้ส่งคำขอแล้ว และกำลังอยู่ในระหว่างตรวจสอบ!');
+            return redirect()->route('course.main')
+            ->with('error', 'คุณได้ส่งคำขอแล้ว และกำลังอยู่ในระหว่างตรวจสอบ!')
+            ;
         }
        
             return view('user.formstudio');
-      
-      
+    
     }
 
     

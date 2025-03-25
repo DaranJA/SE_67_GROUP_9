@@ -129,7 +129,7 @@ Route::middleware(['auth'])->group(function () {
                 Route::post('admin/updateShopStatus/{idShop}/{idAccount}', [AdminController::class, 'updateShopStatus'])->name('admin.updateShopStatus');
                 Route::get('admin/searchShop', [AdminController::class, 'searchShop'])->name('admin.searchShop');
 
-                //studio
+                //
                 Route::get('admin/studiomanage',[AdminController::class,'studiomanage'])->name('admin.studiomanage');
                 Route::get('admin/confirmstudio', [AdminController::class,'studioconfirm'])->name('admin.confirmstudio');
                 Route::get('admin/checkstudio/{idStudio}/{idAccount}', [AdminController::class, 'verifyStudio'])->name('admin.checkstudio');
