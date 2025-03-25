@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\ShopIngredientModel;
 use App\Models\ShopModel;
 use Illuminate\Http\Request;
 
@@ -10,33 +11,56 @@ class ShopController extends Controller
 {
     public function main()
     {
-        $allrole = session('allrole', []);
-
-        // if(session(['role' => "shop"])){
-        //     return view('st udio.maincourse');
-        // }
-        // else
-        // {
-            return view('user.mainshop');
-        // }
-      
+        $shops = ShopModel::with(['ingredients', 'accounts'])->get(); // ดึงร้านค้าพร้อมวัตถุดิบ
+        return view('user.mainshop', compact('shops'));
     }
 
     public function myShops()
     {
         $ownerId = auth()->id(); // ดึง ID เจ้าของ (ถ้าใช้ Authentication)
-        
-        $shop = ShopModel::getShop($ownerId);
-        return view('', compact('shop'));
+        $shop = ShopModel::searchShopByAccount($ownerId)->first();
+        $ShopIngredients = $shop->ingredients()->paginate(5);
+        //dd($ShopIngredients);
+        return view('shop.manageshop', compact('shop', 'ShopIngredients'));
+    }
+
+    public function selectShopFirstPage($idShop){
+        $shop = ShopModel::getShop($idShop);
+        $ShopIngredients = $shop->ingredients()->paginate(6);
+        return view('shop.shopfront', compact('shop', 'ShopIngredients'));
+    }
+    public function selectShopProduct($idShop){
+        $shop = ShopModel::getShop($idShop);
+        $ShopIngredients = $shop->ingredients()->paginate(15);
+        return view('shop.shopfront', compact('shop', 'ShopIngredients'));
+    }
+
+    public function editProduct($idShop, $idProduct){
+        $productDetail =  ShopModel::where('idShop', $idShop)
+                                    ->whereHas('ingredients', function ($query) use ($idProduct) {
+                                        $query->where('Shop_Ingredient.idShop_Ingredient', $idProduct); // อ้างอิงชื่อ pivot table ตรงๆ
+                                    })
+                                    ->with(['ingredients' => function ($query) use ($idProduct) {
+                                        $query->where('Shop_Ingredient.idShop_Ingredient', $idProduct)
+                                            ->select('Ingredient.*', 'Ingredient.name as ingredient_name'); // ตั้งชื่อ alias
+                                    }])
+                                    ->select('Shop.*', 'Shop.name as shop_name') // ตั้งชื่อ alias
+                                    ->first();
+
+        //dd($productDetail->ingredients);
+        return view('shop.productdetail', compact('productDetail'));
     }
 
     //test function 
-    public function getShopIngredient(){
+    public function testShopIngredient(){
         $id = 1;
-        $shop = ShopModel::getShop($id);
+        //$shop = ShopModel::getShop($id);
+        $shop = ShopModel::searchShopByAccount($id)->first();
+
         $ingredients = $shop->ingredients;
+        //dd($ingredients);
         foreach($ingredients as $ingredient){
-            echo "Type = ".$ingredient->type." Name = ".$ingredient->name." Count = ".$ingredient->pivot->count." / ";
+            echo "ID = ".$ingredient->pivot->idShop_Ingredient." Type = ".$ingredient->type." Name = ".$ingredient->name." Count = ".$ingredient->pivot->count." / ";
         }
     }
 

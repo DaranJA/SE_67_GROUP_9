@@ -11,9 +11,16 @@ class ChefModel extends Model
     use HasFactory;
     protected $table = 'Chef'; // เชื่อมกับตาราง Chef
     protected $primaryKey = 'idChef';
-    protected $fillable = ['name','pic_idcard','pic_certificate','status','description_status','idAccount']; // ระบุคอลัมน์ที่แก้ไขได้
+    protected $fillable = ['name','pic_idcard','pic_certificate','status','description_status','idAccount', 'idAdmin']; // ระบุคอลัมน์ที่แก้ไขได้
     public $timestamps = false; 
 
+    public function account()
+    {
+        return $this->belongsTo(Account::class, 'idAccount');
+    }
+    public function bookings() {
+        return $this->hasMany(BookStudioModel::class, 'idChef');
+    }
     public static function getAllChef() {
         return DB::table('Chef')->get();
     }
@@ -30,6 +37,12 @@ class ChefModel extends Model
         return DB::select("SELECT * FROM Chef WHERE name like '$keyword' or status like '$keyword'");
     }
 
+    public static function AdminSearchChef($keyword) {
+        return self::where('name', 'LIKE', "%$keyword%")
+                ->where('status', 'LIKE', "complete")
+                ->get();
+    }
+    
     public static function updateChef($id, $data)
     {
         $chef = self::find($id);

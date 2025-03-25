@@ -35,7 +35,8 @@ class AdminController extends Controller
     function updateChefStatus(Request $request, $idChef, $idAccount) {
         $dataChef = $request->validate([
             'status' => 'required',
-            'description_status' => 'nullable'
+            'description_status' => 'nullable',
+            'idAdmin' => 'required'
         ]);
 
         $updatedChef = ChefModel::updateChef($idChef, $dataChef);
@@ -50,6 +51,19 @@ class AdminController extends Controller
         }
 
         return back()->withErrors(['msg' => 'ไม่สามารถอัปเดตสถานะได้']);
+    }
+
+    public function searchChef(Request $request)
+    {
+        $query = $request->input('query');
+        if ($query) {
+            $chef = ChefModel::AdminSearchChef($query);
+        } 
+        else {
+            $chef = ChefModel::searchChef('complete'); // ถ้าไม่ค้นหาให้แสดงทั้งหมด
+        }
+
+        return response()->json($chef);
     }
 
     // Shop
@@ -73,7 +87,8 @@ class AdminController extends Controller
     function updateShopStatus(Request $request, $idShop, $idAccount) {
         $dataShop = $request->validate([
             'status' => 'required',
-            'description_status' => 'nullable'
+            'description_status' => 'nullable',
+            'idAdmin' => 'required',
         ]);
 
         $updatedShop = ShopModel::updateShop($idShop, $dataShop);
@@ -87,6 +102,19 @@ class AdminController extends Controller
         }
 
         return back()->withErrors(['msg' => 'ไม่สามารถอัปเดตสถานะได้']);
+    }
+
+    public function searchShop(Request $request)
+    {
+        $query = $request->input('query');
+        if ($query) {
+            $shop = ShopModel::AdminSearchShop($query);
+        } 
+        else {
+            $shop = ShopModel::searchShop('complete');// ถ้าไม่ค้นหาให้แสดงทั้งหมด
+        }
+
+        return response()->json($shop);
     }
 
     // Studio
@@ -110,7 +138,8 @@ class AdminController extends Controller
     function updateStudioStatus(Request $request, $idStudio, $idAccount) {
         $dataStudio = $request->validate([
             'status' => 'required',
-            'description_status' => 'nullable'
+            'description_status' => 'nullable',
+            'idAdmin' => 'required'
         ]);
 
         $updatedStudio = StudioModel::updateStudio($idStudio, $dataStudio);
@@ -125,6 +154,19 @@ class AdminController extends Controller
 
         return back()->withErrors(['msg' => 'ไม่สามารถอัปเดตสถานะได้']);
     }
+    public function searchStudio(Request $request)
+    {
+        $query = $request->input('query');
+        if ($query) {
+            $studio = StudioModel::AdminSearchStudio($query);
+        } 
+        else {
+            $studio = StudioModel::search('complete'); // ถ้าไม่ค้นหาให้แสดงทั้งหมด
+        }
+
+        return response()->json($studio);
+    }
+
 
     // User
 
@@ -133,9 +175,9 @@ class AdminController extends Controller
         return view('admin.home',compact('dataUser'));
     }
 
-    public function editUser($id) {
+    public function profileUser($id) {
         $datauser = Account::getUser($id);
-        return view('admin.edituser',compact('datauser'));
+        return view('admin.userprofile',compact('datauser'));
     }
 
     public function updateUser(Request $request, $id)
@@ -163,6 +205,20 @@ class AdminController extends Controller
         return redirect()->route('admin.home')->with('success', 'บัญชีถูกลบแล้ว!');
     }
     
+    public function searchUser(Request $request)
+    {
+        $query = $request->input('query');
+        if ($query) {
+            $accounts = Account::searchUser($query);
+        } 
+        else {
+            $accounts = Account::getAllUser(); // ถ้าไม่ค้นหาให้แสดงทั้งหมด
+        }
+
+        return response()->json($accounts);
+    }
+
+
     //test function 
     public function getRole(){
         $id = 1;

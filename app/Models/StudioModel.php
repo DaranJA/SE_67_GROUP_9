@@ -9,7 +9,7 @@ class StudioModel extends Model
     protected $primaryKey = 'idtable1';
     public $timestamps = false;
 
-    protected $fillable = ['name', 'pic_idcard', 'pic_dbd', 'status', 'description_status', 'idAccount'];
+    protected $fillable = ['name', 'pic_idcard', 'pic_dbd', 'status', 'description_status', 'idAccount', 'idAdmin' ,'timeRequest'];
 
     public function equipments()
     {
@@ -41,6 +41,12 @@ class StudioModel extends Model
             ->where('name', 'LIKE', "%{$keyword}%")
             ->orWhere('status', 'LIKE', "%{$keyword}%")
             ->get();
+    }
+
+    public static function AdminSearchStudio($keyword) {
+        return self::where('name', 'LIKE', "%$keyword%")
+                ->where('status', 'LIKE', "complete")
+                ->get();
     }
 
     public static function remove($id) {

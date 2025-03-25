@@ -83,13 +83,18 @@
             <span class="text-4xl">📚</span>
             <p class="text-lg font-semibold mt-2">คอร์สที่กำลังสมัคร</p>
         </div>
-        <div class="bg-white p-6 rounded-lg shadow-md flex flex-col items-center hover:bg-gray-100 transition-all cursor-pointer">
+        <div class="bg-white p-6 rounded-lg shadow-md flex flex-col items-center hover:bg-gray-100 transition-all cursor-pointer" 
+            onclick="window.location.href='/cart';">
             <span class="text-4xl">🛒</span>
             <p class="text-lg font-semibold mt-2">ตะกร้า</p>
         </div>
-        <div onclick="window.location='{{ route('user.checkrole') }}'" class="bg-white p-6 rounded-lg shadow-md flex flex-col items-center hover:bg-gray-100 transition-all cursor-pointer col-span-2">
+        <div onclick="window.location='{{ route('user.checkrole') }}'" class="bg-white p-6 rounded-lg shadow-md flex flex-col items-center hover:bg-gray-100 transition-all cursor-pointer" 
             <span class="text-4xl">🔍</span>
             <p class="text-lg font-semibold mt-2">ดูสถานะการขอบทบาท</p>
+        </div>
+        <div onclick="window.location='{{ route('user.address') }}'" class="bg-white p-6 rounded-lg shadow-md flex flex-col items-center hover:bg-gray-100 transition-all cursor-pointer" 
+            <span class="text-4xl">🏠</span>
+            <p class="text-lg font-semibold mt-2">ที่อยู่สำหรับการจัดส่ง</p>
         </div>
         
     </div>

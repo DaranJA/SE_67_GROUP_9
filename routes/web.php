@@ -2,11 +2,13 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdminController;
-use App\Http\Controllers\CoruseController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\StudioController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ShopController;
+use App\Http\Controllers\CoruseController;
+use App\Http\Controllers\StudioRentController;
+use App\Http\Controllers\StudioManageController;
 
 
 /*
@@ -21,6 +23,7 @@ use App\Http\Controllers\ShopController;
 */
 
 //ของ neo
+
 Route::get('/nav', function () {
     return view('layouts/navbaruser');
 });
@@ -39,18 +42,36 @@ Route::get('/studio/create', [StudioController::class, 'create'])->name('studio.
 Route::post('/studio/store', [StudioController::class, 'store'])->name('studio.store');
 Route::get('/studio/mystudios/search', [StudioController::class, 'searchMyStudio'])->name('mystudio.search');
 Route::get('/studio/search', [StudioController::class, 'searchStudios'])->name('studio.search');
-
 Route::get('/studio/all', [StudioController::class, 'userindex'])->name('studio.userindex');
 
+Route::get('/studio/rent/{id}', [StudioRentController::class, 'create'])->name('studio.rent');
+Route::post('/studio/rent/{id}', [StudioRentController::class, 'store'])->name('studio.rent.store');
+Route::get('/studio/manage', [StudioManageController::class, 'index'])->name('studio.manage');
+Route::get('/studio/manage/approve/{id}', [StudioManageController::class, 'approve']);
+Route::post('/studio/manage/reject/{id}', [StudioManageController::class, 'reject'])->name('studio.reject');
+
+Route::get('/studio/mybooking', [StudioManageController::class, 'chefbookingindex'])->name('chef.booking');
+Route::get('/studio/confirm/{id}', [StudioController::class, 'confirmBooking'])->name('studio.confirm');
+
+// แก้ไข route สำหรับการชำระเงินให้ชี้ไปที่ StudioRentController
+Route::post('/studio/payment/complete/{id}', [StudioRentController::class, 'completePayment'])->name('studio.payment.complete');
+
+Route::get('/studio/manage/equipment/{bookingId}', [StudioManageController::class, 'getEquipmentDetails'])->name('studio.equipment.details');
+Route::post('/studio/manage/equipment/confirm', [StudioManageController::class, 'confirmEquipmentStatus'])->name('equipment.confirm');
 
 Route::get('/chef', function () {
     return view('chef/navbarchef');
 });
-
-Route::get('/chef/mymenu', function () {
-    return view('chef/mymenu');
+Route::middleware(['auth'])->group(function() {
+    Route::get('/chef/mymenu', [App\Http\Controllers\ChefController::class, 'myMenu'])->name('chef.mymenu');
+    Route::get('/chef/mymenu/create', [App\Http\Controllers\ChefController::class, 'createMenu'])->name('chef.menu.create');
+    Route::post('/chef/mymenu/store', [App\Http\Controllers\ChefController::class, 'storeMenu'])->name('chef.menu.store');
+    // แก้ไขเมนู
+    Route::get('/chef/mymenu/edit/{id}', [App\Http\Controllers\ChefController::class, 'editMenu'])->name('chef.menu.edit');
+    Route::post('/chef/mymenu/update/{id}', [App\Http\Controllers\ChefController::class, 'updateMenu'])->name('chef.menu.update');
+    // ลบเมนู
+    Route::delete('/chef/mymenu/delete/{id}', [App\Http\Controllers\ChefController::class, 'deleteMenu'])->name('chef.menu.delete');
 });
-
 
 Route::get('/aa', [LoginController::class, 'hashAllPasswords']);
 
@@ -91,15 +112,17 @@ Route::middleware(['auth'])->group(function () {
 
                 // user
                 Route::get('admin/home',[AdminController::class,'user'])->name('admin.home');
-                Route::get('admin/edituser/{id}', [AdminController::class,'editUser'])->name('admin.edituser');
+                Route::get('admin/userprofile/{id}', [AdminController::class,'profileUser'])->name('admin.userprofile');
                 Route::post('admin/updateuser/{id}', [AdminController::class, 'updateUser'])->name('admin.updateuser');
                 Route::delete('admin/deleteuser/{id}', [AdminController::class, 'destroy'])->name('admin.deleteuser');
+                Route::get('admin/searchUser', [AdminController::class, 'searchUser'])->name('admin.searchUser');
 
                 //chef
                 Route::get('admin/chefmanage',[AdminController::class,'chefmanage'])->name('admin.chefmanage');
                 Route::get('admin/confirmchef', [AdminController::class,'chefconfirm'])->name('admin.confirmchef');
                 Route::get('admin/checkchef/{idChef}/{idAccount}', [AdminController::class, 'verifyChef'])->name('admin.checkchef');
                 Route::post('admin/updateChefStatus/{idChef}/{idAccount}', [AdminController::class, 'updateChefStatus'])->name('admin.updateChefStatus');
+                Route::get('admin/searchChef', [AdminController::class, 'searchChef'])->name('admin.searchChef');
 
 
                 //shop
@@ -107,16 +130,19 @@ Route::middleware(['auth'])->group(function () {
                 Route::get('admin/confirmshop', [AdminController::class,'shopconfirm'])->name('admin.confirmshop');
                 Route::get('admin/checkshop/{idShop}/{idAccount}', [AdminController::class, 'verifyShop'])->name('admin.checkshop');
                 Route::post('admin/updateShopStatus/{idShop}/{idAccount}', [AdminController::class, 'updateShopStatus'])->name('admin.updateShopStatus');
+                Route::get('admin/searchShop', [AdminController::class, 'searchShop'])->name('admin.searchShop');
 
                 //studio
                 Route::get('admin/studiomanage',[AdminController::class,'studiomanage'])->name('admin.studiomanage');
                 Route::get('admin/confirmstudio', [AdminController::class,'studioconfirm'])->name('admin.confirmstudio');
                 Route::get('admin/checkstudio/{idStudio}/{idAccount}', [AdminController::class, 'verifyStudio'])->name('admin.checkstudio');
                 Route::post('admin/updateStudioStatus/{idStudio}/{idAccount}', [AdminController::class, 'updateStudioStatus'])->name('admin.updateStudioStatus');
+                Route::get('admin/searchStudio', [AdminController::class, 'searchStudio'])->name('admin.searchStudio');
+
 
                 //Test function 
                 Route::get('admin/test', [AdminController::class,'getRole']);
-                Route::get('admin/test2', [ShopController::class,'getShopIngredient']);
+                Route::get('admin/test2', [ShopController::class,'testShopIngredient']);
                 //Test function 
 
         //Admin
@@ -135,11 +161,13 @@ Route::middleware(['auth'])->group(function () {
             Route::post('user/chef', [UserController::class,'chef'])->name('user.chef');
             Route::post('user/shop', [UserController::class,'shop'])->name('user.shop');
             Route::post('user/studio', [UserController::class,'studio'])->name('user.studio');
+            Route::get('user/checkrole', [UserController::class,'checkrole'])->name('user.checkrole');
 
             Route::get('studio', [StudioController::class,'index'])->name('studio.index');
             Route::get('course/main', [CoruseController::class,'main'])->name('course.main');
             Route::get('shop/main', [ShopController::class,'main'])->name('shop.main');
-            Route::get('user/checkrole', [UserController::class,'checkrole'])->name('user.checkrole');
+            Route::get('user/address', [UserController::class,'address'])->name('user.address');
+            Route::post('user/address', [UserController::class,'add_address'])->name('user.add_address');
 
 
 
@@ -147,7 +175,34 @@ Route::middleware(['auth'])->group(function () {
 
          //Main
 
+         //Shop
+        Route::get('/manageshop', [ShopController::class,'myShops'])->name('shop.manageshop');
 
-       
+            
+            
+            
+            
+            
+            
+            //Main
+            
+            //Shop
+            Route::get('shop/main', [ShopController::class,'main'])->name('shop.main');
+            Route::get('manageshop', [ShopController::class,'myShops'])->name('shop.manageshop');
+            Route::get('shopfrontMain/{id}', [ShopController::class,'selectShopFirstPage'])->name('shop.shopfrontMain');
+            Route::get('shopfrontProduct/{id}', [ShopController::class,'selectShopProduct'])->name('shop.shopfrontProduct');
+            Route::get('productdetail/{idShop}/{idProduct}', [ShopController::class,'editProduct'])->name('shop.editProduct');
 
+            Route::get('/cart', function () {
+                return view('shop.cart');
+            });
+            Route::get('/addproduct', function () {
+                return view('shop.addproduct');
+            });
+            Route::get('/orderhistory', function () {
+                return view('shop.orderhistory');
+            });
+            Route::get('/orderstatus', function () {
+                return view('shop.orderstatus');
+            });
     });
