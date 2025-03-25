@@ -171,34 +171,35 @@ public function confirmEquipmentStatus(Request $request)
 
         \Log::info('Received Equipment IDs:', $equipmentIds);
 
-        if (empty($equipmentIds)) {
-            return response()->json(['success' => false, 'message' => 'ไม่พบข้อมูลอุปกรณ์ในฟอร์ม']);
-        }
+        // ถ้ามีอุปกรณ์ที่ร้องขอ ให้ประมวลผลสถานะอุปกรณ์
+        if (!empty($equipmentIds)) {
+            foreach ($equipmentIds as $equipmentId) {
+                $requirementEquipment = RequirementEquipmentModel::find($equipmentId);
+                if ($requirementEquipment) {
+                    $status = $request->input("status.{$equipmentId}", 'approved');
+                    $requirementEquipment->status = $status;
 
-        // Process each equipment status
-        foreach ($equipmentIds as $equipmentId) {
-            $requirementEquipment = RequirementEquipmentModel::find($equipmentId);
-            if ($requirementEquipment) {
-                $status = $request->input("status.{$equipmentId}", 'approved');
-                $requirementEquipment->status = $status;
+                    if ($status === 'declined') {
+                        $description = $request->input("description.{$equipmentId}");
+                        $requirementEquipment->description = $description;
+                    } else {
+                        $requirementEquipment->description = null;
+                    }
 
-                if ($status === 'declined') {
-                    $description = $request->input("description.{$equipmentId}");
-                    $requirementEquipment->description = $description;
-                } else {
-                    $requirementEquipment->description = null;
+                    $requirementEquipment->save();
                 }
-
-                $requirementEquipment->save();
             }
         }
 
-        // Update booking status
+        // อัพเดตสถานะการจองเป็น awaiting_confirmation
         $booking = BookStudioModel::find($bookingId);
-        $booking->status = 'awaiting_confirmation';
-        $booking->save();
-
-        return response()->json(['success' => true, 'message' => '✅ ยืนยันการจองสำเร็จ! รอผู้เช่าชำระเงิน']);
+        if ($booking) {
+            $booking->status = 'awaiting_confirmation';
+            $booking->save();
+            return response()->json(['success' => true, 'message' => '✅ ยืนยันการจองสำเร็จ! รอผู้เช่าชำระเงิน']);
+        } else {
+            return response()->json(['success' => false, 'message' => 'ไม่พบข้อมูลการจอง']);
+        }
     } catch (\Exception $e) {
         \Log::error("Error in confirmEquipmentStatus: " . $e->getMessage());
         return response()->json(['success' => false, 'message' => 'เกิดข้อผิดพลาด: ' . $e->getMessage()], 500);

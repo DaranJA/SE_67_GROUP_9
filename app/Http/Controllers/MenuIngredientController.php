@@ -48,6 +48,8 @@ class MenuIngredientController extends Controller
     {
         $request->validate([
             'ingredient_id' => 'required|exists:Ingredient,idIngredeint',
+            'quantity' => 'required|numeric|min:0',
+            'unit' => 'required|in:กิโลกรัม,กรัม,ลิตร,มิลลิลิตร,ชิ้น',
         ]);
 
         $menu = MenuModel::get($menuId);
@@ -63,6 +65,8 @@ class MenuIngredientController extends Controller
         MenuIngredientModel::insert([
             'idMenu' => $menuId,
             'idIngredeint' => $request->ingredient_id,
+            'quantity' => $request->quantity,
+            'unit' => $request->unit,
         ]);
 
         return redirect()->route('menu.ingredients', $menuId)->with('success', 'เพิ่มวัตถุดิบเรียบร้อยแล้ว');
@@ -81,5 +85,44 @@ class MenuIngredientController extends Controller
         MenuIngredientModel::remove($ingredientRelationId);
 
         return redirect()->route('menu.ingredients', $menuId)->with('success', 'ลบวัตถุดิบออกจากเมนูเรียบร้อยแล้ว');
+    }
+
+    /**
+     * แสดงฟอร์มแก้ไขข้อมูลวัตถุดิบในเมนู
+     */
+    public function editMenuIngredient($menuId, $ingredientRelationId)
+    {
+        $menuIngredient = MenuIngredientModel::get($ingredientRelationId);
+        if (!$menuIngredient || $menuIngredient->idMenu != $menuId) {
+            return redirect()->back()->with('error', 'ไม่พบข้อมูลความสัมพันธ์ที่ระบุ');
+        }
+
+        $menu = MenuModel::get($menuId);
+        $ingredient = IngredientModel::get($menuIngredient->idIngredeint);
+
+        return view('menu.edit_ingredient', compact('menu', 'menuIngredient', 'ingredient'));
+    }
+
+    /**
+     * อัปเดตข้อมูลวัตถุดิบในเมนู
+     */
+    public function updateMenuIngredient(Request $request, $menuId, $ingredientRelationId)
+    {
+        $request->validate([
+            'quantity' => 'required|numeric|min:0',
+            'unit' => 'required|in:กิโลกรัม,กรัม,ลิตร,มิลลิลิตร,ชิ้น',
+        ]);
+
+        $menuIngredient = MenuIngredientModel::get($ingredientRelationId);
+        if (!$menuIngredient || $menuIngredient->idMenu != $menuId) {
+            return redirect()->back()->with('error', 'ไม่พบข้อมูลความสัมพันธ์ที่ระบุ');
+        }
+
+        MenuIngredientModel::updateRelation($ingredientRelationId, [
+            'quantity' => $request->quantity,
+            'unit' => $request->unit,
+        ]);
+
+        return redirect()->route('menu.ingredients', $menuId)->with('success', 'อัปเดตข้อมูลวัตถุดิบเรียบร้อยแล้ว');
     }
 }

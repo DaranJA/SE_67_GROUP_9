@@ -6,9 +6,10 @@ use App\Http\Controllers\LoginController;
 use App\Http\Controllers\StudioController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ShopController;
-use App\Http\Controllers\CoruseController;
+use App\Http\Controllers\CourseController;
 use App\Http\Controllers\StudioRentController;
 use App\Http\Controllers\StudioManageController;
+use App\Http\Controllers\ChefController;
 
 
 /*
@@ -48,16 +49,18 @@ Route::get('/studio/rent/{id}', [StudioRentController::class, 'create'])->name('
 Route::post('/studio/rent/{id}', [StudioRentController::class, 'store'])->name('studio.rent.store');
 Route::get('/studio/manage', [StudioManageController::class, 'index'])->name('studio.manage');
 Route::get('/studio/manage/approve/{id}', [StudioManageController::class, 'approve']);
+Route::post('/studio/manage/decline/{id}', [StudioManageController::class, 'reject'])->name('studio.manage.decline');
 Route::post('/studio/manage/reject/{id}', [StudioManageController::class, 'reject'])->name('studio.reject');
 
 Route::get('/studio/mybooking', [StudioManageController::class, 'chefbookingindex'])->name('chef.booking');
-Route::get('/studio/confirm/{id}', [StudioController::class, 'confirmBooking'])->name('studio.confirm');
 
 // แก้ไข route สำหรับการชำระเงินให้ชี้ไปที่ StudioRentController
 Route::post('/studio/payment/complete/{id}', [StudioRentController::class, 'completePayment'])->name('studio.payment.complete');
 
 Route::get('/studio/manage/equipment/{bookingId}', [StudioManageController::class, 'getEquipmentDetails'])->name('studio.equipment.details');
 Route::post('/studio/manage/equipment/confirm', [StudioManageController::class, 'confirmEquipmentStatus'])->name('equipment.confirm');
+
+Route::post('course/{id}/register', [CourseController::class, 'register'])->name('course.register');
 
 Route::get('/chef', function () {
     return view('chef/navbarchef');
@@ -66,11 +69,17 @@ Route::middleware(['auth'])->group(function() {
     Route::get('/chef/mymenu', [App\Http\Controllers\ChefController::class, 'myMenu'])->name('chef.mymenu');
     Route::get('/chef/mymenu/create', [App\Http\Controllers\ChefController::class, 'createMenu'])->name('chef.menu.create');
     Route::post('/chef/mymenu/store', [App\Http\Controllers\ChefController::class, 'storeMenu'])->name('chef.menu.store');
-    // แก้ไขเมนู
     Route::get('/chef/mymenu/edit/{id}', [App\Http\Controllers\ChefController::class, 'editMenu'])->name('chef.menu.edit');
     Route::post('/chef/mymenu/update/{id}', [App\Http\Controllers\ChefController::class, 'updateMenu'])->name('chef.menu.update');
-    // ลบเมนู
     Route::delete('/chef/mymenu/delete/{id}', [App\Http\Controllers\ChefController::class, 'deleteMenu'])->name('chef.menu.delete');
+    Route::get('/course/mycourse', [CourseController::class, 'myCourse'])->name('course.myCourse');
+    Route::get('/allcourse', [CourseController::class, 'main'])->name('course.main');
+    Route::get('/course/detail/{id}', [CourseController::class, 'detail'])->name('course.detail');
+    Route::get('/course/mycourse/search', [CourseController::class, 'myCourseSearch'])->name('course.myCourseSearch');
+    Route::get('/course/main/search', [CourseController::class, 'mainSearch'])->name('course.mainSearch');
+    Route::get('/chef/create-course', [App\Http\Controllers\ChefController::class, 'createCourse'])->name('chef.createCourse');
+    Route::post('/chef/course/store', [CourseController::class, 'store'])->name('course.store');
+
 });
 
 Route::get('/aa', [LoginController::class, 'hashAllPasswords']);
@@ -94,19 +103,7 @@ Route::get('/form_login', [LoginController::class, 'form_login'])->name('login.f
 Route::get('/form_register', [LoginController::class, 'form_register'])->name('login.form_register');
 
 Route::middleware(['auth'])->group(function () {    
-
-
-    Route::get('user/maincourse', function () {
-        // สร้าง Role เองเป็น Array
-        $roles = [
-            ['id' => 1, 'name' => 'Chef'],
-            ['id' => 2, 'name' => 'Shop'],
-            ['id' => 3, 'name' => 'Studio'],
-        ];
-    
-        // ส่งไปยัง View
-        return view('user/maincourse', compact('roles'));
-    });
+    Route::get('/course/all', [CourseController::class, 'main'])->name('course.main');
 
         //Admin
 
@@ -166,13 +163,9 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/ajax/all-shops', [ShopController::class, 'getAllShopsAjax'])->name('shop.all.ajax');
 
             Route::get('studio', [StudioController::class,'index'])->name('studio.index');
-            Route::get('course/main', [CoruseController::class,'main'])->name('course.main');
             Route::get('shop/main', [ShopController::class,'main'])->name('shop.main');
             Route::get('user/address', [UserController::class,'address'])->name('user.address');
             Route::post('user/address', [UserController::class,'add_address'])->name('user.add_address');
-
-
-
 
 
          //Main

@@ -42,7 +42,18 @@
             </button>
         
             <div x-show="open" @click.away="open = false"
-                 class="absolute right-0 mt-2 w-48 bg-white text-black rounded-lg shadow-lg border border-gray-300 overflow-hidden z-50">
+                class="absolute right-0 mt-2 w-48 bg-white text-black rounded-lg shadow-lg border border-gray-300 overflow-hidden z-50">
+                <!-- เพิ่ม user role เสมอ -->
+                @if(session('role') !== 'user')
+                <form method="POST" action="{{ route('login.changerole') }}">
+                    @csrf
+                    <input type="hidden" name="role" value="user">
+                    <button type="submit" class="block w-full text-left px-4 py-2 hover:bg-gray-200 transition-all">
+                        user
+                    </button>
+                </form>
+                @endif
+                
                 @foreach(session('user_roles', []) as $role)
                     <form method="POST" action="{{ route('login.changerole') }}">
                         @csrf
@@ -70,10 +81,13 @@
         <div x-show="sidebarOpen" x-transition style="margin-top: 3.5%"
             class="fixed inset-y-0 left-0 w-64 bg-red-800 text-white p-6 space-y-3 z-40 shadow-xl transform transition-transform duration-300"
             :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'">
-            
             <!-- เมนูหลัก -->
-            <a href="{{ route('course.main') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all">📚 คอร์สเรียน</a>
-            <a href="{{ route('shop.main') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all">🛍️ ร้านค้า</a>
+            @if(trim(session('role')) === 'user' || trim(session('role')) === 'chef')
+                <a href="{{ url('/course/all') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all">📚 คอร์สเรียนทั้งหมด</a>
+            @endif
+            @if(trim(session('role')) === 'shop' || trim(session('role')) === 'user')
+                <a href="{{ route('shop.main') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all">🛍️ ร้านค้า</a>
+            @endif
 
             <!-- Dropdown สมัครบทบาท -->
             <div x-data="{ open: false }" class="relative">
@@ -99,10 +113,32 @@
                     @endif
                 
                     @if (!in_array('studio', session('user_roles', [])))
-                    <a href="{{ route('user.formstudio') }}" class="block px-4 py-3 text-white hover:bg-red-600 transition-all">🎥 สตู</a>
+                    <a href="{{ route('user.formstudio') }}" class="block px-4 py-3 text-white hover:bg-red-600 transition-all">🎥 สตูดิโอ</a>
                     @endif
                 </div>
             </div>
+            
+
+            <!-- เมนูเพิ่มเติมสำหรับ Chef/Studio -->
+        @if(trim(session('role')) === 'chef' || trim(session('role')) === 'studio')
+            @php
+                $userRole = session('role'); // ดึงบทบาทจาก Session
+            @endphp
+
+            @if($userRole === 'studio')
+                <a href="{{ url('/studio') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all">🏢 สตูดิโอ</a>
+                <a href="{{ route('studio.manage') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all">📅 การเช่าสตูดิโอ</a>
+            @else
+                <a href="{{ route('studio.userindex') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all">🏢 สตูดิโอ</a>
+                <a href="{{ route('chef.booking') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all">📅 การเช่าสตูดิโอ</a>
+            @endif
+            
+            @if($userRole === 'chef')
+                <a href="{{ route('chef.createCourse') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all"">✏️ สร้างคอร์ส</a>
+                <a href="{{ route('chef.mymenu') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all"">🍽 เมนูของฉัน</a>
+            @endif
+            
+        @endif
 
             <!-- ปุ่มออกจากระบบ -->
             <a href="{{ route('login.logout') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all">🚪 ออกจากระบบ</a>
@@ -123,27 +159,81 @@
             let currentUrl = window.location.href;
             let userRole = '{{ session('role') }}';
             
-            let currentStatus = '';
-            if (currentUrl.includes('status=')) {
-                currentStatus = currentUrl.split('status=')[1].split('&')[0];
+            // ถ้าอยู่ในหน้า course ให้ไปที่หน้า search
+            if (currentUrl.includes('/course/mycourse') || currentUrl.includes('/allcourse') || currentUrl.includes('/course/all')) {
+                if (currentUrl.includes('/course/mycourse')) {
+                    window.location.href = "{{ route('course.myCourseSearch') }}?search=" + encodeURIComponent(query);
+                } else {
+                    window.location.href = "{{ route('course.mainSearch') }}?search=" + encodeURIComponent(query);
+                }
+                return;
             }
             
+            // ถ้าไม่ใช่หน้า course ให้ค้นหาตามบทบาท
             if (userRole === 'studio') {
                 if (currentUrl.includes('/studio/manage')) {
                     let searchParams = new URLSearchParams();
                     if (currentStatus) searchParams.append('status', currentStatus);
                     searchParams.append('search', query);
                     window.location.href = "{{ route('studio.manage') }}?" + searchParams.toString();
-                } else {
+                } else if (currentUrl.includes('/studio/mystudios')) {
+                    window.location.href = "{{ route('mystudio.search') }}?q=" + encodeURIComponent(query);
+                } else if (currentUrl.includes('/studio')) {
                     window.location.href = "{{ route('studio.search') }}?q=" + encodeURIComponent(query);
                 }
             } else if (userRole === 'chef') {
-                window.location.href = "{{ route('chef.booking') }}?" + query;
-            } else {
-                window.location.href = "{{ route('studio.search') }}?q=" + encodeURIComponent(query);
+                if (currentUrl.includes('/studio/mybooking')) {
+                    let searchParams = new URLSearchParams();
+                    if (currentStatus) searchParams.append('status', currentStatus);
+                    searchParams.append('search', query);
+                    window.location.href = "/studio/mybooking?" + searchParams.toString();
+                } else if (currentUrl.includes('/studio')) {
+                    window.location.href = "{{ route('studio.search') }}?q=" + encodeURIComponent(query);
+                } else if (currentUrl.includes('/course/mycourse')) {
+                    window.location.href = "{{ route('course.myCourseSearch') }}?search=" + encodeURIComponent(query);
+                }
+            } else if (userRole === 'user') {
+                // ถ้าอยู่ในหน้า course ให้ไปที่หน้า search
+                if (currentUrl.includes('/course/mycourse') || currentUrl.includes('/allcourse') || currentUrl.includes('/course/all')) {
+                    if (currentUrl.includes('/course/mycourse')) {
+                        window.location.href = "{{ route('course.myCourseSearch') }}?search=" + encodeURIComponent(query);
+                    } else {
+                        window.location.href = "{{ route('course.mainSearch') }}?search=" + encodeURIComponent(query);
+                    }
+                } else if (currentUrl.includes('/studio')) {
+                    window.location.href = "{{ route('studio.search') }}?q=" + encodeURIComponent(query);
+                }
             }
         }
     }
+
+    // เพิ่ม event listener สำหรับปุ่ม Enter
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.querySelector('input[placeholder="🔍︎ ค้นหา..."]');
+        if (searchInput) {
+            searchInput.addEventListener('keydown', function(event) {
+                if (event.key === 'Enter') {
+                    event.preventDefault(); // ป้องกันการ submit form
+                    searchFunction();
+                }
+            });
+        }
+    });
+
+    // เพิ่มปุ่มกลับถ้ามีการค้นหาใน URL
+    document.addEventListener('DOMContentLoaded', function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.has('q') || urlParams.has('search')) {
+            const existingBackButton = document.querySelector('.back-button');
+            if (!existingBackButton) {
+                const backButton = document.createElement('button');
+                backButton.innerHTML = '← กลับ';
+                backButton.className = 'back-button fixed bottom-4 right-4 bg-red-600 text-white px-4 py-2 rounded-lg shadow-lg hover:bg-red-700 transition-all z-50';
+                backButton.onclick = () => window.history.back();
+                document.body.appendChild(backButton);
+            }
+        }
+    });
 </script>
 
 </html>

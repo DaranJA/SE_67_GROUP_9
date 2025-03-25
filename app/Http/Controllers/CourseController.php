@@ -1,0 +1,452 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Session;
+use App\Models\CourseModel;
+use App\Models\CourseMenuModel;
+use App\Models\CourseStudentModel;
+use App\Models\MenuModel;
+use App\Models\ChefModel;
+
+
+class CourseController extends Controller
+{
+    public function main()
+    {
+        try {
+            // ดึงข้อมูลคอร์สและเมนูทั้งหมด
+            $courses = DB::table('Course')
+                ->join('Chef', 'Course.idChef', '=', 'Chef.idChef')
+                ->join('Course_Menu', 'Course.idCourse', '=', 'Course_Menu.idCourse')
+                ->join('Menu', 'Course_Menu.idMenu', '=', 'Menu.idMenu')
+                ->leftJoin('DateCourse', 'Course.idCourse', '=', 'DateCourse.idCourse')
+                ->leftJoin('Book_Studio', 'DateCourse.idBook_Studio', '=', 'Book_Studio.idBook_Studio')
+                ->leftJoin('Studio_Kitchen', 'Book_Studio.idStudio_Kitchen', '=', 'Studio_Kitchen.idStudio_Kitchen')
+                ->leftJoin('Course_Student', 'Course.idCourse', '=', 'Course_Student.idCourse')
+                ->select(
+                    'Course.idCourse as id',
+                    'Course.price',
+                    'Course.maxpeople as spots',
+                    'Course.dateclose as deadline',
+                    'Chef.name as chef',
+                    DB::raw('GROUP_CONCAT(DISTINCT Studio_Kitchen.location) as locations'),
+                    DB::raw('GROUP_CONCAT(DISTINCT DateCourse.date) as course_dates'),
+                    DB::raw('GROUP_CONCAT(DISTINCT Menu.name) as menu_names'),
+                    DB::raw('GROUP_CONCAT(DISTINCT Menu.picture) as menu_pictures'),
+                    DB::raw('COUNT(DISTINCT Course_Student.idCourse_Student) as current_students')
+                )
+                ->groupBy('Course.idCourse', 'Course.price', 'Course.maxpeople', 'Course.dateclose', 'Chef.name')
+                ->paginate(10);
+
+            $data = [
+                'courses' => $courses,
+                'message' => null
+            ];
+
+            // ตรวจสอบว่ามีข้อมูลหรือไม่
+            if ($courses->isEmpty()) {
+                $data['message'] = 'ยังไม่มีคอร์สที่เปิดสอนในขณะนี้';
+            }
+
+            return view('user.maincourse', $data);
+            
+        } catch (\Exception $e) {
+            return view('user.maincourse', [
+                'courses' => collect([]),
+                'message' => 'เกิดข้อผิดพลาดในการดึงข้อมูลคอร์ส: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    public function myCourse()
+    {
+        try {
+            // ตรวจสอบการล็อกอิน
+            if (!auth()->check()) {
+                return redirect()->route('login.form_login')->with('error', 'กรุณาเข้าสู่ระบบก่อน');
+            }
+
+            // ตรวจสอบ role
+            if (!session()->has('role')) {
+                return redirect()->route('login.form_login')->with('error', 'กรุณาเข้าสู่ระบบก่อน');
+            }
+
+            if (session('role') !== 'chef') {
+                return redirect()->route('course.main')->with('error', 'กรุณาเข้าสู่ระบบในฐานะเชฟ');
+            }
+
+            $chefId = session('idChef');
+            
+            if (!$chefId) {
+                return redirect()->route('course.main')->with('error', 'ไม่พบข้อมูลเชฟ กรุณาเข้าสู่ระบบใหม่');
+            }
+
+            // ดึงข้อมูลคอร์ส
+            $courses = DB::table('Course')
+                ->join('Chef', 'Course.idChef', '=', 'Chef.idChef')
+                ->join('Course_Menu', 'Course.idCourse', '=', 'Course_Menu.idCourse')
+                ->join('Menu', 'Course_Menu.idMenu', '=', 'Menu.idMenu')
+                ->leftJoin('DateCourse', 'Course.idCourse', '=', 'DateCourse.idCourse')
+                ->leftJoin('Book_Studio', 'DateCourse.idBook_Studio', '=', 'Book_Studio.idBook_Studio')
+                ->leftJoin('Studio_Kitchen', 'Book_Studio.idStudio_Kitchen', '=', 'Studio_Kitchen.idStudio_Kitchen')
+                ->leftJoin('Course_Student', 'Course.idCourse', '=', 'Course_Student.idCourse')
+                ->where('Course.idChef', $chefId)
+                ->select(
+                    'Course.idCourse as id',
+                    'Course.price',
+                    'Course.maxpeople as spots',
+                    'Course.dateclose as deadline',
+                    'Chef.name as chef',
+                    DB::raw('GROUP_CONCAT(DISTINCT Studio_Kitchen.location) as locations'),
+                    DB::raw('GROUP_CONCAT(DISTINCT DateCourse.date) as course_dates'),
+                    DB::raw('GROUP_CONCAT(DISTINCT Menu.name) as menu_names'),
+                    DB::raw('GROUP_CONCAT(DISTINCT Menu.picture) as menu_pictures'),
+                    DB::raw('COUNT(DISTINCT Course_Student.idCourse_Student) as current_students')
+                )
+                ->groupBy('Course.idCourse', 'Course.price', 'Course.maxpeople', 'Course.dateclose', 'Chef.name')
+                ->paginate(10);
+
+            $data = [
+                'courses' => $courses,
+                'message' => null
+            ];
+
+            if ($courses->isEmpty()) {
+                $data['message'] = 'คุณยังไม่มีคอร์สที่เปิดสอน';
+            }
+
+            return view('chef.mycourse', $data);
+        } catch (\Exception $e) {
+            return redirect()->route('course.main')->with('error', 'เกิดข้อผิดพลาดในการดึงข้อมูลคอร์ส: ' . $e->getMessage());
+        }
+    }
+
+    public function detail($id)
+    {
+        try {
+            // ดึงข้อมูลคอร์สพร้อมข้อมูลที่เกี่ยวข้อง
+            $course = DB::table('Course')
+                ->join('Chef', 'Course.idChef', '=', 'Chef.idChef')
+                ->join('Course_Menu', 'Course.idCourse', '=', 'Course_Menu.idCourse')
+                ->join('Menu', 'Course_Menu.idMenu', '=', 'Menu.idMenu')
+                ->leftJoin('DateCourse', 'Course.idCourse', '=', 'DateCourse.idCourse')
+                ->leftJoin('Book_Studio', 'DateCourse.idBook_Studio', '=', 'Book_Studio.idBook_Studio')
+                ->leftJoin('Studio_Kitchen', 'Book_Studio.idStudio_Kitchen', '=', 'Studio_Kitchen.idStudio_Kitchen')
+                ->leftJoin('Course_Student', 'Course.idCourse', '=', 'Course_Student.idCourse')
+                ->where('Course.idCourse', $id)
+                ->select(
+                    'Course.idCourse as id',
+                    'Course.price',
+                    'Course.maxpeople as spots',
+                    'Course.dateclose as deadline',
+                    'Chef.name as chef',
+                    DB::raw('GROUP_CONCAT(DISTINCT Studio_Kitchen.location) as locations'),
+                    DB::raw('GROUP_CONCAT(DISTINCT DateCourse.date) as course_dates'),
+                    DB::raw('GROUP_CONCAT(DISTINCT DateCourse.time) as course_times'),
+                    DB::raw('GROUP_CONCAT(DISTINCT Menu.name) as menu_names'),
+                    DB::raw('GROUP_CONCAT(DISTINCT Menu.description) as menu_descriptions'),
+                    DB::raw('GROUP_CONCAT(DISTINCT Menu.picture) as menu_pictures'),
+                    DB::raw('COUNT(DISTINCT Course_Student.idCourse_Student) as current_students')
+                )
+                ->groupBy('Course.idCourse', 'Course.price', 'Course.maxpeople', 'Course.dateclose', 'Chef.name')
+                ->first();
+            
+            if (!$course) {
+                return redirect()->route('course.main')->with('error', 'ไม่พบข้อมูลคอร์ส');
+            }
+
+            return view('user.coursedetail', ['course' => $course]);
+            
+        } catch (\Exception $e) {
+            return redirect()->route('course.main')->with('error', 'เกิดข้อผิดพลาดในการดึงข้อมูลคอร์ส: ' . $e->getMessage());
+        }
+    }
+
+    public function myCourseSearch(Request $request)
+    {
+        try {
+            $search = $request->input('search');
+            $chefId = session('idChef');
+            
+            // Debug log สำหรับ input
+            \Log::info('Search input:', ['search' => $search]);
+            
+            // ดึงข้อมูลคอร์สและเมนูทั้งหมด
+            $courses = DB::table('Course')
+                ->join('Chef', 'Course.idChef', '=', 'Chef.idChef')
+                ->join('Course_Menu', 'Course.idCourse', '=', 'Course_Menu.idCourse')
+                ->join('Menu', 'Course_Menu.idMenu', '=', 'Menu.idMenu')
+                ->leftJoin('DateCourse', 'Course.idCourse', '=', 'DateCourse.idCourse')
+                ->leftJoin('Book_Studio', 'DateCourse.idBook_Studio', '=', 'Book_Studio.idBook_Studio')
+                ->leftJoin('Studio_Kitchen', 'Book_Studio.idStudio_Kitchen', '=', 'Studio_Kitchen.idStudio_Kitchen')
+                ->leftJoin('Course_Student', 'Course.idCourse', '=', 'Course_Student.idCourse')
+                ->where('Course.idChef', $chefId)
+                ->where(function($query) use ($search) {
+                    // ค้นหาจากชื่อเมนู
+                    $query->where('Menu.name', 'like', '%' . $search . '%')
+                          ->orWhere('Menu.description', 'like', '%' . $search . '%')
+                          // ค้นหาจากชื่อเชฟ
+                          ->orWhere('Chef.name', 'like', '%' . $search . '%')
+                          // ค้นหาจากสถานที่เรียน
+                          ->orWhere('Studio_Kitchen.location', 'like', '%' . $search . '%')
+                          // ค้นหาจากวันที่เรียน
+                          ->orWhere(function($q) use ($search) {
+                              try {
+                                  // แปลงวันที่ภาษาไทยเป็นภาษาอังกฤษ
+                                  $thaiDate = str_replace(
+                                      ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 
+                                       'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'],
+                                      ['January', 'February', 'March', 'April', 'May', 'June', 
+                                       'July', 'August', 'September', 'October', 'November', 'December'],
+                                      $search
+                                  );
+                                  
+                                  // แปลงวันที่เป็นรูปแบบ Y-m-d
+                                  $date = \Carbon\Carbon::createFromFormat('d F Y', $thaiDate);
+                                  $formattedDate = $date->format('Y-m-d');
+                                  
+                                  // ค้นหาวันที่ในรูปแบบ Y-m-d
+                                  $q->where(function($subQ) use ($formattedDate) {
+                                      $subQ->where('DateCourse.date', '=', $formattedDate)
+                                           ->orWhere('Course.dateclose', '=', $formattedDate);
+                                  });
+                              } catch (\Exception $e) {
+                                  // ถ้าแปลงวันที่ไม่สำเร็จ ให้ค้นหาด้วยข้อความเดิม
+                                  $q->where(function($subQ) use ($search) {
+                                      $subQ->where('DateCourse.date', 'like', '%' . $search . '%')
+                                           ->orWhere('Course.dateclose', 'like', '%' . $search . '%');
+                                  });
+                              }
+                          })
+                          // ค้นหาจากราคา (ถ้าเป็นตัวเลข)
+                          ->orWhere(function($q) use ($search) {
+                              // แปลงราคาที่มีเครื่องหมายคั่นพันและคำว่า "บาท"
+                              $priceStr = str_replace(['บาท', ',', ' '], '', $search);
+                              if (is_numeric($priceStr)) {
+                                  $price = floatval($priceStr);
+                                  $q->where('Course.price', '<=', $price);
+                              }
+                          });
+                })
+                ->select(
+                    'Course.idCourse as id',
+                    'Course.price',
+                    'Course.maxpeople as spots',
+                    'Course.dateclose as deadline',
+                    'Chef.name as chef',
+                    DB::raw('GROUP_CONCAT(DISTINCT Studio_Kitchen.location) as locations'),
+                    DB::raw('GROUP_CONCAT(DISTINCT DateCourse.date) as course_dates'),
+                    DB::raw('GROUP_CONCAT(DISTINCT Menu.name) as menu_names'),
+                    DB::raw('GROUP_CONCAT(DISTINCT Menu.picture) as menu_pictures'),
+                    DB::raw('COUNT(DISTINCT Course_Student.idCourse_Student) as current_students')
+                )
+                ->groupBy('Course.idCourse', 'Course.price', 'Course.maxpeople', 'Course.dateclose', 'Chef.name')
+                ->orderBy('Course.price', 'asc') // เรียงราคาจากน้อยไปมาก
+                ->paginate(10);
+
+            // Debug log สำหรับผลลัพธ์
+            \Log::info('Search results:', [
+                'total_results' => $courses->count(),
+                'search_term' => $search
+            ]);
+
+            $data = [
+                'courses' => $courses,
+                'message' => null,
+                'search' => $search
+            ];
+
+            // ตรวจสอบว่ามีข้อมูลหรือไม่
+            if ($courses->isEmpty()) {
+                $data['message'] = 'ไม่พบคอร์สที่ค้นหา';
+            }
+
+            return view('chef.mycoursesearch', $data);
+            
+        } catch (\Exception $e) {
+            \Log::error('Search error:', [
+                'error' => $e->getMessage(),
+                'search' => $search
+            ]);
+            
+            return view('chef.mycoursesearch', [
+                'courses' => collect([]),
+                'message' => 'เกิดข้อผิดพลาดในการค้นหาคอร์ส: ' . $e->getMessage(),
+                'search' => $search
+            ]);
+        }
+    }
+
+    public function mainSearch(Request $request)
+    {
+        try {
+            $search = $request->input('search');
+            
+            // Debug log สำหรับ input
+            \Log::info('Search input:', ['search' => $search]);
+            
+            // ดึงข้อมูลคอร์สและเมนูทั้งหมด
+            $courses = DB::table('Course')
+                ->join('Chef', 'Course.idChef', '=', 'Chef.idChef')
+                ->join('Course_Menu', 'Course.idCourse', '=', 'Course_Menu.idCourse')
+                ->join('Menu', 'Course_Menu.idMenu', '=', 'Menu.idMenu')
+                ->leftJoin('DateCourse', 'Course.idCourse', '=', 'DateCourse.idCourse')
+                ->leftJoin('Book_Studio', 'DateCourse.idBook_Studio', '=', 'Book_Studio.idBook_Studio')
+                ->leftJoin('Studio_Kitchen', 'Book_Studio.idStudio_Kitchen', '=', 'Studio_Kitchen.idStudio_Kitchen')
+                ->leftJoin('Course_Student', 'Course.idCourse', '=', 'Course_Student.idCourse')
+                ->where(function($query) use ($search) {
+                    // ค้นหาจากชื่อเมนู
+                    $query->where('Menu.name', 'like', '%' . $search . '%')
+                          ->orWhere('Menu.description', 'like', '%' . $search . '%')
+                          // ค้นหาจากชื่อเชฟ
+                          ->orWhere('Chef.name', 'like', '%' . $search . '%')
+                          // ค้นหาจากสถานที่เรียน
+                          ->orWhere('Studio_Kitchen.location', 'like', '%' . $search . '%')
+                          // ค้นหาจากวันที่เรียน
+                          ->orWhere(function($q) use ($search) {
+                              try {
+                                  // แปลงวันที่ภาษาไทยเป็นภาษาอังกฤษ
+                                  $thaiDate = str_replace(
+                                      ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 
+                                       'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'],
+                                      ['January', 'February', 'March', 'April', 'May', 'June', 
+                                       'July', 'August', 'September', 'October', 'November', 'December'],
+                                      $search
+                                  );
+                                  
+                                  // แปลงวันที่เป็นรูปแบบ Y-m-d
+                                  $date = \Carbon\Carbon::createFromFormat('d F Y', $thaiDate);
+                                  $formattedDate = $date->format('Y-m-d');
+                                  
+                                  // ค้นหาวันที่ในรูปแบบ Y-m-d
+                                  $q->where(function($subQ) use ($formattedDate) {
+                                      $subQ->where('DateCourse.date', '=', $formattedDate)
+                                           ->orWhere('Course.dateclose', '=', $formattedDate);
+                                  });
+                              } catch (\Exception $e) {
+                                  // ถ้าแปลงวันที่ไม่สำเร็จ ให้ค้นหาด้วยข้อความเดิม
+                                  $q->where(function($subQ) use ($search) {
+                                      $subQ->where('DateCourse.date', 'like', '%' . $search . '%')
+                                           ->orWhere('Course.dateclose', 'like', '%' . $search . '%');
+                                  });
+                              }
+                          })
+                          // ค้นหาจากราคา (ถ้าเป็นตัวเลข)
+                          ->orWhere(function($q) use ($search) {
+                              // แปลงราคาที่มีเครื่องหมายคั่นพันและคำว่า "บาท"
+                              $priceStr = str_replace(['บาท', ',', ' '], '', $search);
+                              if (is_numeric($priceStr)) {
+                                  $price = floatval($priceStr);
+                                  $q->where('Course.price', '<=', $price);
+                              }
+                          });
+                })
+                ->select(
+                    'Course.idCourse as id',
+                    'Course.price',
+                    'Course.maxpeople as spots',
+                    'Course.dateclose as deadline',
+                    'Chef.name as chef',
+                    DB::raw('GROUP_CONCAT(DISTINCT Studio_Kitchen.location) as locations'),
+                    DB::raw('GROUP_CONCAT(DISTINCT DateCourse.date) as course_dates'),
+                    DB::raw('GROUP_CONCAT(DISTINCT Menu.name) as menu_names'),
+                    DB::raw('GROUP_CONCAT(DISTINCT Menu.picture) as menu_pictures'),
+                    DB::raw('COUNT(DISTINCT Course_Student.idCourse_Student) as current_students')
+                )
+                ->groupBy('Course.idCourse', 'Course.price', 'Course.maxpeople', 'Course.dateclose', 'Chef.name')
+                ->orderBy('Course.price', 'asc') // เรียงราคาจากน้อยไปมาก
+                ->paginate(10);
+
+            // Debug log สำหรับผลลัพธ์
+            \Log::info('Search results:', [
+                'total_results' => $courses->count(),
+                'search_term' => $search
+            ]);
+
+            $data = [
+                'courses' => $courses,
+                'message' => null,
+                'search' => $search
+            ];
+
+            // ตรวจสอบว่ามีข้อมูลหรือไม่
+            if ($courses->isEmpty()) {
+                $data['message'] = 'ไม่พบคอร์สที่ค้นหา';
+            }
+
+            return view('user.maincoursesearch', $data);
+            
+        } catch (\Exception $e) {
+            \Log::error('Search error:', [
+                'error' => $e->getMessage(),
+                'search' => $search
+            ]);
+            
+            return view('user.maincoursesearch', [
+                'courses' => collect([]),
+                'message' => 'เกิดข้อผิดพลาดในการค้นหาคอร์ส: ' . $e->getMessage(),
+                'search' => $search
+            ]);
+        }
+    }
+    
+    public function store(Request $request)
+{
+    // Validate the request
+    $validated = $request->validate([
+        'course_name' => 'required|string|max:255',
+        'price' => 'required|numeric|min:0',
+        'maxpeople' => 'required|integer|min:1',
+        'dateclose' => 'required|date',
+        'menus' => 'required|array',
+        'bookings' => 'required|array',
+    ]);
+
+    // Get the authenticated user
+    $user = auth()->user();
+    $chef = DB::table('Chef')->where('idAccount', $user->idAccount)->first();
+
+    // Create the course
+    $courseId = DB::table('Course')->insertGetId([
+        'price' => $validated['price'],
+        'dateclose' => $validated['dateclose'],
+        'maxpeople' => $validated['maxpeople'],
+        'idChef' => $chef->idChef,
+        // Add course name if you have a column for it
+    ]);
+
+    // Associate menus with the course
+    foreach ($validated['menus'] as $menuId) {
+        DB::table('Course_Menu')->insert([
+            'idCourse' => $courseId,
+            'idMenu' => $menuId,
+        ]);
+    }
+
+    // Associate bookings with the course and update their status to 'used'
+    foreach ($validated['bookings'] as $bookingId) {
+        // Create date course entry
+        $booking = DB::table('Book_Studio')->where('idBook_Studio', $bookingId)->first();
+        
+        DB::table('DateCourse')->insert([
+            'idBook_Studio' => $bookingId,
+            'time' => $booking->time,
+            'date' => $booking->date,
+            'idCourse' => $courseId,
+        ]);
+        
+        // Update booking status to 'used'
+        DB::table('Book_Studio')
+            ->where('idBook_Studio', $bookingId)
+            ->update(['status' => 'used']);
+    }
+
+    return redirect()->route('chef.mymenu')->with('success', 'คอร์สถูกสร้างเรียบร้อยแล้ว');
+}
+
+    
+}
