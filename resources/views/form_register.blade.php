@@ -10,53 +10,112 @@
   
 </head>
 <style>
-    /* ✅ Success Message */
-.alert-success {
-    background-color: #d4edda;
-    color: #155724;
-    padding: 10px;
-    border-radius: 5px;
-    margin-bottom: 10px;
-    border: 1px solid #c3e6cb;
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f1f5f9;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
 }
-
-/* ❌ Error Message */
-.alert-danger {
-    background-color: #f8d7da;
-    color: #721c24;
-    padding: 10px;
-    border-radius: 5px;
-    margin-bottom: 10px;
-    border: 1px solid #f5c6cb;
+.container {
+    background: white;
+    padding: 40px 50px;
+    border-radius: 16px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    max-width: 600px;
+    text-align: center;
 }
-
-/* ❌ ข้อความ Error ใต้ช่อง Input */
-.error-message {
-    color: red;
-    font-size: 14px;
-    margin-top: 5px;
+h2 {
+    font-size: 28px;
+    margin-bottom: 30px;
+    color: #111827;
 }
-
-/* ช่อง Input ที่มี Error */
-input.is-invalid {
-    border: 2px solid red;
-    background-color: #f8d7da;
+.input-group {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+.input-group input {
+    flex: 1;
+    padding: 14px;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    font-size: 16px;
+}
+input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    font-size: 16px;
+    margin-bottom: 16px;
 }
 .note {
-            font-family: Arial, sans-serif;
-            font-size: 11px;
-            color: #444;
-            font-weight: bold;
-        }
+    font-size: 14px;
+    text-align: left;
+    margin-top: 10px;
+    margin-bottom: 20px;
+    color: #334155;
+}
+.note ul {
+    padding-left: 20px;
+}
+.note li {
+    margin-bottom: 6px;
+}
+.buttons {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+}
+button {
+    flex: 1;
+    padding: 14px;
+    font-size: 16px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    background-color: #991b1b;
+    color: white;
+    transition: background 0.3s, transform 0.2s;
+}
+button:hover {
+    background-color: #7f1d1d;
+    transform: scale(1.03);
+}
+.cancel-btn {
+    background-color: #ef4444;
+}
+.cancel-btn:hover {
+    background-color: #dc2626;
+}
 
-        .note ul {
-            list-style-type: none;
-            padding-left: 0;
-        }
+/* Alerts */
+.alert-success,
+.alert-danger {
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    font-size: 15px;
+}
+.alert-success {
+    background-color: #d1fae5;
+    color: #065f46;
+    border: 1px solid #10b981;
+}
+.alert-danger {
+    background-color: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #f87171;
+}
+input.is-invalid {
+    border: 2px solid red;
+    background-color: #fef2f2;
+}
 
-        .note li {
-            margin-bottom: 5px;
-        }
 
 </style>
 <body>
@@ -93,9 +152,10 @@ input.is-invalid {
         </div>
        
         <div class="buttons">
-            <button onclick="goToLogin()">ยกเลิก</button>
-            <button onclick="return validatePasswords()">สร้างบัญชี</button>
-        </div>
+    <button type="button" onclick="goToLogin()" class="cancel-btn">ยกเลิก</button>
+    <button type="submit" onclick="return validatePasswords()">สร้างบัญชี</button>
+</div>
+
 
         
         @if ($errors->any())
@@ -165,30 +225,24 @@ input.is-invalid {
         }
     </style>
     <script>
-        function validatePasswords() {
-            var ans=true;
-
-            // var inputs = document.querySelectorAll("input");
-            // for (var i = 0; i < inputs.length; i++) {
-            //     if (inputs[i].value.trim() === "") {
-            //         alert("กรุณากรอกข้อมูลให้ครบทุกช่อง");
-            //         ans=false;
-            //         return ans;c
-            //     }
-            // }
-            var password = document.getElementById("password").value;
-            var confirmPassword = document.getElementById("confirmPassword").value;
-            if (password !== confirmPassword) {
-                alert("รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน");
-                ans=false;
-                return ans;
-            }
-            return ans;
-        }
 
         function goToLogin() {
-            window.location.href = '/login.form_login';
+            window.location.href = '/';
         }
+
+        function validatePasswords() {
+    const password = document.getElementById("password").value;
+    const confirmPassword = document.getElementById("password_confirmation").value;
+
+    if (password !== confirmPassword) {
+        alert("❌ รหัสผ่านไม่ตรงกัน");
+        return false;
+    }
+    return true;
+}
+
+
+
     </script>
 
 </body>

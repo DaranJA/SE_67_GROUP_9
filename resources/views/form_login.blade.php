@@ -5,139 +5,154 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>เข้าสู่ระบบ</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-        }
-        body {
-            background: url('background.jpg') no-repeat center center/cover;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-        }
-        .login-container {
-            background: white;
-            padding: 40px;
-            border-radius: 12px;
-            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
-            text-align: center;
-            max-width: 500px;
-            width: 100%;
-        }
-        .login-container h2 {
-            margin-bottom: 25px;
-            font-size: 24px;
-        }
-        .input-group {
-            margin-bottom: 20px;
-            text-align: left;
-        }
-        .input-group label {
-            display: block;
-            font-weight: bold;
-            margin-bottom: 5px;
-        }
-        .input-group input {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #ccc;
-            border-radius: 8px;
-        }
-        .button-group {
-            display: flex;
-            justify-content: space-between;
-            margin-top: 25px;
-        }
-        .button-group button {
-            padding: 12px 24px;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 16px;
-        }
-        .cancel-btn {
-            background: #a00;
-            color: white;
-            margin-left: auto;
-        }
-        .login-btn {
-            background: #800000;
-            color: white;
-        }
-        .register-link {
-            margin-top: 20px;
-            font-size: 16px;
-        }
-        .register-link a {
-            text-decoration: none;
-            font-weight: bold;
-            color: #800000;
-        }
-        /* Popup Modal */
-        .modal {
-            display: none;
-            position: fixed;
-            z-index: 999;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0, 0, 0, 0.5);
-            justify-content: center;
-            align-items: center;
-        }
-        .modal-content {
-            background: white;
-            padding: 20px;
-            border-radius: 8px;
-            text-align: center;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-            width: 300px;
-            position: relative;
-        }
-        .close {
-            position: absolute;
-            top: 10px;
-            right: 15px;
-            font-size: 24px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        /* ✅ Success Message */
-.alert-success {
-    background-color: #d4edda;
-    color: #155724;
-    padding: 10px;
-    border-radius: 5px;
-    margin-bottom: 10px;
-    border: 1px solid #c3e6cb;
-}
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+        background: #f1f5f9;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+    .login-container {
+        background: white;
+        padding: 50px;
+        border-radius: 16px;
+        box-shadow: 0 12px 25px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        max-width: 600px;
+        width: 100%;
+        transition: all 0.3s ease-in-out;
+    }
+    .login-container h2 {
+        margin-bottom: 30px;
+        font-size: 28px;
+        color: #111827;
+    }
+    .input-group {
+        margin-bottom: 24px;
+        text-align: left;
+    }
+    .input-group label {
+        display: block;
+        font-weight: bold;
+        margin-bottom: 8px;
+        color: #1f2937;
+        font-size: 16px;
+    }
+    .input-group input {
+        width: 100%;
+        padding: 14px;
+        border: 1px solid #ccc;
+        border-radius: 10px;
+        font-size: 16px;
+    }
+    .button-group {
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+        margin-top: 25px;
+    }
+    .button-group button {
+        flex: 1;
+        padding: 14px 20px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 16px;
+        transition: background 0.3s, transform 0.2s;
+    }
+    .cancel-btn {
+        background: #ef4444;
+        color: white;
+    }
+    .cancel-btn:hover {
+        background: #dc2626;
+        transform: scale(1.03);
+    }
+    .login-btn {
+        background: #991b1b;
+        color: white;
+    }
+    .login-btn:hover {
+        background: #7f1d1d;
+        transform: scale(1.03);
+    }
+    .register-link {
+        margin-top: 25px;
+        font-size: 16px;
+        color: #374151;
+    }
+    .register-link a {
+        text-decoration: none;
+        font-weight: bold;
+        color: #991b1b;
+    }
 
-/* ❌ Error Message */
-.alert-danger {
-    background-color: #f8d7da;
-    color: #721c24;
-    padding: 10px;
-    border-radius: 5px;
-    margin-bottom: 10px;
-    border: 1px solid #f5c6cb;
-}
+    /* Alert styles */
+    .alert-success, .alert-danger {
+        padding: 12px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        font-size: 15px;
+    }
+    .alert-success {
+        background-color: #d1fae5;
+        color: #065f46;
+        border: 1px solid #10b981;
+    }
+    .alert-danger {
+        background-color: #fee2e2;
+        color: #991b1b;
+        border: 1px solid #f87171;
+    }
 
-/* ❌ ข้อความ Error ใต้ช่อง Input */
-.error-message {
-    color: red;
-    font-size: 14px;
-    margin-top: 5px;
-}
+    .error-message {
+        color: red;
+        font-size: 14px;
+        margin-top: 5px;
+    }
+    input.is-invalid {
+        border: 2px solid red;
+        background-color: #fef2f2;
+    }
 
-/* ช่อง Input ที่มี Error */
-input.is-invalid {
-    border: 2px solid red;
-    background-color: #f8d7da;
-}
+    /* Modal */
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 999;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        justify-content: center;
+        align-items: center;
+    }
+    .modal-content {
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        text-align: center;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        width: 340px;
+        position: relative;
+    }
+    .close {
+        position: absolute;
+        top: 10px;
+        right: 15px;
+        font-size: 24px;
+        font-weight: bold;
+        cursor: pointer;
+        color: #991b1b;
+    }
+</style>
 
     </style>
 </head>
