@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Facades\Auth;
+use Carbon\Carbon;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -446,6 +448,270 @@ class CourseController extends Controller
     }
 
     return redirect()->route('chef.mymenu')->with('success', 'คอร์สถูกสร้างเรียบร้อยแล้ว');
+}
+    /**
+ * Show the form for editing the specified course.
+ */
+public function edit($id)
+{
+    $user = auth()->user();
+    $chef = DB::table('Chef')->where('idAccount', $user->idAccount)->first();
+    
+    if (!$chef) {
+        return redirect()->route('user.dashboard')->with('error', 'คุณไม่มีสิทธิ์เข้าถึงหน้านี้');
+    }
+    
+    $course = DB::table('Course')->where('idCourse', $id)->first();
+    
+    if (!$course || $course->idChef != $chef->idChef) {
+        return redirect()->route('course.main')->with('error', 'คุณไม่มีสิทธิ์แก้ไขคอร์สนี้');
+    }
+    
+    // Get all menus of the chef
+    $menus = DB::table('Menu')->where('idChef', $chef->idChef)->get();
+    
+    // Get selected menus for this course
+    $selectedMenus = DB::table('Course_Menu')
+        ->where('idCourse', $id)
+        ->pluck('idMenu')
+        ->toArray();
+        
+    // Get current studios for this course
+    $currentStudios = DB::table('DateCourse')
+        ->where('idCourse', $id)
+        ->join('Book_Studio', 'DateCourse.idBook_Studio', '=', 'Book_Studio.idBook_Studio')
+        ->join('Studio_Kitchen', 'Book_Studio.idStudio_Kitchen', '=', 'Studio_Kitchen.idStudio_Kitchen')
+        ->select(
+            'Book_Studio.*', 
+            'Studio_Kitchen.roomname', 
+            'Studio_Kitchen.location', 
+            'Studio_Kitchen.capacity',
+            'Studio_Kitchen.idStudio_Kitchen',
+            'DateCourse.idDateCourse'
+        )
+        ->get();
+        
+    // Get available studios (status = 'complete')
+    $availableStudios = DB::table('Book_Studio')
+        ->where('idChef', $chef->idChef)
+        ->where('status', 'complete')
+        ->join('Studio_Kitchen', 'Book_Studio.idStudio_Kitchen', '=', 'Studio_Kitchen.idStudio_Kitchen')
+        ->select(
+            'Book_Studio.*', 
+            'Studio_Kitchen.roomname', 
+            'Studio_Kitchen.location', 
+            'Studio_Kitchen.capacity',
+            'Studio_Kitchen.idStudio_Kitchen'
+        )
+        ->get();
+        
+    // Get studio images
+    $studioImages = [];
+    $allStudios = $currentStudios->merge($availableStudios);
+    
+    foreach ($allStudios as $studio) {
+        $pictures = DB::table('Studio_picture')
+            ->where('idStudio_Kitchen', $studio->idStudio_Kitchen)
+            ->get();
+            
+        if ($pictures->count() > 0) {
+            $studioImages[$studio->idStudio_Kitchen] = $pictures;
+        }
+    }
+    
+    // Get current students count
+    $currentStudentsCount = DB::table('Course_Student')
+        ->where('idCourse', $id)
+        ->count();
+    
+    // Add current students count to course object
+    $course->current_students = $currentStudentsCount;
+    
+    return view('chef.editCourse', compact(
+        'course', 
+        'menus', 
+        'selectedMenus', 
+        'currentStudios', 
+        'availableStudios', 
+        'studioImages'
+    ));
+}
+
+/**
+ * Update the specified course in storage.
+ */
+public function update(Request $request, $id)
+{
+    $user = auth()->user();
+    $chef = DB::table('Chef')->where('idAccount', $user->idAccount)->first();
+    
+    if (!$chef) {
+        return redirect()->route('user.dashboard')->with('error', 'คุณไม่มีสิทธิ์เข้าถึงหน้านี้');
+    }
+    
+    // Validate request
+    $request->validate([
+        'price' => 'required|numeric|min:1',
+        'maxpeople' => 'required|integer|min:1',
+        'dateclose' => 'required|date|after:today',
+        'menus' => 'required|array|min:1',
+    ]);
+    
+    $course = DB::table('Course')->where('idCourse', $id)->first();
+    
+    if (!$course || $course->idChef != $chef->idChef) {
+        return redirect()->route('course.main')->with('error', 'คุณไม่มีสิทธิ์แก้ไขคอร์สนี้');
+    }
+    
+    // Get current students count
+    $currentStudentsCount = DB::table('Course_Student')
+        ->where('idCourse', $id)
+        ->count();
+    
+    // Check if maxpeople is not less than current students
+    if ($request->maxpeople < $currentStudentsCount) {
+        return redirect()->back()->with('error', 'จำนวนผู้เรียนสูงสุดต้องไม่น้อยกว่าจำนวนผู้เรียนปัจจุบัน');
+    }
+    
+    // Get current studios
+    $currentStudios = DB::table('DateCourse')
+        ->where('idCourse', $id)
+        ->pluck('idBook_Studio')
+        ->toArray();
+        
+    // Get selected studios from form
+    $selectedCurrentStudios = $request->input('current_studios', []);
+    $selectedNewStudios = $request->input('new_studios', []);
+    $allSelectedStudios = array_merge($selectedCurrentStudios, $selectedNewStudios);
+    
+    // Check if at least one studio is selected
+    if (empty($allSelectedStudios)) {
+        return redirect()->back()->with('error', 'กรุณาเลือกสตูดิโออย่างน้อย 1 รายการ');
+    }
+    
+    // Check if closing date is at least 3 days before the earliest studio booking
+    $studioBookings = DB::table('Book_Studio')
+        ->whereIn('idBook_Studio', $allSelectedStudios)
+        ->get();
+        
+    $earliestBookingDate = null;
+    foreach ($studioBookings as $booking) {
+        $bookingDate = Carbon::parse($booking->date);
+        if ($earliestBookingDate === null || $bookingDate->lt($earliestBookingDate)) {
+            $earliestBookingDate = $bookingDate;
+        }
+    }
+    
+    $closingDate = Carbon::parse($request->dateclose);
+    if ($earliestBookingDate && $closingDate->diffInDays($earliestBookingDate) < 3) {
+        return redirect()->back()->with('error', 'วันปิดรับสมัครต้องเป็นวันก่อนวันที่เช่าสตูดิโออย่างน้อย 3 วัน');
+    }
+    
+    // Start transaction
+    DB::beginTransaction();
+    
+    try {
+        // Update course basic info
+        DB::table('Course')->where('idCourse', $id)->update([
+            'price' => $request->price,
+            'maxpeople' => $request->maxpeople,
+            'dateclose' => $request->dateclose,
+        ]);
+        
+        // Update menus
+        // First, remove all current menus
+        DB::table('Course_Menu')->where('idCourse', $id)->delete();
+        
+        // Then add selected menus
+        $menuIds = $request->menus;
+        foreach ($menuIds as $menuId) {
+            DB::table('Course_Menu')->insert([
+                'idCourse' => $id,
+                'idMenu' => $menuId,
+            ]);
+        }
+        
+        // Update studios
+        // Find studios to remove (in current but not in selected)
+        $studiosToRemove = array_diff($currentStudios, $selectedCurrentStudios);
+        
+        // Remove studios that are no longer selected
+        if (!empty($studiosToRemove)) {
+            DB::table('DateCourse')
+                ->where('idCourse', $id)
+                ->whereIn('idBook_Studio', $studiosToRemove)
+                ->delete();
+                
+            // Update these studios back to 'complete' status
+            DB::table('Book_Studio')
+                ->whereIn('idBook_Studio', $studiosToRemove)
+                ->update([
+                    'status' => 'complete',
+                ]);
+        }
+        
+        // Add new studios
+        foreach ($selectedNewStudios as $bookingId) {
+            $booking = DB::table('Book_Studio')
+                ->where('idBook_Studio', $bookingId)
+                ->first();
+                
+            if ($booking) {
+                // Add to DateCourse table
+                DB::table('DateCourse')->insert([
+                    'idBook_Studio' => $bookingId,
+                    'idCourse' => $id,
+                    'date' => $booking->date,
+                    'time' => $booking->time,
+                ]);
+                
+                // Update booking status to 'used'
+                DB::table('Book_Studio')
+                    ->where('idBook_Studio', $bookingId)
+                    ->update([
+                        'status' => 'used',
+                    ]);
+            }
+        }
+        
+        DB::commit();
+        
+        return redirect()->route('chef.mymenu')->with('success', 'คอร์สถูกอัปเดตเรียบร้อยแล้ว');
+    } catch (\Exception $e) {
+        DB::rollBack();
+        return redirect()->back()->with('error', 'เกิดข้อผิดพลาด: ' . $e->getMessage());
+    }
+}
+
+public function index()
+{
+    $user = auth()->user();
+    $chef = DB::table('Chef')->where('idAccount', $user->idAccount)->first();
+    
+    if (!$chef) {
+        return redirect()->route('user.dashboard')->with('error', 'คุณไม่มีสิทธิ์เข้าถึงหน้านี้');
+    }
+    
+    $courses = DB::table('Course')
+        ->where('idChef', $chef->idChef)
+        ->orderBy('dateclose', 'desc')
+        ->get();
+        
+    // เพิ่มข้อมูลเพิ่มเติมสำหรับแต่ละคอร์ส เช่น จำนวนนักเรียน
+    foreach ($courses as $course) {
+        $course->student_count = DB::table('Course_Student')
+            ->where('idCourse', $course->idCourse)
+            ->count();
+            
+        // เพิ่มข้อมูลเมนูของคอร์ส
+        $course->menus = DB::table('Course_Menu')
+            ->join('Menu', 'Course_Menu.idMenu', '=', 'Menu.idMenu')
+            ->where('Course_Menu.idCourse', $course->idCourse)
+            ->select('Menu.*')
+            ->get();
+    }
+    
+    return view('chef.mycourse', compact('courses'));
 }
 
     

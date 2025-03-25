@@ -97,46 +97,70 @@
 
                 <!-- ข้อมูลสถานที่เรียนและวันที่เรียน -->
                 <div class="mb-6">
-                    <h3 class="text-xl font-semibold text-gray-800 mb-4">📅 ตารางเรียน</h3>
-                    <div class="bg-gray-50 p-4 rounded-lg">
-                        @php
-                            $locations = explode(',', $course->locations);
-                            $dates = explode(',', $course->course_dates);
-                            $times = explode(',', $course->course_times);
-                            $uniqueLocations = array_unique(array_filter($locations));
-                            $uniqueDates = array_unique(array_filter($dates));
-                            $uniqueTimes = array_unique(array_filter($times));
-                        @endphp
+                <h3 class="text-xl font-semibold text-gray-800 mb-4">📅 ตารางเรียน</h3>
+                <div class="bg-gray-50 p-4 rounded-lg">
+                    @php
+                        // แยกข้อมูลออกมาเป็นชุด
+                        $locations = explode(',', $course->locations);
+                        $dates = explode(',', $course->course_dates);
+                        $times = explode(',', $course->course_times);
+            
+                        // สร้างอาร์เรย์เก็บข้อมูลสตูดิโอแต่ละชุด
+                        $studioSessions = [];
+                        for ($i = 0; $i < count($dates); $i++) {
+                            if (isset($dates[$i]) && !empty($dates[$i])) {
+                                $studioSessions[] = [
+                                'location' => $locations[$i] ?? '',
+                                'date' => $dates[$i],
+                                'time' => $times[$i] ?? '',
+                                'timestamp' => strtotime($dates[$i]) // เพื่อใช้ในการเรียงลำดับ
+                                ];
+                            }
+                        }
+            
+                        // เรียงลำดับตามวันที่ จากวันที่ใกล้ที่สุดไปไกลที่สุด
+                        usort($studioSessions, function($a, $b) {
+                         return $a['timestamp'] - $b['timestamp'];
+                        });
+                 @endphp
+        
+         @if(count($studioSessions) > 0)
+            <div class="space-y-4">
+                @foreach($studioSessions as $index => $session)
+                    <div class="border border-gray-200 rounded-lg p-4 bg-white shadow-sm hover:shadow-md transition-shadow duration-300">
+                        <div class="flex items-center justify-between mb-3">
+                            <h4 class="font-semibold text-lg text-gray-800">
+                                ครั้งที่ {{ $index + 1 }}
+                            </h4>
+                            <span class="text-sm bg-red-100 text-red-800 px-2 py-1 rounded-full">
+                                {{ \Carbon\Carbon::createFromTimestamp($session['timestamp'])->diffForHumans() }}
+                            </span>
+                        </div>
                         
-                        @if(count($uniqueLocations) > 0 && count($uniqueDates) > 0)
-                            <div class="space-y-4">
-                                @foreach($uniqueLocations as $location)
-                                    <div class="border-b border-gray-200 pb-4 last:border-b-0">
-                                        <h4 class="font-semibold text-lg text-gray-700 mb-2">📍 {{ $location }}</h4>
-                                        <div class="ml-4">
-                                            @foreach($uniqueDates as $date)
-                                                <div class="mb-4 p-3 bg-white rounded-lg shadow-sm">
-                                                    <div class="flex items-center mb-2">
-                                                        <span class="inline-block w-24 text-gray-600">📅 วันที่:</span>
-                                                        <span class="font-medium">{{ \Carbon\Carbon::parse($date)->locale('th')->isoFormat('D MMMM YYYY') }}</span>
-                                                    </div>
-                                                    @if(count($uniqueTimes) > 0)
-                                                        <div class="flex items-center">
-                                                            <span class="inline-block w-24 text-gray-600">⏰ เวลา:</span>
-                                                            <span class="font-medium">{{ str_replace('.', ':', $uniqueTimes[0]) }} น.</span>
-                                                        </div>
-                                                    @endif
-                                                </div>
-                                            @endforeach
-                                        </div>
-                                    </div>
-                                @endforeach
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="flex flex-col">
+                                <span class="text-gray-500 text-sm">📍 สถานที่</span>
+                                <span class="font-medium">{{ $session['location'] }}</span>
                             </div>
-                        @else
-                            <p class="text-gray-500">ยังไม่มีข้อมูลตารางเรียน</p>
-                        @endif
+                            
+                            <div class="flex flex-col">
+                                <span class="text-gray-500 text-sm">📅 วันที่</span>
+                                <span class="font-medium">{{ \Carbon\Carbon::parse($session['date'])->locale('th')->isoFormat('D MMMM YYYY') }}</span>
+                            </div>
+                            
+                            <div class="flex flex-col">
+                                <span class="text-gray-500 text-sm">⏰ เวลา</span>
+                                <span class="font-medium">{{ str_replace('.', ':', $session['time']) }} น.</span>
+                            </div>
+                        </div>
                     </div>
-                </div>
+                @endforeach
+            </div>
+        @else
+            <p class="text-gray-500">ยังไม่มีข้อมูลตารางเรียน</p>
+        @endif
+    </div>
+</div>
 
                 <!-- ข้อมูลวันที่ปิดรับสมัคร -->
                 <div class="mb-6">

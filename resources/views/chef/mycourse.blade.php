@@ -118,11 +118,18 @@
                             <p class="text-sm text-gray-600 mt-2">💰 ราคา:</p>
                             <p class="text-lg font-bold text-red-600">{{ number_format($course->price) }} บาท</p>
 
-                            <!-- ปุ่มดูรายละเอียด -->
-                            <div class="mt-auto text-right">
+                            <!-- ปุ่มดูรายละเอียดและแก้ไข -->
+                            <div class="mt-auto text-right flex justify-end gap-2">
                                 <a href="{{ route('course.detail', $course->id) }}" 
-                                   class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition duration-300">
+                                    class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition duration-300">
                                     ดูรายละเอียด
+                                </a>
+                                <a href="{{ route('chef.courses.edit', $course->id) }}" 
+                                    class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition duration-300 flex items-center">
+                                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                        </svg>
+                                    แก้ไข
                                 </a>
                             </div>
                         </div>
