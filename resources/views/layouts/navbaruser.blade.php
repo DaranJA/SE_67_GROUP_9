@@ -79,8 +79,6 @@
         <div x-show="sidebarOpen" x-transition style="margin-top: 3.5%"
             class="fixed inset-y-0 left-0 w-64 bg-red-800 text-white p-6 space-y-3 z-40 shadow-xl transform transition-transform duration-300"
             :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'">
-            <br>
-            <br>
             <!-- เมนูหลัก -->
             @if(trim(session('role')) === 'user' || trim(session('role')) === 'chef')
                 <a href="{{ url('/course/all') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all">📚 คอร์สเรียนทั้งหมด</a>
@@ -98,10 +96,6 @@
                     <span :class="open ? 'rotate-180' : 'rotate-0'" class="transition-transform">▼</span>
                 </button>
                 @endif
-
-                @if(trim(session('role')) === 'chef' ||trim(session('role')) === 'studio' )
-                <a href="{{ route('studio.index') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all">สตู</a>
-                @endif
             
                 <!-- เมนู Dropdown -->
                 <div x-show="open" x-transition 
@@ -117,7 +111,7 @@
                     @endif
                 
                     @if (!in_array('studio', session('user_roles', [])))
-                    <a href="{{ route('user.formstudio') }}" class="block px-4 py-3 text-white hover:bg-red-600 transition-all">🎥 สตู</a>
+                    <a href="{{ route('user.formstudio') }}" class="block px-4 py-3 text-white hover:bg-red-600 transition-all">🎥 สตูดิโอ</a>
                     @endif
                 </div>
             </div>
