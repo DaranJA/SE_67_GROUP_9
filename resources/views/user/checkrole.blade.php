@@ -56,23 +56,38 @@ $liststudio = DB::table('Studio')
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
-            font-family: 'Arial', sans-serif;
-            background-color: #f4f6f9;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            padding: 20px;
-        }
-        .form-container {
-            background-color: white;
-            border-radius: 16px;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-            width: 100%;
-            max-width: 1000px;
-            padding: 30px;
-            text-align: center;
-        }
+            background: url("{{ asset('storage/uploads/main.jpg') }}") no-repeat center center fixed;
+            background-size: cover;
+    font-family: 'Arial', sans-serif;
+    background-color: #ecf4fb;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.form-container {
+    background: rgba(255, 255, 255, 0.8); /* ใส 80% */
+    backdrop-filter: blur(10px);          /* เบลอพื้นหลังเล็กน้อย */
+    border-radius: 20px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+    padding: 30px;
+    width: 100%;
+    max-width: 1000px;
+    text-align: center;
+    position: relative;
+    border: 1px solid rgba(255,255,255,0.3);
+}
+.table-container {
+    background: rgba(255, 255, 255, 0.8); /* ใส 80% */
+    backdrop-filter: blur(10px);     
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0px 6px 16px rgba(0, 0, 0, 0.08);
+    overflow-x: auto;
+    margin-top: 20px;
+}
         .role-buttons { display: flex; justify-content: center; gap: 15px; margin-bottom: 20px; }
         .role-btn {
             background: #2563EB;
@@ -100,13 +115,8 @@ $liststudio = DB::table('Studio')
             padding: 8px 12px;
             font-size: 16px;
             border-radius: 6px;
-        }
-        .table-container {
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
-            overflow-x: auto;
-            margin-top: 20px;
+        
+       
         }
         .table {
             width: 100%;
@@ -153,14 +163,16 @@ $liststudio = DB::table('Studio')
         }
         #requestModal.show { display: flex; }
         .modal-content {
-            background: white;
-            border-radius: 16px;
-            padding: 30px;
-            max-width: 800px;
-            width: 100%; /* 👈 full width */
-            box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
-            position: relative;
-        }
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(8px);
+    border-radius: 16px;
+    padding: 30px;
+    max-width: 800px;
+    width: 100%;
+    box-shadow: 0 0 30px rgba(0,0,0,0.25);
+    position: relative;
+    border: 1px solid rgba(255,255,255,0.3);
+}
         .modal-content table {
     width: 100%; /* 👈 เต็มขอบ modal */
     border-collapse: collapse;

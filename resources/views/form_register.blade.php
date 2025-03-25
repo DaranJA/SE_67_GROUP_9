@@ -1,129 +1,125 @@
-
-
-<!DOCTYPE html>
-<html lang="th">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
-    <title>สมัครสมาชิก</title>
-  
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600&display=swap" rel="stylesheet">
 </head>
 <style>
-  body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: #f1f5f9;
+body {
+    font-family: 'Kanit', sans-serif;
+    background: url("{{ asset('storage/uploads/regiser.png') }}") no-repeat center center fixed;
+    background-size: cover;
+    height: 100vh;
     display: flex;
     justify-content: center;
     align-items: center;
-    height: 100vh;
-    margin: 0;
 }
+
 .container {
-    background: white;
-    padding: 40px 50px;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(12px);
     border-radius: 16px;
-    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+    padding: 40px 32px;
     width: 100%;
-    max-width: 600px;
-    text-align: center;
+    max-width: 580px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    color: #f9fafb;
 }
+
 h2 {
     font-size: 28px;
-    margin-bottom: 30px;
-    color: #111827;
+    font-weight: bold;
+    color: #dc2626;
+    margin-bottom: 20px;
 }
+
 .input-group {
     display: flex;
-    gap: 16px;
-    margin-bottom: 20px;
-}
-.input-group input {
-    flex: 1;
-    padding: 14px;
-    border: 1px solid #ccc;
-    border-radius: 10px;
-    font-size: 16px;
-}
-input {
-    width: 100%;
-    padding: 14px;
-    border: 1px solid #ccc;
-    border-radius: 10px;
-    font-size: 16px;
+    gap: 12px;
     margin-bottom: 16px;
 }
+
+.input-group input {
+    flex: 1;
+    padding: 12px 14px;
+    background: rgba(255,255,255,0.9);
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    font-size: 15px;
+    color: #111;
+}
+
+.input-group input::placeholder {
+    color: #6b7280;
+}
+
 .note {
     font-size: 14px;
-    text-align: left;
+    color: #e5e7eb;
     margin-top: 10px;
-    margin-bottom: 20px;
-    color: #334155;
+    text-align: left;
 }
+
 .note ul {
-    padding-left: 20px;
+    padding-left: 18px;
 }
+
 .note li {
     margin-bottom: 6px;
 }
+
 .buttons {
     display: flex;
     justify-content: space-between;
-    gap: 20px;
+    margin-top: 22px;
+    gap: 14px;
 }
+
 button {
     flex: 1;
-    padding: 14px;
-    font-size: 16px;
+    padding: 12px 16px;
     border: none;
     border-radius: 10px;
+    font-weight: 600;
+    font-size: 15px;
     cursor: pointer;
-    background-color: #991b1b;
-    color: white;
-    transition: background 0.3s, transform 0.2s;
+    transition: all 0.3s ease;
 }
-button:hover {
+
+.cancel-btn {
+    background-color: #f3f4f6;
+    color: #991b1b;
+}
+
+.cancel-btn:hover {
+    background-color: #e5e7eb;
+}
+
+button[type="submit"] {
+    background-color: #991b1b;
+    color: #fff;
+}
+
+button[type="submit"]:hover {
     background-color: #7f1d1d;
     transform: scale(1.03);
 }
-.cancel-btn {
-    background-color: #ef4444;
-}
-.cancel-btn:hover {
-    background-color: #dc2626;
-}
 
-/* Alerts */
-.alert-success,
-.alert-danger {
-    padding: 12px;
-    border-radius: 8px;
-    margin-bottom: 15px;
-    font-size: 15px;
-}
-.alert-success {
-    background-color: #d1fae5;
-    color: #065f46;
-    border: 1px solid #10b981;
-}
+/* Alert */
 .alert-danger {
     background-color: #fee2e2;
     color: #991b1b;
     border: 1px solid #f87171;
+    padding: 10px;
+    margin-top: 10px;
+    border-radius: 10px;
 }
-input.is-invalid {
-    border: 2px solid red;
-    background-color: #fef2f2;
-}
-
 
 </style>
+
 <body>
     
 
     <div class="container">
 
-        <h2>สร้างบัญชี</h2>
+        <h2><span style="color:#991b1b">🍳 สมัครสมาชิก</span></h2>
         <form action="{{ Route('login.register')}}" method="POST" enctype="multipart/form-data">
             @csrf
         <div class="input-group">
@@ -145,9 +141,11 @@ input.is-invalid {
         <div class="note">
             <p><u>หมายเหตุ</u></p>
             <ul>
-                <li>• รหัสผ่านต้องมีความยาวอย่างน้อย <b>8-16</b> ตัวอักษร</li>
-                <li>• มีตัวพิมพ์ใหญ่อย่างน้อย <b>1</b> ตัวอักษร</li>
-                <li>• อักขระพิเศษอย่างน้อย <b>1</b> ตัวอักษร</li>
+                <li>รหัสผ่านต้องมีความยาวอย่างน้อย <b>8-16</b> ตัวอักษร</li>
+                <li>มีตัวพิมพ์ใหญ่อย่างน้อย <b>1</b> ตัวอักษร</li>
+                <li>อักขระพิเศษอย่างน้อย <b>1</b> ตัวอักษร</li>
+                <li>ตัวอย่างอักขระพิเศษ <b></b> @$!%*#?&_</li>
+                
             </ul>
         </div>
        
@@ -176,54 +174,7 @@ input.is-invalid {
     </form>
     </div>
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-image: url('background.jpg'); /* ใส่ภาพพื้นหลัง */
-            background-size: cover;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-        }
-        .container {
-            background: white;
-            padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
-            text-align: center;
-            width: 450px;
-        }
-        .input-group {
-            display: flex;
-            justify-content: space-between;
-        }
-        .input-group input {
-            width: 48%;
-            margin: 1%;
-            margin-bottom: 3%;
-        }
-        input {
-            width: 90%;
-            padding: 10px;
-            margin: 10px 0;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-        }
-        .buttons {
-            display: flex;
-            justify-content: space-between;
-        }
-        button {
-            background-color: brown;
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 5px;
-            cursor: pointer;
-        }
-    </style>
+   
     <script>
 
         function goToLogin() {

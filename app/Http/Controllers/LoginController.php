@@ -138,14 +138,24 @@ class LoginController  extends Controller
             'password.required' => 'กรุณากรอกรหัสผ่าน',
             'password.min' => 'รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร',
             'password.confirmed' => 'การยืนยันรหัสผ่านไม่ตรงกัน',
+            'password.regex' => 'รหัสผ่านต้องมีตัวอักษรพิมพ์ใหญ่และอักขระพิเศษอย่างน้อย 1 ตัว',
         ];
+        
+
     
         // ✅ 2. ตรวจสอบข้อมูล (เปลี่ยน Table เป็น `accounts`)
         $validator = Validator::make($request->all(), [
             'username' => 'required|string|max:255|unique:Account,username',
             'email' => 'required|email|max:255|unique:Account,email',
             'phonenumber' => 'required|string|max:20|unique:Account,phonenumber',
-            'password' => 'required|string|min:8|confirmed'
+           'password' => [
+        'required',
+        'string',
+        'min:8',
+        'confirmed',
+        'regex:/[A-Z]/',         // ต้องมีตัวพิมพ์ใหญ่
+        'regex:/[@$!%*#?&_]/',    // ต้องมีอักขระพิเศษ
+    ]
         ], $messages);
     
         // ❌ ถ้าข้อมูลไม่ถูกต้อง ส่งกลับไปพร้อม Error
