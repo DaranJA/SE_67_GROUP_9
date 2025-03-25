@@ -50,8 +50,8 @@
                                 <th class="p-3 border">LOGO</th>
                                 <th class="p-3 border">ID Card</th>
                                 <th class="p-3 border">DBD Registered</th>
-                                <th class="p-3 border">status</th>
                                 <th class="p-3 border">Description</th>
+                                <th class="p-3 border">status</th>
                                 <th class="p-3 border">ตรวจสอบ</th>
                             </tr>
                         </thead>

@@ -165,39 +165,24 @@ Route::middleware(['auth'])->group(function () {
 
             Route::get('studio', [StudioController::class,'index'])->name('studio.index');
             Route::get('course/main', [CoruseController::class,'main'])->name('course.main');
-            Route::get('shop/main', [ShopController::class,'main'])->name('shop.main');
             Route::get('user/address', [UserController::class,'address'])->name('user.address');
             Route::post('user/address', [UserController::class,'add_address'])->name('user.add_address');
 
-
-
-
-
          //Main
-
          //Shop
-        Route::get('/manageshop', [ShopController::class,'myShops'])->name('shop.manageshop');
-
-            
-            
-            
-            
-            
-            
-            //Main
-            
-            //Shop
+                        
             Route::get('shop/main', [ShopController::class,'main'])->name('shop.main');
             Route::get('manageshop', [ShopController::class,'myShops'])->name('shop.manageshop');
             Route::get('shopfrontMain/{id}', [ShopController::class,'selectShopFirstPage'])->name('shop.shopfrontMain');
             Route::get('shopfrontProduct/{id}', [ShopController::class,'selectShopProduct'])->name('shop.shopfrontProduct');
             Route::get('productdetail/{idShop}/{idProduct}', [ShopController::class,'editProduct'])->name('shop.editProduct');
+            Route::get('addproduct', [ShopController::class,'addProduct'])->name('shop.addProduct');
+            Route::post('storeProduct', [ShopController::class,'storeProduct'])->name('shop.storeProduct');
+            Route::post('updateProduct', [ShopController::class,'updateProduct'])->name('shop.updateProduct');
+
 
             Route::get('/cart', function () {
                 return view('shop.cart');
-            });
-            Route::get('/addproduct', function () {
-                return view('shop.addproduct');
             });
             Route::get('/orderhistory', function () {
                 return view('shop.orderhistory');
@@ -205,4 +190,5 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/orderstatus', function () {
                 return view('shop.orderstatus');
             });
+        //Shop
     });

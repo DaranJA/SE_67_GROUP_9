@@ -29,7 +29,7 @@
             @foreach ($shop->ingredients as $ingredients)
             <div class="bg-white p-4 rounded-lg shadow-lg">
             
-                <img src="{{ asset($ingredients->pivot->picture) }}" alt="สินค้า" class="w-full h-32 object-cover rounded" onerror="this.src='https://placehold.co/150x150/CCCCCC/666666?text=No+Image'">
+                <img src="{{ asset('storage/'.$ingredients->pivot->picture) }}" alt="สินค้า" class="w-full h-32 object-cover rounded" onerror="this.src='https://placehold.co/150x150/CCCCCC/666666?text=No+Image'">
                 <h2 class="text-lg font-semibold mt-2">ชื่อวัตถุดิบ: {{ $ingredients->name }}</h2>
                 <p>ราคา: {{ $ingredients->pivot->priceperunit}} บาท</p>
                 <p>ปริมาณ 1 หน่วย: {{ $ingredients->pivot->weightperunit }} {{ $ingredients->pivot->unitname}}</p>

@@ -46,7 +46,7 @@
                     <!-- Template ของสินค้า (แนวนอนเรียงลงล่าง) -->
                     @foreach ($ShopIngredients as $ingredients)
                         <div class="flex items-center bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition">
-                            <img src="{{ asset($ingredients->pivot->picture) }}" alt="picture" class="w-20 h-20 object-cover rounded-lg border border-gray-300 shadow-sm">
+                            <img src="{{ asset('storage/' .$ingredients->pivot->picture) }}" alt="picture" class="w-20 h-20 object-cover rounded-lg border border-gray-300 shadow-sm">
                             <div class="ml-4 flex-1">
                                 <p class="font-bold text-gray-700">ชื่อวัตถุดิบ: {{ $ingredients->name }} {{ $ingredients->pivot->weightperunit }} {{ $ingredients->pivot->unitname }}</p>
                                 <p class="text-gray-600">💰 ราคา: {{ $ingredients->pivot->priceperunit }} บาท</p>

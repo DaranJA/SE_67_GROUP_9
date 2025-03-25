@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\IngredientModel;
 use App\Models\ShopIngredientModel;
 use App\Models\ShopModel;
 use Illuminate\Http\Request;
@@ -31,8 +32,59 @@ class ShopController extends Controller
     }
     public function selectShopProduct($idShop){
         $shop = ShopModel::getShop($idShop);
-        $ShopIngredients = $shop->ingredients()->paginate(15);
+        $ShopIngredients = $shop->ingredients()->paginate(9);
         return view('shop.shopfront', compact('shop', 'ShopIngredients'));
+    }
+
+    public function addProduct(){
+        $ingredients  = IngredientModel::getAll();
+        return view('shop.addproduct', compact('ingredients'));
+    }
+
+    public function storeProduct(Request $request)
+    {
+        $request->validate([
+            'ingredient_name' => 'required|string|max:255',
+            'type' => 'required|string',
+            'priceperunit' => 'required|numeric',
+            'weightperunit' => 'required|numeric',
+            'unitname' => 'required|string',
+            'count' => 'required|numeric',
+            'picture' => 'nullable|mimetypes:image/*|max:2048'
+        ]);
+    
+        // ค้นหาหรือสร้างวัตถุดิบใหม่
+        $ingredient = IngredientModel::firstOrCreate(
+            ['name' => $request->ingredient_name],
+            ['type' => $request->type] // ใช้ประเภทสินค้าจาก select
+        );
+    
+        // ดึงร้านค้า
+        $ownerId = auth()->id(); // ดึง ID เจ้าของ (ถ้าใช้ Authentication)
+        $shop = ShopModel::searchShopByAccount($ownerId)->first();
+
+        // ถ้ามีการอัปโหลดรูปภาพ
+        $imagePath = null;
+        if ($request->hasFile('picture')) {
+            // รับไฟล์จากฟอร์ม
+            $file = $request->file('picture');
+            
+            // ตั้งชื่อไฟล์ใหม่ด้วยเวลา (หรือใช้ชื่อที่ต้องการ)
+            $filename = time() . '_' . $file->getClientOriginalName();
+            
+            // เก็บไฟล์ใน storage/uploads/pic_ingr/{filename}
+            $imagePath = $file->storeAs('uploads/pic_ingr', $filename, 'public');
+        }
+        // เพิ่มข้อมูลลงใน Pivot Table (Shop_Ingredient)
+        $shop->ingredients()->attach($ingredient->idIngredeint, [
+            'weightperunit' => $request->weightperunit,
+            'unitname' => $request->unitname,
+            'priceperunit' => $request->priceperunit,
+            'count' => $request->count,
+            'picture' => $imagePath,
+        ]);
+    
+        return redirect()->route('shop.manageshop')->with('success', 'เพิ่มสินค้าเรียบร้อยแล้ว!');
     }
 
     public function editProduct($idShop, $idProduct){
@@ -49,6 +101,21 @@ class ShopController extends Controller
 
         //dd($productDetail->ingredients);
         return view('shop.productdetail', compact('productDetail'));
+    }
+
+    public function updateProduct(Request $request) {
+        $request->validate([
+            'shop_id' => 'required|integer|exists:shops,idShop',
+            'shop_ingredient_id' => 'required|integer|exists:shop_ingredient,idShop_Ingredient',
+            'ingredient_name' => 'required|string|max:255',
+            'priceperunit' => 'required|numeric',
+            'weightperunit' => 'required|numeric',
+            'unitname' => 'required|string',
+            'count' => 'required|numeric',
+            'picture' => 'nullable|mimetypes:image/*|max:2048'
+        ]);
+
+        return redirect()->route('shop.manageshop')->with('success', 'แก้ไขสินค้าเรียบร้อยแล้ว!');
     }
 
     //test function 
