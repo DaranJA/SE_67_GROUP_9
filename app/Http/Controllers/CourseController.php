@@ -393,4 +393,50 @@ class CourseController extends Controller
             ]);
         }
     }
+    
+    public function store(Request $request)
+    {
+        // ตรวจสอบว่าผู้ใช้มีข้อมูล Chef หรือไม่
+        $user = auth()->user();
+        $chef = DB::table('Chef')->where('idAccount', $user->idAccount)->where('status', 'complete')->first();
+        
+        if (!$chef) {
+            return redirect()->back()->with('error', 'คุณไม่มีสิทธิ์สร้างคอร์ส');
+        }
+        
+        // บันทึกข้อมูลคอร์ส
+        $courseId = DB::table('Course')->insertGetId([
+            'price' => $request->price,
+            'dateclose' => $request->dateclose,
+            'maxpeople' => $request->maxpeople,
+            'idChef' => $chef->idChef
+        ]);
+        
+        // บันทึกเมนูที่เลือก
+        if ($request->has('menus')) {
+            foreach ($request->menus as $menuId) {
+                DB::table('Course_Menu')->insert([
+                    'idCourse' => $courseId,
+                    'idMenu' => $menuId
+                ]);
+            }
+        }
+        
+        // บันทึกการจองสตูดิโอที่เลือก
+        if ($request->has('bookings')) {
+            foreach ($request->bookings as $bookingId) {
+                $booking = DB::table('Book_Studio')->where('idBook_Studio', $bookingId)->first();
+                
+                DB::table('DateCourse')->insert([
+                    'idBook_Studio' => $bookingId,
+                    'time' => $booking->time,
+                    'date' => $booking->date,
+                    'idCourse' => $courseId
+                ]);
+            }
+        }
+        
+        return redirect()->route('course.myCourse')->with('success', 'สร้างคอร์สเรียบร้อยแล้ว');
+    }
+    
 }

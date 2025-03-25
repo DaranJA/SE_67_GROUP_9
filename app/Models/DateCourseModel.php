@@ -11,7 +11,7 @@ class DateCourse extends Model
     protected $table = 'DateCourse';
     protected $primaryKey = 'idDateCourse';
     public $timestamps = false;
-    protected $fillable = ['idCourse', 'date', 'time', 'date', 'idBook_Studio'];
+    protected $fillable = ['idCourse', 'date', 'time', 'idBook_Studio'];
 
     // ความสัมพันธ์ระหว่าง DateCourse และ Course
     public function course()

@@ -10,8 +10,8 @@ class MenuIngredientModel extends Model
     public $timestamps = false;
     public $incrementing = true;
 
-    // แก้ไข $fillable ให้สอดคล้องกับโครงสร้างฐานข้อมูล (ลบ quantity และ unit)
-    protected $fillable = ['idIngredeint', 'idMenu']; // ตรวจสอบการสะกดให้ตรงกับในฐานข้อมูล
+    // แก้ไข $fillable ให้รวม quantity และ unit
+    protected $fillable = ['idIngredeint', 'idMenu', 'quantity', 'unit'];
 
     /**
      * ดึงข้อมูลความสัมพันธ์ระหว่างเมนูและวัตถุดิบทั้งหมด
@@ -38,7 +38,6 @@ class MenuIngredientModel extends Model
             ->get();
     }
 
-
     /**
      * เพิ่มความสัมพันธ์ระหว่างเมนูและวัตถุดิบ
      */
@@ -50,7 +49,9 @@ class MenuIngredientModel extends Model
         $validData = [
             'idMenu_Ingredient' => $newId,
             'idMenu' => $data['idMenu'],
-            'idIngredeint' => $data['idIngredeint']
+            'idIngredeint' => $data['idIngredeint'],
+            'quantity' => $data['quantity'] ?? 0,
+            'unit' => $data['unit'] ?? 'กรัม'
         ];
         
         DB::table('Menu_Ingredient')->insert($validData);
