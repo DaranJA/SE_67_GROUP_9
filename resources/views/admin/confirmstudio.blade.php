@@ -50,6 +50,7 @@
                                 <th class="p-3 border">ID Card</th>
                                 <th class="p-3 border">DBD Registered</th>
                                 <th class="p-3 border">Description</th>
+                                <th class="p-3 border">TimeRequest</th>
                                 <th class="p-3 border">Status</th>
                                 <th class="p-3 border">ตรวจสอบ</th>
                             </tr>
@@ -65,6 +66,7 @@
                                     <img src="{{ asset($studio->pic_dbd) }}" alt="DBD Registered" class="h-12">
                                 </td>
                                 <td class="p-3 border">{{ $studio->description_status }}</td>
+                                <td class="p-3 border">{{ $studio->timeRequest }}</td>
                                 <td class="p-3 border">
                                     <span class="px-3 py-1 rounded-lg 
                                     {{ $studio->status == 'pending' ? 'bg-blue-500' : 'bg-red-500' }}">

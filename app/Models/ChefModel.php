@@ -7,7 +7,7 @@ class ChefModel extends Model
 {
     protected $table = 'Chef';
     protected $primaryKey = 'idChef';
-    protected $fillable = ['name','pic_idcard','pic_certificate','status','description_status','idAccount', 'idAdmin']; // ระบุคอลัมน์ที่แก้ไขได้
+    protected $fillable = ['name','pic_idcard','pic_certificate','status','description_status','idAccount', 'idAdmin', 'timeRequest']; // ระบุคอลัมน์ที่แก้ไขได้
     public $timestamps = false; 
     public $incrementing = true;
 

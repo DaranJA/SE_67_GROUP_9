@@ -50,7 +50,8 @@
                                 <th class="p-3 border">ID card</th>
                                 <th class="p-3 border">Certificate</th>
                                 <th class="p-3 border">Description</th>
-                                <th class="p-3 border">status</th>
+                                <th class="p-3 border">TimeRequest</th>
+                                <th class="p-3 border">Status</th>
                                 <th class="p-3 border">ตรวจสอบ</th>
                             </tr>
                         </thead>
@@ -65,6 +66,7 @@
                                     <img src="{{ asset($chef->pic_certificate) }}" alt="Certificate" class="h-12">
                                 </td>
                                 <td class="p-3 border">{{ $chef->description_status }}</td>
+                                <td class="p-3 border">{{ $chef->timeRequest }}</td>
                                 <td class="p-3 border">
                                     <span class="px-3 py-1 rounded-lg 
                                     {{ $chef->status == 'pending' ? 'bg-blue-500' : 'bg-red-500' }}">

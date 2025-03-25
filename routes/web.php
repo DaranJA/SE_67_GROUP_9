@@ -159,6 +159,8 @@ Route::middleware(['auth'])->group(function () {
             Route::post('user/shop', [UserController::class,'shop'])->name('user.shop');
             Route::post('user/studio', [UserController::class,'studio'])->name('user.studio');
             Route::get('user/checkrole', [UserController::class,'checkrole'])->name('user.checkrole');
+            Route::get('search/shop-by-ingredient', [ShopController::class, 'searchShopByIngredient'])->name('shop.searchByIngredient');
+            Route::get('/ajax/all-shops', [ShopController::class, 'getAllShopsAjax'])->name('shop.all.ajax');
 
             Route::get('studio', [StudioController::class,'index'])->name('studio.index');
             Route::get('shop/main', [ShopController::class,'main'])->name('shop.main');
