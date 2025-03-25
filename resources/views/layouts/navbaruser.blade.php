@@ -82,6 +82,10 @@
                     <span :class="open ? 'rotate-180' : 'rotate-0'" class="transition-transform">▼</span>
                 </button>
                 @endif
+
+                @if(trim(session('role')) === 'chef' ||trim(session('role')) === 'studio' )
+                <a href="{{ route('studio.index') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all">สตู</a>
+                @endif
             
                 <!-- เมนู Dropdown -->
                 <div x-show="open" x-transition 
