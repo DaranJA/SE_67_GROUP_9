@@ -1,12 +1,38 @@
 <?php
 namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class CourseModel extends Model
 {
+    use HasFactory;
+
     protected $table = 'Course';
     protected $primaryKey = 'idCourse';
-    protected $allowedFields = ['price', 'dataclose', 'maxpeople', 'idChef'];
+    protected $fillable = ['price', 'dataclose', 'maxpeople', 'idChef' ,'name'];
+
+    // ความสัมพันธ์กับ Chef
+    public function chef()
+    {
+        return $this->belongsTo(ChefModel::class, 'idChef', 'idChef');
+    }
+
+    // ความสัมพันธ์กับ Course_Menu
+    public function menus()
+    {
+        return $this->hasMany(CourseMenuModel::class, 'idCourse', 'idCourse');
+    }
+
+    // ความสัมพันธ์กับ Course_Student
+    public function students()
+    {
+        return $this->hasMany(CourseStudentModel::class, 'idCourse', 'idCourse');
+    }
+
+    public function dateCourses()
+    {
+        return $this->hasMany(DateCourse::class, 'idCourse');
+    }
     
     public function getAllCourses() {
         return $this->findAll();

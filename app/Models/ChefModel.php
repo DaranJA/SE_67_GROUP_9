@@ -1,40 +1,59 @@
 <?php
-
 namespace App\Models;
-
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
 class ChefModel extends Model
 {
-    use HasFactory;
-    protected $table = 'Chef'; // เชื่อมกับตาราง Chef
+    protected $table = 'Chef';
     protected $primaryKey = 'idChef';
     protected $fillable = ['name','pic_idcard','pic_certificate','status','description_status','idAccount', 'idAdmin']; // ระบุคอลัมน์ที่แก้ไขได้
     public $timestamps = false; 
+    public $incrementing = true;
 
-    public function account()
-    {
-        return $this->belongsTo(Account::class, 'idAccount');
-    }
-    public function bookings() {
-        return $this->hasMany(BookStudioModel::class, 'idChef');
-    }
-    public static function getAllChef() {
+    /**
+     * ดึงข้อมูลเชฟทั้งหมด
+     */
+    public static function getAll() {
         return DB::table('Chef')->get();
     }
 
-    public static function getChef($id){
-        return self::find($id);
+    /**
+     * ดึงข้อมูลเชฟตาม ID
+     */
+    public static function get($id) {
+        return DB::table('Chef')->where('idChef', $id)->first();
     }
 
-    public static function storeChef($data){
-        return self::create($data);
+    /**
+     * ดึงข้อมูลเชฟตาม Account ID
+     */
+    public static function getByAccount($accountId) {
+        return DB::table('Chef')->where('idAccount', $accountId)->first();
     }
 
-    public static function searchChef($keyword) {
-        return DB::select("SELECT * FROM Chef WHERE name like '$keyword' or status like '$keyword'");
+    /**
+     * เพิ่มเชฟใหม่
+     */
+    public static function insert($data) {
+        // หา ID ล่าสุด
+        $lastId = DB::table('Chef')->max('idChef');
+        $newId = $lastId ? $lastId + 1 : 1;
+        
+        $validData = [
+            'idChef' => $newId,
+            'name' => $data['name'],
+            'pic_idcard' => $data['pic_idcard'],
+            'pic_certificate' => $data['pic_certificate'],
+            'status' => $data['status'] ?? 'pending',
+            'description_status' => $data['description_status'] ?? null,
+            'idAccount' => $data['idAccount'],
+            'idAdmin' => $data['idAdmin'] ?? null,
+            'timeRequest' => now()
+        ];
+        
+        DB::table('Chef')->insert($validData);
+        return $newId;
     }
 
     public static function AdminSearchChef($keyword) {
@@ -42,23 +61,38 @@ class ChefModel extends Model
                 ->where('status', 'LIKE', "complete")
                 ->get();
     }
-    
-    public static function updateChef($id, $data)
-    {
-        $chef = self::find($id);
-        if ($chef) {
-            $chef->update($data);
-            return $chef;
-        }
-        return null;
+
+    /**
+     * อัปเดตข้อมูลเชฟ
+     */
+    public static function updateChef($id, $data) {
+        return DB::table('Chef')->where('idChef', $id)->update($data);
     }
 
-    public static function deleteChef($id)
+    /**
+     * ลบเชฟ
+     */
+    public static function remove($id) {
+        return DB::table('Chef')->where('idChef', $id)->delete();
+    }
+
+    public function chef()
     {
-        $chef = self::find($id);
-        if ($chef) {
-            return $chef->delete();
-        }
-        return false;    
+        return $this->hasOne(Chef::class, 'idAccount', 'idAccount');
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'idAccount', 'idAccount');
+    }
+    
+    public function menus()
+    {
+        return $this->hasMany(Menu::class, 'idChef', 'idChef');
+    }
+    
+    public function bookings()
+    {
+        return $this->hasMany(BookStudio::class, 'idChef', 'idChef');
     }
 }

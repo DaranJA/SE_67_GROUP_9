@@ -1,171 +1,218 @@
-<!DOCTYPE html>
-<html lang="th">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>คอร์สเรียนทำอาหาร</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-</head>
+@extends('layouts.navbaruser')
+@section('title', 'หน้าหลักของคอร์ส')
 
-<style>
- /* ตั้งค่ากล่องแจ้งเตือน */
-.alert {
-    padding: 15px;
-    margin: 15px 0;
-    border-radius: 8px;
-    font-size: 16px;
-    font-weight: bold;
-    text-align: center;
-    position: relative;
-    width: 100%;
-}
-
-/* สไตล์สำหรับ Success Message */
-.alert-success {
-    background-color: #d4edda;
-    color: #155724;
-    border: 1px solid #c3e6cb;
-}
-
-/* สไตล์สำหรับ Error Message */
-.alert-error {
-    background-color: #f8d7da;
-    color: #721c24;
-    border: 1px solid #f5c6cb;
-}
-
-/* ปุ่มปิดข้อความ */
-.close-btn {
-    position: absolute;
-    top: 5px;
-    right: 15px;
-    cursor: pointer;
-    font-size: 18px;
-    font-weight: bold;
-}
-
-</style>
-
-
-<script>
-    setTimeout(function() {
-        let alerts = document.querySelectorAll('.alert');
-        alerts.forEach(alert => alert.style.display = 'none');
-    }, 5000); // 5000ms = 5 วินาที
-</script>
-
-
+@section('content')
 <body class="bg-gray-100 p-6">
+    <!-- เพิ่ม Swiper CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    
+    <div class="container mx-auto p-6">
+        <div class="flex justify-center gap-4 mb-6">
+            <button class="bg-red-500 text-white px-4 py-2 rounded-lg shadow-md text-sm font-semibold cursor-default">
+                คอร์สทั้งหมด
+            </button>
 
-
-
-    <div style="margin-top: 4%" class="max-w-3xl mx-auto bg-white p-4 rounded-lg shadow-md">
-       
-            @extends('layouts/navbaruser')
-            @section('title','หน้าหลักของสตูดิโอ') 
-
-            @if(session('success'))
-    <div class="alert alert-success">
-        <span class="close-btn" onclick="this.parentElement.style.display='none';">❌</span>
-        {{ session('success') }}
-    </div>
-@elseif(session('error'))
-    <div class="alert alert-error">
-        <span class="close-btn" onclick="this.parentElement.style.display='none';">❌</span>
-        {{ session('error') }}
-    </div>
-@endif
-
-        
-        <!-- ปุ่มตัวเลือก -->
-        <div  style="margin-top: 4%" class="flex space-x-4 mb-4">
-            <button class="bg-red-600 text-white px-4 py-2 rounded-lg">คอร์สทั้งหมด</button>
-            <button class="bg-gray-600 text-white px-4 py-2 rounded-lg">คอร์สของฉัน</button>
+            @if(session('role') == 'chef')
+                <a href="{{ route('course.myCourse') }}" 
+                   class="bg-gray-400 text-white px-4 py-2 rounded-lg shadow-md text-sm font-semibold hover:bg-gray-500">
+                    คอร์สของฉัน
+                </a>
+            @endif
         </div>
 
-        <!-- คอร์สเรียน (จะถูกแสดงตามหน้าปัจจุบัน) -->
-        <div  style="margin-top: 3%" id="courses-container">
-            <!-- คอร์สต่างๆ จะถูกสร้างที่นี่ผ่าน JavaScript -->
-        </div>
+        <!-- แสดงข้อความแจ้งเตือน -->
+        @if(isset($message) && $message)
+            <div class="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-4 mb-4" role="alert">
+                <p>{{ $message }}</p>
+            </div>
+        @endif
 
-        <!-- ปุ่มเปลี่ยนหน้า -->
-        <div class="flex justify-between mt-4">
-            <button id="prevBtn" class="bg-gray-500 text-white px-4 py-2 rounded-lg" onclick="prevPage()" disabled>ย้อนกลับ</button>
-            <button id="nextBtn" class="bg-red-600 text-white px-4 py-2 rounded-lg" onclick="nextPage()">หน้าถัดไป</button>
-        </div>
-    </div>
-
-    <script>
-        // รายการคอร์ส (สมมติเป็น Array)
-        const courses = [
-            { title: "ต้มยำกุ้ง", chef: "เชฟ แมนท์", date: "04/02/2568", price: "1,500 บาท", spots: "8/20" },
-            { title: "กล้วยบวชชี", chef: "เชฟ เพลิ้ง", date: "10/02/2568", price: "490 บาท", spots: "2/5" },
-            { title: "ข้าวมันไก่", chef: "เชฟ มิ้น", date: "15/02/2568", price: "800 บาท", spots: "10/15" },
-            { title: "ส้มตำไทย", chef: "เชฟ โอ๊ต", date: "20/02/2568", price: "350 บาท", spots: "5/10" },
-            { title: "ผัดไทย", chef: "เชฟ ก้อง", date: "25/02/2568", price: "600 บาท", spots: "12/20" },
-            { title: "แกงเขียวหวาน", chef: "เชฟ นิด", date: "01/03/2568", price: "700 บาท", spots: "4/10" },
-            { title: "a", chef: "เชฟ แนน", date: "05/03/2568", price: "500 บาท", spots: "6/10" },
-            { title: "v", chef: "เชฟ แมนท์", date: "04/02/2568", price: "1,500 บาท", spots: "8/20" },
-            { title: "d", chef: "เชฟ เพลิ้ง", date: "10/02/2568", price: "490 บาท", spots: "2/5" },
-            { title: "e", chef: "เชฟ มิ้น", date: "15/02/2568", price: "800 บาท", spots: "10/15" },
-            { title: "q", chef: "เชฟ โอ๊ต", date: "20/02/2568", price: "350 บาท", spots: "5/10" },
-            { title: "f", chef: "เชฟ ก้อง", date: "25/02/2568", price: "600 บาท", spots: "12/20" },
-            { title: "a", chef: "เชฟ นิด", date: "01/03/2568", price: "700 บาท", spots: "4/10" },
-            { title: "v", chef: "เชฟ แนน", date: "05/03/2568", price: "500 บาท", spots: "6/10" }
-        ];
-
-        let currentPage = 1;
-        const coursesPerPage = 7;
-
-        function renderCourses() {
-            const container = document.getElementById("courses-container");
-            container.innerHTML = ""; // เคลียร์เนื้อหาเก่า
-
-            // หาขอบเขตข้อมูลที่ต้องแสดง
-            const start = (currentPage - 1) * coursesPerPage;
-            const end = start + coursesPerPage;
-            const paginatedCourses = courses.slice(start, end);
-
-            // สร้าง HTML สำหรับแต่ละคอร์ส
-            paginatedCourses.forEach(course => {
-                container.innerHTML += `
-                    <div class="bg-white p-4 rounded-lg shadow-md flex space-x-4 mb-4">
-                        <img src="https://placehold.co/100x100" alt="${course.title}" class="w-24 h-24 rounded-lg object-cover" onerror="this.src='https://placehold.co/100x100/CCCCCC/666666?text=No+Image'">
-                        <div>
-                            <h3 class="font-bold text-lg">${course.title}</h3>
-                            <p class="text-sm text-gray-600">โดย ${course.chef}</p>
-                            <p class="text-sm font-bold">วันที่เรียน ${course.date}</p>
-                            <p class="text-sm font-bold text-red-600">ราคา ${course.price}</p>
+        <!-- Layout แบบแนวนอน -->
+        <div class="space-y-6">
+            @if(isset($courses) && $courses->count() > 0)
+                @foreach ($courses as $course)
+                    <div class="bg-white rounded-lg shadow-md flex overflow-hidden course-item" data-price="{{ $course->price }}">
+                        <!-- รูปภาพเมนู -->
+                        <div class="w-1/3 relative p-4">
+                            @php
+                                $pictures = explode(',', $course->menu_pictures);
+                                $pictures = array_filter($pictures); // ลบค่า null หรือ empty
+                            @endphp
+                            @if(count($pictures) > 0)
+                                @if(count($pictures) == 1)
+                                    <!-- แสดงรูปภาพเดียว -->
+                                    <div class="h-full border-2 border-gray-200 rounded-lg overflow-hidden">
+                                        <img src="{{ asset('storage/' . trim($pictures[0])) }}" 
+                                             alt="รูปภาพเมนู"
+                                             class="w-full h-full object-cover">
+                                    </div>
+                                @else
+                                    <!-- ใช้ Swiper สำหรับหลายรูปภาพ -->
+                                    <div class="swiper courseSwiper h-full border-2 border-gray-200 rounded-lg overflow-hidden">
+                                        <div class="swiper-wrapper">
+                                            @foreach($pictures as $picture)
+                                                <div class="swiper-slide">
+                                                    <img src="{{ asset('storage/' . trim($picture)) }}" 
+                                                         alt="รูปภาพเมนู"
+                                                         class="w-full h-full object-cover">
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                        <div class="swiper-pagination"></div>
+                                        <div class="swiper-button-next"></div>
+                                        <div class="swiper-button-prev"></div>
+                                    </div>
+                                @endif
+                            @else
+                                <!-- แสดงข้อความเมื่อไม่มีรูปภาพ -->
+                                <div class="h-full border-2 border-gray-200 rounded-lg overflow-hidden bg-gray-100 flex items-center justify-center">
+                                    <span class="text-gray-400">ไม่มีรูปภาพ</span>
+                                </div>
+                            @endif
                         </div>
-                        <div class="flex flex-col justify-between">
-                            <p class="text-sm font-bold text-gray-700">จำนวนที่เปิดรับ ${course.spots}</p>
-                            <button class="bg-red-600 text-white px-4 py-2 rounded-lg">ดูรายละเอียด</button>
+
+                        <!-- ข้อมูลคอร์ส -->
+                        <div class="w-2/3 flex flex-col p-4">
+                            <div class="flex justify-between items-start">
+                                <h2 class="text-lg font-semibold">{{ implode(', ', explode(',', $course->menu_names)) }}</h2>
+                                <div class="bg-gray-100 px-3 py-1 rounded-full text-sm flex items-center gap-1">
+                                    <span class="text-gray-600">สมัครแล้ว:</span>
+                                    <span class="text-green-600 font-semibold">{{ $course->current_students ?? 0 }}</span>
+                                    <span class="text-gray-600">/</span>
+                                    <span class="font-semibold">{{ $course->spots }}</span>
+                                </div>
+                            </div>
+                            <p class="text-sm text-gray-600">👨‍🍳 เชฟ: {{ $course->chef }}</p>
+                            
+                            <!-- ข้อมูลที่อยู่และจำนวนคน -->
+                            <div class="mt-2 space-y-2">
+                                @php
+                                    $locations = explode(',', $course->locations);
+                                    $dates = explode(',', $course->course_dates);
+                                    $uniqueLocations = array_unique(array_filter($locations));
+                                    $uniqueDates = array_unique(array_filter($dates));
+                                @endphp
+                                
+                                @if(count($uniqueLocations) > 0)
+                                    <p class="text-sm text-gray-600">
+                                        <span class="font-semibold">📍 สถานที่เรียน:</span> 
+                                        @foreach($uniqueLocations as $location)
+                                            <span class="block">{{ $location }}</span>
+                                        @endforeach
+                                    </p>
+                                @endif
+
+                                @if(count($uniqueDates) > 0)
+                                    <p class="text-sm text-gray-600">
+                                        <span class="font-semibold">📅 วันที่เรียน:</span> 
+                                        @foreach($uniqueDates as $date)
+                                            <span class="block">{{ \Carbon\Carbon::parse($date)->locale('th')->isoFormat('D MMMM YYYY') }}</span>
+                                        @endforeach
+                                    </p>
+                                @endif
+
+                                <p class="text-sm text-gray-600">
+                                    <span class="font-semibold">⏰ วันที่ปิดรับสมัคร:</span> 
+                                    <span class="font-semibold">{{ \Carbon\Carbon::parse($course->deadline)->locale('th')->isoFormat('D MMMM YYYY') }}</span>
+                                </p>
+                            </div>
+
+                            <!-- ราคา -->
+                            <p class="text-sm text-gray-600 mt-2">💰 ราคา:</p>
+                            <p class="text-lg font-bold text-red-600">{{ number_format($course->price) }} บาท</p>
+
+                            <!-- ปุ่มดูรายละเอียด -->
+                            <div class="mt-auto text-right">
+                                <a href="{{ route('course.detail', $course->id) }}" 
+                                   class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition duration-300">
+                                    ดูรายละเอียด
+                                </a>
+                            </div>
                         </div>
                     </div>
-                `;
-            });
+                @endforeach
 
-            // ปรับสถานะปุ่ม
-            document.getElementById("prevBtn").disabled = currentPage === 1;
-            document.getElementById("nextBtn").disabled = end >= courses.length;
+                <!-- Paginator -->
+                <div class="mt-6 flex justify-center">
+                    {{ $courses->links() }}
+                </div>
+            @else
+                <div class="text-center text-gray-500 py-8">
+                    ไม่พบข้อมูลคอร์ส
+                </div>
+            @endif
+        </div>
+    </div>
+    <style>
+        .swiper-slide {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            background-color: white;
+            padding: 4px;
+            min-height: 200px; /* เพิ่มความสูงขั้นต่ำ */
         }
 
-        function nextPage() {
-            if (currentPage * coursesPerPage < courses.length) {
-                currentPage++;
-                renderCourses();
+        .swiper-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+
+        /* ปรับแต่งปุ่ม Swiper */
+        .swiper-button-prev,
+        .swiper-button-next {
+            background-color: rgba(0, 0, 0, 0.5);
+            color: white !important;
+            border-radius: 50%;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: background 0.3s, transform 0.2s;
+            z-index: 10;
+            cursor: pointer;
+        }
+
+        .swiper-button-prev:hover,
+        .swiper-button-next:hover {
+            background-color: rgba(0, 0, 0, 0.8);
+            transform: scale(1.1);
+        }
+    </style>
+    <!-- เพิ่ม Swiper JS -->
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // เริ่มต้น Swiper เฉพาะเมื่อมีเมนูมากกว่า 1 เมนู
+            const swipers = document.querySelectorAll('.courseSwiper');
+            if (swipers.length > 0) {
+                swipers.forEach(function(swiperElement) {
+                    new Swiper(swiperElement, {
+                        slidesPerView: 1,
+                        spaceBetween: 0,
+                        loop: true,
+                        pagination: {
+                            el: swiperElement.querySelector('.swiper-pagination'),
+                            clickable: true,
+                        },
+                        navigation: {
+                            nextEl: swiperElement.querySelector('.swiper-button-next'),
+                            prevEl: swiperElement.querySelector('.swiper-button-prev'),
+                        },
+                        autoplay: {
+                            delay: 3000,
+                            disableOnInteraction: false,
+                        },
+                    });
+                });
             }
-        }
-
-        function prevPage() {
-            if (currentPage > 1) {
-                currentPage--;
-                renderCourses();
-            }
-        }
-
-        // โหลดคอร์สเริ่มต้น
-        renderCourses();
+        });
     </script>
+
 </body>
-</html>
+@endsection

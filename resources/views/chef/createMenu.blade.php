@@ -32,12 +32,24 @@
             <div id="ingredients-container">
                 <!-- ส่วนนี้จะถูกเติมด้วย JavaScript -->
                 <div class="ingredient-item flex space-x-2 mb-2">
-                    <select name="ingredients[0][id]" class="border px-3 py-2 rounded w-2/3" required>
+                    <select name="ingredients[0][id]" class="border px-3 py-2 rounded w-1/3" required>
                         <option value="">เลือกวัตถุดิบ</option>
                         @foreach(App\Models\IngredientModel::getAll() as $ingredient)
                             <option value="{{ $ingredient->idIngredeint }}">{{ $ingredient->name }}</option>
                         @endforeach
                     </select>
+                    
+                    <input type="number" name="ingredients[0][quantity]" placeholder="ปริมาณ" 
+                           class="border px-3 py-2 rounded w-1/6" min="0" step="0.01" required>
+                    
+                    <select name="ingredients[0][unit]" class="border px-3 py-2 rounded w-1/6" required>
+                        <option value="กรัม">กรัม</option>
+                        <option value="กิโลกรัม">กิโลกรัม</option>
+                        <option value="มิลลิลิตร">มิลลิลิตร</option>
+                        <option value="ลิตร">ลิตร</option>
+                        <option value="ชิ้น">ชิ้น</option>
+                    </select>
+                    
                     <button type="button" class="remove-ingredient bg-red-500 text-white px-3 py-2 rounded" disabled>ลบ</button>
                 </div>
             </div>
@@ -67,12 +79,24 @@
             
             // สร้าง HTML สำหรับแถวใหม่
             ingredientItem.innerHTML = `
-                <select name="ingredients[${ingredientCount}][id]" class="border px-3 py-2 rounded w-2/3" required>
+                <select name="ingredients[${ingredientCount}][id]" class="border px-3 py-2 rounded w-1/3" required>
                     <option value="">เลือกวัตถุดิบ</option>
                     @foreach(App\Models\IngredientModel::getAll() as $ingredient)
                         <option value="{{ $ingredient->idIngredeint }}">{{ $ingredient->name }}</option>
                     @endforeach
                 </select>
+                
+                <input type="number" name="ingredients[${ingredientCount}][quantity]" placeholder="ปริมาณ" 
+                       class="border px-3 py-2 rounded w-1/6" min="0" step="0.01" required>
+                
+                <select name="ingredients[${ingredientCount}][unit]" class="border px-3 py-2 rounded w-1/6" required>
+                    <option value="กรัม">กรัม</option>
+                    <option value="กิโลกรัม">กิโลกรัม</option>
+                    <option value="มิลลิลิตร">มิลลิลิตร</option>
+                    <option value="ลิตร">ลิตร</option>
+                    <option value="ชิ้น">ชิ้น</option>
+                </select>
+                
                 <button type="button" class="remove-ingredient bg-red-500 text-white px-3 py-2 rounded">ลบ</button>
             `;
             

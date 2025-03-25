@@ -96,7 +96,7 @@
                         ✅ อนุมัติ
                     </button>
                     <button onclick="declineBooking({{ $booking->idBook_Studio }})" class="bg-red-500 text-white px-2 py-1 rounded hover:bg-red-700 transition">
-                        ❌ ปฏิเสธ
+                        X ปฏิเสธ
                     </button>
                 </td>
             @endif
@@ -121,6 +121,29 @@
     </div>
 </div>
 
+<!-- เพิ่ม Modal สำหรับแสดงการแจ้งเตือน -->
+<div id="notification-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+    <div class="bg-white p-6 rounded-lg shadow-lg w-96 text-center">
+        <p id="notification-message" class="text-lg mb-4"></p>
+        <button onclick="closeNotification()" class="bg-blue-500 text-white px-4 py-2 rounded-lg">ตกลง</button>
+    </div>
+</div>
+
+<!-- เพิ่ม Modal สำหรับการปฏิเสธการจอง -->
+<div id="decline-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+    <div class="bg-white p-6 rounded-lg shadow-lg w-96">
+        <h3 class="text-xl font-bold mb-4 text-center">ปฏิเสธการจอง</h3>
+        <p class="mb-4 text-center">คุณต้องการปฏิเสธการจองนี้ใช่หรือไม่?</p>
+        <div class="mb-4">
+            <label class="block text-sm font-medium text-gray-700 mb-2">เหตุผลที่ปฏิเสธ:</label>
+            <textarea id="decline-reason" class="w-full p-2 border rounded-lg" rows="3" placeholder="กรุณาระบุเหตุผล..."></textarea>
+        </div>
+        <div class="flex justify-end space-x-2">
+            <button onclick="closeDeclineModal()" class="bg-gray-500 text-white px-4 py-2 rounded-lg">ยกเลิก</button>
+            <button onclick="confirmDecline()" class="bg-red-500 text-white px-4 py-2 rounded-lg">ปฏิเสธ</button>
+        </div>
+    </div>
+</div>
 
 <script>
 // แก้ไขฟังก์ชัน showEquipmentDetails เพื่อให้สร้าง modal ถูกต้อง
@@ -128,11 +151,6 @@ function showEquipmentDetails(bookingId) {
     fetch(`/studio/manage/equipment/${bookingId}`)
         .then(response => response.json())
         .then(data => {
-            if (!data || !Array.isArray(data) || data.length === 0) {
-                alert("ไม่มีอุปกรณ์ที่ร้องขอ");
-                return;
-            }
-
             let detailsHtml = '';
             
             detailsHtml += `
@@ -145,22 +163,30 @@ function showEquipmentDetails(bookingId) {
                     <input type="hidden" name="booking_id" value="${bookingId}">
             `;
             
-            data.forEach(eq => {
-                const equipmentId = eq.idRequirement_Equipment;
+            if (!data || !Array.isArray(data) || data.length === 0) {
                 detailsHtml += `
-                    <div class="border p-2 rounded-lg mb-2" data-equipment-id="${equipmentId}">
-                        <p><strong>${eq.equipment.name}</strong> (${eq.equipment.size})</p>
-                        <input type="hidden" name="equipment_ids[]" value="${equipmentId}">
-                        <select name="status[${equipmentId}]" class="w-full p-2 border rounded-lg mt-1" onchange="toggleDescriptionField(this)">
-                            <option value="approved" selected>✅ ได้</option>
-                            <option value="declined">❌ ไม่ได้</option>
-                        </select>
-                        <div class="mt-2 description-field hidden">
-                            <input type="text" name="description[${equipmentId}]" placeholder="เหตุผล (กรณีไม่อนุมัติ)" class="w-full p-2 border rounded-lg">
-                        </div>
+                    <div class="text-center mb-4">
+                        <p class="text-gray-600">ไม่มีอุปกรณ์ที่ร้องขอ</p>
                     </div>
                 `;
-            });
+            } else {
+                data.forEach(eq => {
+                    const equipmentId = eq.idRequirement_Equipment;
+                    detailsHtml += `
+                        <div class="border p-2 rounded-lg mb-2" data-equipment-id="${equipmentId}">
+                            <p><strong>${eq.equipment.name}</strong> (${eq.equipment.size})</p>
+                            <input type="hidden" name="equipment_ids[]" value="${equipmentId}">
+                            <select name="status[${equipmentId}]" class="w-full p-2 border rounded-lg mt-1" onchange="toggleDescriptionField(this)">
+                                <option value="approved" selected>✅ ได้</option>
+                                <option value="declined">❌ ไม่ได้</option>
+                            </select>
+                            <div class="mt-2 description-field hidden">
+                                <input type="text" name="description[${equipmentId}]" placeholder="เหตุผล (กรณีไม่อนุมัติ)" class="w-full p-2 border rounded-lg">
+                            </div>
+                        </div>
+                    `;
+                });
+            }
 
             detailsHtml += `
                 <div class="mt-4 flex justify-end space-x-2">
@@ -181,100 +207,84 @@ function showEquipmentDetails(bookingId) {
             modal.classList.remove("hidden");
         })
         .catch(error => {
-            alert("❌ โหลดอุปกรณ์ล้มเหลว! กรุณาลองใหม่");
+            showNotification("❌ โหลดอุปกรณ์ล้มเหลว! กรุณาลองใหม่");
         });
 }
 
-// Handle form submission
-function handleFormSubmit(event, bookingId) {
-    event.preventDefault();
+// ฟังก์ชันสำหรับแสดงการแจ้งเตือน
+function showNotification(message) {
+    document.getElementById('notification-message').textContent = message;
+    document.getElementById('notification-modal').classList.remove('hidden');
+}
+
+// ฟังก์ชันสำหรับปิดการแจ้งเตือน
+function closeNotification() {
+    document.getElementById('notification-modal').classList.add('hidden');
+}
+
+let currentBookingId = null;
+
+// ฟังก์ชันสำหรับแสดง modal ปฏิเสธการจอง
+function declineBooking(bookingId) {
+    currentBookingId = bookingId;
+    document.getElementById('decline-modal').classList.remove('hidden');
+}
+
+// ฟังก์ชันสำหรับปิด modal ปฏิเสธการจอง
+function closeDeclineModal() {
+    document.getElementById('decline-modal').classList.add('hidden');
+    document.getElementById('decline-reason').value = '';
+    currentBookingId = null;
+}
+
+// ฟังก์ชันสำหรับยืนยันการปฏิเสธ
+function confirmDecline() {
+    const reason = document.getElementById('decline-reason').value.trim();
     
-    const form = event.target;
-    const equipmentInputs = form.querySelectorAll('input[name="equipment_ids[]"]');
-    const equipmentIds = Array.from(equipmentInputs).map(input => input.value);
-    
-    console.log("Form submission details:");
-    console.log("- Form ID:", form.id);
-    console.log("- Equipment inputs found:", equipmentInputs.length);
-    console.log("- Equipment IDs:", equipmentIds);
-    
-    if (equipmentIds.length === 0) {
-        console.error("No equipment IDs found in the form!");
-        alert("❌ ไม่พบข้อมูลอุปกรณ์ในฟอร์ม");
-        return false;
+    if (!reason) {
+        showNotification("⚠️ กรุณาระบุเหตุผลที่ปฏิเสธ");
+        return;
     }
 
-    const formData = new FormData(form);
-    
-    // Debug form data
-    console.log("FormData contents:");
-    for (let [key, value] of formData.entries()) {
-        console.log(`${key}: ${value}`);
-    }
-    
-    let missingReason = false;
-    equipmentIds.forEach(id => {
-        const status = form.querySelector(`select[name="status[${id}]"]`).value;
-        const description = form.querySelector(`input[name="description[${id}]"]`)?.value || '';
-        
-        if (status === 'declined' && (!description || description.trim() === '')) {
-            missingReason = true;
-        }
-    });
-    
-    if (missingReason) {
-        alert("⚠️ กรุณากรอกเหตุผลเมื่อเลือกสถานะ 'ไม่ได้'");
-        return false;
-    }
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute("content");
 
-    fetch("/studio/manage/equipment/confirm", {
+    fetch(`/studio/manage/decline/${currentBookingId}`, {
         method: "POST",
         headers: {
-            "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').getAttribute("content")
+            "Content-Type": "application/json",
+            "X-CSRF-TOKEN": csrfToken,
+            "Accept": "application/json"
         },
-        body: formData
+        body: JSON.stringify({
+            _token: csrfToken,
+            reason: reason
+        })
     })
-    .then(response => response.json())
+    .then(response => {
+        if (!response.ok) {
+            return response.text().then(text => {
+                console.error("Server response:", text);
+                throw new Error('Network response was not ok');
+            });
+        }
+        return response.json();
+    })
     .then(data => {
         if (data.success) {
-            alert("✅ ยืนยันการจองสำเร็จ! รอผู้เช่าชำระเงิน");
-            location.reload();
+            showNotification("✅ ปฏิเสธการจองเรียบร้อยแล้ว");
+            setTimeout(() => {
+                location.reload();
+            }, 1500);
         } else {
-            alert("⚠️ ไม่สามารถยืนยันได้: " + (data.message || "เกิดข้อผิดพลาด"));
+            showNotification("⚠️ ไม่สามารถปฏิเสธการจองได้: " + (data.message || "เกิดข้อผิดพลาด"));
         }
     })
     .catch(error => {
-        console.error("❌ Error submitting form:", error);
-        alert("❌ ไม่สามารถยืนยันการจองได้! กรุณาลองใหม่อีกครั้ง");
+        console.error("❌ Error declining booking:", error);
+        showNotification("❌ ไม่สามารถปฏิเสธการจองได้! กรุณาลองใหม่อีกครั้ง");
     });
 
-    return false;
-}
-
-// ฟังก์ชันสำหรับปฏิเสธการจอง
-function declineBooking(bookingId) {
-    if (confirm("คุณต้องการปฏิเสธการจองนี้ใช่หรือไม่?")) {
-        fetch(`/studio/manage/decline/${bookingId}`, {
-            method: "POST",
-            headers: {
-                "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').getAttribute("content"),
-                "Content-Type": "application/json"
-            }
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                alert("✅ ปฏิเสธการจองเรียบร้อยแล้ว");
-                location.reload();
-            } else {
-                alert("⚠️ ไม่สามารถปฏิเสธการจองได้: " + (data.message || "เกิดข้อผิดพลาด"));
-            }
-        })
-        .catch(error => {
-            console.error("❌ Error declining booking:", error);
-            alert("❌ ไม่สามารถปฏิเสธการจองได้! กรุณาลองใหม่อีกครั้ง");
-        });
-    }
+    closeDeclineModal();
 }
 
 // ฟังก์ชันเปิด/ปิดช่องกรอกเหตุผล
@@ -296,6 +306,57 @@ function toggleDescriptionField(selectElement) {
 // แสดงเหตุผลที่ถูกปฏิเสธ
 function showReason(equipmentName, reason) {
     alert(`เหตุผลที่ปฏิเสธ ${equipmentName}:\n${reason}`);
+}
+
+// อัพเดทฟังก์ชัน handleFormSubmit
+function handleFormSubmit(event, bookingId) {
+    event.preventDefault();
+    
+    const form = event.target;
+    const equipmentInputs = form.querySelectorAll('input[name="equipment_ids[]"]');
+    const equipmentIds = Array.from(equipmentInputs).map(input => input.value);
+    
+    const formData = new FormData(form);
+    
+    let missingReason = false;
+    equipmentIds.forEach(id => {
+        const status = form.querySelector(`select[name="status[${id}]"]`).value;
+        const description = form.querySelector(`input[name="description[${id}]"]`)?.value || '';
+        
+        if (status === 'declined' && (!description || description.trim() === '')) {
+            missingReason = true;
+        }
+    });
+    
+    if (missingReason) {
+        showNotification("⚠️ กรุณากรอกเหตุผลเมื่อเลือกสถานะ 'ไม่ได้'");
+        return false;
+    }
+
+    fetch("/studio/manage/equipment/confirm", {
+        method: "POST",
+        headers: {
+            "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').getAttribute("content")
+        },
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showNotification("✅ ยืนยันการจองสำเร็จ! รอผู้เช่าชำระเงิน");
+            setTimeout(() => {
+                location.reload();
+            }, 1500);
+        } else {
+            showNotification("⚠️ ไม่สามารถยืนยันได้: " + (data.message || "เกิดข้อผิดพลาด"));
+        }
+    })
+    .catch(error => {
+        console.error("❌ Error submitting form:", error);
+        showNotification("❌ ไม่สามารถยืนยันการจองได้! กรุณาลองใหม่อีกครั้ง");
+    });
+
+    return false;
 }
 </script>
 </body>
