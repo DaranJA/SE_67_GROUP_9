@@ -39,6 +39,19 @@ class AccountController extends Controller
         Account::updateUser($id, $datauser);
         //return redirect()->route('')->with('success', 'บัญชีได้รับอัปเดตแล้ว!');
     }
+
+    public function searchForAccount(Request $request)
+    {
+        $query = $request->input('query');
+        if ($query) {
+            $accounts = Account::searchForAccount($query);
+        } 
+        else {
+            $accounts = Account::getAllUser(); // ถ้าไม่ค้นหาให้แสดงทั้งหมด
+        }
+
+        return response()->json($accounts);
+    }
   
     public function destroy($id)
     {

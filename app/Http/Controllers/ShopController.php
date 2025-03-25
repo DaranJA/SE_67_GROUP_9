@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\ShopIngredientModel;
 use App\Models\ShopModel;
+use App\Models\IngredientModel;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ShopController extends Controller
 {
@@ -64,5 +66,47 @@ class ShopController extends Controller
         }
     }
 
-    
+    public function searchShopByIngredient(Request $request)
+    {
+        try {
+            $keyword = $request->input('query');
+
+            if ($keyword) {
+                $shops = ShopModel::searchShopByIngredient($keyword);
+            } else {
+                // แก้ตรงนี้
+                $shops = ShopModel::searchShopByIngredient('');
+            }
+
+            return response()->json($shops);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500); // แสดง error จริง
+        }
+    }
+
+    public function getAllShopsAjax()
+{
+    $shops = ShopModel::with(['ingredients', 'accounts'])->get();
+
+    // แปลงข้อมูลให้ง่ายต่อการใช้ฝั่ง JS
+    $result = [];
+
+    foreach ($shops as $shop) {
+        foreach ($shop->ingredients as $ingredient) {
+            $result[] = [
+                'idShop' => $shop->idShop,
+                'shop_name' => $shop->name,
+                'picture' => $ingredient->pivot->picture,
+                'ingredient_name' => $ingredient->name,
+                'priceperunit' => $ingredient->pivot->priceperunit,
+                'weightperunit' => $ingredient->pivot->weightperunit,
+                'unitname' => $ingredient->pivot->unitname,
+                'count' => $ingredient->pivot->count,
+                'phonenumber' => $shop->accounts->phonenumber,
+            ];
+        }
+    }
+
+    return response()->json($result);
+}
 }

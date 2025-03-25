@@ -9,6 +9,7 @@
     <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css"/>
     <script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 </head>
 
 <body class="bg-gray-100" x-data="{ sidebarOpen: false }">
@@ -25,6 +26,7 @@
         <div class="flex-1 flex justify-center">
             <input 
                 type="text" 
+                id="search-ingredient"
                 placeholder="🔍︎ ค้นหา..." 
                 class="px-4 py-2 rounded-full text-black w-1/2 shadow-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-red-500">
         </div>
@@ -92,7 +94,7 @@
                     <a href="{{ route('user.formchef') }}" class="block px-4 py-3 text-white hover:bg-red-600 transition-all">👨‍🍳 เชฟ</a>
                     @endif
                 
-                    @if (!in_array('shop', session('user_roles', [])))
+                    @if (!in_array('shops', session('user_roles', [])))
                     <a href="{{ route('user.formshop') }}" class="block px-4 py-3 text-white hover:bg-red-600 transition-all">🏪 ร้านค้า</a>
                     @endif
                 
