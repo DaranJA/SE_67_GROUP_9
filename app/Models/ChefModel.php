@@ -2,7 +2,7 @@
 namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
-
+use Illuminate\Support\Facades\Auth;
 class ChefModel extends Model
 {
     protected $table = 'Chef';
@@ -95,4 +95,18 @@ class ChefModel extends Model
     {
         return $this->hasMany(BookStudio::class, 'idChef', 'idChef');
     }
+
+    public static function searchChef($status)
+    {
+        $userId = Auth::id(); // ดึง ID ผู้ใช้ที่เข้าสู่ระบบ
+    return self::where('status', $status)
+              
+               ->get();
+    }
+
+    public static function getChef($idChef)
+{
+    return self::where('idChef', $idChef)->first(); // หรือ 'idChef' ถ้าเป็นชื่อคอลัมน์
+}
+
 }

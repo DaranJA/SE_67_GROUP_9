@@ -48,9 +48,7 @@
                 <form method="POST" action="{{ route('login.changerole') }}">
                     @csrf
                     <input type="hidden" name="role" value="user">
-                    <button type="submit" class="block w-full text-left px-4 py-2 hover:bg-gray-200 transition-all">
-                        user
-                    </button>
+                    
                 </form>
                 @endif
                 
@@ -121,11 +119,8 @@
 
             <!-- เมนูเพิ่มเติมสำหรับ Chef/Studio -->
         @if(trim(session('role')) === 'chef' || trim(session('role')) === 'studio')
-            @php
-                $userRole = session('role'); // ดึงบทบาทจาก Session
-            @endphp
-
-            @if($userRole === 'studio')
+           
+               @if (in_array('studio', session('user_roles', [])))
                 <a href="{{ url('/studio') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all">🏢 สตูดิโอ</a>
                 <a href="{{ route('studio.manage') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all">📅 การเช่าสตูดิโอ</a>
             @else
@@ -133,7 +128,7 @@
                 <a href="{{ route('chef.booking') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all">📅 การเช่าสตูดิโอ</a>
             @endif
             
-            @if($userRole === 'chef')
+            @if (in_array('chef', session('user_roles', [])))
                 <a href="{{ route('chef.createCourse') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all"">✏️ สร้างคอร์ส</a>
                 <a href="{{ route('chef.mymenu') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all"">🍽 เมนูของฉัน</a>
             @endif
@@ -170,7 +165,7 @@
             }
             
             // ถ้าไม่ใช่หน้า course ให้ค้นหาตามบทบาท
-            if (userRole === 'studio') {
+            @if (in_array('studio', session('user_roles', [])))
                 if (currentUrl.includes('/studio/manage')) {
                     let searchParams = new URLSearchParams();
                     if (currentStatus) searchParams.append('status', currentStatus);
@@ -181,7 +176,7 @@
                 } else if (currentUrl.includes('/studio')) {
                     window.location.href = "{{ route('studio.search') }}?q=" + encodeURIComponent(query);
                 }
-            } else if (userRole === 'chef') {
+            }   @elseif (in_array('chef', session('user_roles', []))) {
                 if (currentUrl.includes('/studio/mybooking')) {
                     let searchParams = new URLSearchParams();
                     if (currentStatus) searchParams.append('status', currentStatus);
@@ -192,7 +187,7 @@
                 } else if (currentUrl.includes('/course/mycourse')) {
                     window.location.href = "{{ route('course.myCourseSearch') }}?search=" + encodeURIComponent(query);
                 }
-            } else if (userRole === 'user') {
+            }   @elseif (in_array('user', session('user_roles', []))) {
                 // ถ้าอยู่ในหน้า course ให้ไปที่หน้า search
                 if (currentUrl.includes('/course/mycourse') || currentUrl.includes('/allcourse') || currentUrl.includes('/course/all')) {
                     if (currentUrl.includes('/course/mycourse')) {
@@ -204,6 +199,7 @@
                     window.location.href = "{{ route('studio.search') }}?q=" + encodeURIComponent(query);
                 }
             }
+            @endif
         }
     }
 

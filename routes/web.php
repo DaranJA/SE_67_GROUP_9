@@ -16,6 +16,7 @@ use App\Http\Controllers\OrderController;
 |--------------------------------------------------------------------------
 | Web Routes
 |--------------------------------------------------------------------------
+|--------------------------------------------------------------------------
 |
 | Here is where you can register web routes for your application. These
 | routes are loaded by the RouteServiceProvider within a group which
@@ -60,8 +61,6 @@ Route::post('/studio/payment/complete/{id}', [StudioRentController::class, 'comp
 Route::get('/studio/manage/equipment/{bookingId}', [StudioManageController::class, 'getEquipmentDetails'])->name('studio.equipment.details');
 Route::post('/studio/manage/equipment/confirm', [StudioManageController::class, 'confirmEquipmentStatus'])->name('equipment.confirm');
 
-Route::post('course/{id}/register', [CourseController::class, 'register'])->name('course.register');
-
 Route::get('/chef', function () {
     return view('chef/navbarchef');
 });
@@ -75,11 +74,13 @@ Route::middleware(['auth'])->group(function() {
     Route::get('/course/mycourse', [CourseController::class, 'myCourse'])->name('course.myCourse');
     Route::get('/allcourse', [CourseController::class, 'main'])->name('course.main');
     Route::get('/course/detail/{id}', [CourseController::class, 'detail'])->name('course.detail');
+    Route::post('/course/{id}/register', [CourseController::class, 'register'])->name('course.register');
+    Route::get('/course/registered', [CourseController::class, 'registeredCourses'])->name('course.registered');
     Route::get('/course/mycourse/search', [CourseController::class, 'myCourseSearch'])->name('course.myCourseSearch');
     Route::get('/course/main/search', [CourseController::class, 'mainSearch'])->name('course.mainSearch');
     Route::get('/chef/create-course', [App\Http\Controllers\ChefController::class, 'createCourse'])->name('chef.createCourse');
     Route::post('/chef/course/store', [CourseController::class, 'store'])->name('course.store');
-
+    Route::post('/course/{id}/payment', [CourseController::class, 'payment'])->name('course.payment');
 });
 
 Route::get('/aa', [LoginController::class, 'hashAllPasswords']);
@@ -129,7 +130,7 @@ Route::middleware(['auth'])->group(function () {
                 Route::post('admin/updateShopStatus/{idShop}/{idAccount}', [AdminController::class, 'updateShopStatus'])->name('admin.updateShopStatus');
                 Route::get('admin/searchShop', [AdminController::class, 'searchShop'])->name('admin.searchShop');
 
-                //studio
+                //
                 Route::get('admin/studiomanage',[AdminController::class,'studiomanage'])->name('admin.studiomanage');
                 Route::get('admin/confirmstudio', [AdminController::class,'studioconfirm'])->name('admin.confirmstudio');
                 Route::get('admin/checkstudio/{idStudio}/{idAccount}', [AdminController::class, 'verifyStudio'])->name('admin.checkstudio');
