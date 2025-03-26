@@ -165,9 +165,9 @@ class CourseController extends Controller
                     'Course.dateclose as deadline',
                     'Course.status',
                     'Chef.name as chef',
-                    'Studio_Kitchen.location as location',
-                    'DateCourse.date as course_date',
-                    'DateCourse.time as course_time',
+                    DB::raw('GROUP_CONCAT(DISTINCT Studio_Kitchen.location) as locations'),
+                    DB::raw('GROUP_CONCAT(DISTINCT DateCourse.date) as course_dates'),
+                    DB::raw('GROUP_CONCAT(DISTINCT DateCourse.time) as course_times'),
                     DB::raw('GROUP_CONCAT(DISTINCT Menu.name) as menu_names'),
                     DB::raw('GROUP_CONCAT(DISTINCT Menu.description) as menu_descriptions'),
                     DB::raw('GROUP_CONCAT(DISTINCT Menu.picture) as menu_pictures'),
@@ -176,6 +176,15 @@ class CourseController extends Controller
                 ->groupBy('Course.idCourse', 'Course.price', 'Course.maxpeople', 'Course.dateclose', 'Course.status', 'Chef.name')
                 ->first();
 
+            // ตรวจสอบว่าผู้ใช้สมัครคอร์สนี้ไปแล้วหรือไม่
+            $userRegistered = false;
+            if (auth()->check() && session('role') == 'user') {
+                $userRegistered = DB::table('Course_Student')
+                    ->where('idCourse', $id)
+                    ->where('idAccount', auth()->user()->idAccount)
+                    ->exists();
+            }
+         
             // เพิ่มการดึงข้อมูลผู้สมัคร
             $students = DB::table('Course_Student')
                 ->join('Account', 'Course_Student.idAccount', '=', 'Account.idAccount')
@@ -195,12 +204,14 @@ class CourseController extends Controller
 
             return view('user.coursedetail', [
                 'course' => $course,
-                'students' => $students
+                'students' => $students,
+                'userRegistered' => $userRegistered
             ]);
         } catch (\Exception $e) {
             return redirect()->route('course.main')->with('error', 'เกิดข้อผิดพลาดในการดึงข้อมูลคอร์ส: ' . $e->getMessage());
         }
     }
+
     public function myCourseSearch(Request $request)
     {
         try {
@@ -480,7 +491,7 @@ class CourseController extends Controller
 
         return redirect()->route('course.myCourse')->with('success', 'สร้างคอร์สใหม่เรียบร้อยแล้ว');
     }
-    /*public function register($id)
+    public function register($id)
     {
         try {
             // ตรวจสอบว่าผู้ใช้ล็อกอินหรือไม่
@@ -563,7 +574,7 @@ class CourseController extends Controller
         } catch (\Exception $e) {
             return redirect()->back()->with('error', 'เกิดข้อผิดพลาดในการสมัครคอร์ส: ' . $e->getMessage());
         }
-    }*/
+    }
 
     public function payment($id)
 {   
@@ -593,7 +604,8 @@ class CourseController extends Controller
         
         $result = DB::table('Course_Student')->insert([
             'idCourse' => $id,
-            'idAccount' => auth()->user()->idAccount
+            'idAccount' => auth()->user()->idAccount,
+            'created_at' => now()
         ]);
         // ตรวจสอบการเพิ่มข้อมูลในฐานข้อมูล
         if (!$result) {
@@ -987,7 +999,7 @@ public function index()
             return redirect()->route('course.myCourse')->with('error', 'เกิดข้อผิดพลาดในการปิดคอร์ส: ' . $e->getMessage());
         }
     }
-    public function register(Request $request, $id)
+    /*public function register(Request $request, $id)
     {
         try {
             // ตรวจสอบการล็อกอิน
@@ -1052,5 +1064,5 @@ public function index()
         } catch (\Exception $e) {
             return redirect()->route('course.detail', $id)->with('error', 'เกิดข้อผิดพลาดในการลงทะเบียน: ' . $e->getMessage());
         }
-    }
+    }*/
 }
