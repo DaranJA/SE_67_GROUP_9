@@ -58,6 +58,52 @@ class UserController extends Controller
         return redirect()->back()->with('success', 'ที่อยู่ใหม่ถูกเพิ่มเรียบร้อย');
     }
 
+    public function editaddress(Request $request)
+{
+    $user = Auth::user();
+    try {
+        $validatedData = $request->validate([
+            'location' => 'required|string|max:255',
+            'name' => 'required|string|max:255',
+            'phonenumber' => 'required|string|max:20',
+        ]);
+    } catch (ValidationException $e) {
+        return back()->withErrors($e->errors())->withInput();
+    }
+
+    DB::table('Location')
+        ->where('idLocation', $request->idLocation)
+        ->where('idAccount', $user->idAccount) // ป้องกันการแก้ไขของบัญชีอื่น
+        ->update([
+            'location' => $request->location,
+            'name' => $request->name,
+            'phonenumber' => $request->phonenumber,
+        ]);
+
+    return redirect()->back()->with('success', 'แก้ไขที่อยู่เรียบร้อยแล้ว');
+}
+
+public function deleteAddress($idLocation)
+{
+    $user = Auth::user();
+
+    // ตรวจสอบว่า idLocation เป็นของผู้ใช้จริง ๆ
+    $deleted = DB::table('Location')
+        ->where('idLocation', $idLocation)
+        ->where('idAccount', $user->idAccount)
+        ->delete();
+
+    if ($deleted) {
+        return redirect()->back()->with('success', 'ลบที่อยู่เรียบร้อยแล้ว');
+    } else {
+        return redirect()->back()->with('error', 'ไม่สามารถลบที่อยู่นี้ได้');
+    }
+}
+
+
+
+   
+
    
 
     public function editProfile(Request $request)

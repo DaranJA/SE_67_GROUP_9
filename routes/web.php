@@ -113,7 +113,11 @@ Route::middleware(['auth'])->group(function () {
                 Route::post('admin/updateuser/{id}', [AdminController::class, 'updateUser'])->name('admin.updateuser');
                 Route::delete('admin/deleteuser/{id}', [AdminController::class, 'destroy'])->name('admin.deleteuser');
                 Route::get('admin/searchUser', [AdminController::class, 'searchUser'])->name('admin.searchUser');
+                Route::get('user/formedit_address', [UserController::class, 'formedit_address'])->name('user.formedit_address');
+                Route::get('user/deleteAddress/{idLocation}', [UserController::class, 'deleteAddress'])->name('user.deleteAddress');
+                Route::post('user/editaddress', [UserController::class, 'editAddress'])->name('user.edit_address');
 
+               
                 //chef
                 Route::get('admin/chefmanage',[AdminController::class,'chefmanage'])->name('admin.chefmanage');
                 Route::get('admin/confirmchef', [AdminController::class,'chefconfirm'])->name('admin.confirmchef');
@@ -136,7 +140,7 @@ Route::middleware(['auth'])->group(function () {
                 Route::post('admin/updateStudioStatus/{idStudio}/{idAccount}', [AdminController::class, 'updateStudioStatus'])->name('admin.updateStudioStatus');
                 Route::get('admin/searchStudio', [AdminController::class, 'searchStudio'])->name('admin.searchStudio');
 
-
+               
                 //Test function 
                 Route::get('admin/test', [AdminController::class,'getRole']);
                 Route::get('admin/test2', [ShopController::class,'testShopIngredient']);

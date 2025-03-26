@@ -114,6 +114,7 @@
             font-weight: bold;
             color: #facc15;
         }
+        
     </style>
 </head>
 <body>
@@ -157,15 +158,45 @@
                 .then(response => response.json())
                 .then(data => {
                     if (data.status === "success") {
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'เข้าสู่ระบบสำเร็จ!',
-                            text: 'กำลังเข้าสู่ระบบ...',
-                            confirmButtonText: 'ตกลง',
-                            confirmButtonColor: '#3b82f6'
-                        }).then(() => {
-                            window.location.href = data.redirect;
-                        });
+                        // สร้าง Swal แบบกำหนดเองให้แสดง Loading Spinner
+        Swal.fire({
+            title: 'กำลังเข้าสู่ระบบ...',
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            didOpen: () => {
+        const scrollY = window.scrollY;
+        // เซ็ตไว้ทั้ง html และ body
+        document.documentElement.style.position = 'fixed';
+        document.documentElement.style.top = `-${scrollY}px`;
+        document.documentElement.style.width = '100%';
+
+        document.body.style.position = 'fixed';
+        document.body.style.top = `-${scrollY}px`;
+        document.body.style.width = '100%';
+
+        document.body.dataset.scrollY = scrollY;
+        Swal.showLoading();
+    },
+    willClose: () => {
+        const scrollY = parseInt(document.body.dataset.scrollY || '0');
+        // คืนค่า style
+        document.documentElement.style.position = '';
+        document.documentElement.style.top = '';
+        document.documentElement.style.width = '';
+
+        document.body.style.position = '';
+        document.body.style.top = '';
+        document.body.style.width = '';
+
+        // Scroll กลับที่เดิม
+        window.scrollTo(0, scrollY);
+    }
+        });
+
+        // รอสักครู่ก่อน redirect (ป้องกันกระพริบเร็วเกิน)
+        setTimeout(() => {
+            window.location.href = data.redirect;
+        }, 1000); // 1 วินาที หรือจะลดก็ได้
                     } else {
                         Swal.fire({
                             icon: 'error',
