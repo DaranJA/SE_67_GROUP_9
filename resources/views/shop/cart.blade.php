@@ -7,97 +7,206 @@
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-gray-100">
+
     @extends('layouts/navbaruser')
-    <div class="w-full h-16 bg-red-800 flex items-center px-6">
-        <button class="text-white text-xl font-bold">&#x2630;</button>
-    </div>
+    @section('content')
+
     <div class="container mx-auto mt-10 p-6 bg-white rounded-lg shadow-lg">
-        <h2 class="text-center text-2xl font-bold">ตะกร้าสินค้า</h2>
-        <div class="mt-6 p-4 bg-gray-200 rounded-lg">
-            <div class="flex items-center mb-2">
-                <input type="checkbox" id="select-all" class="mr-2 w-5 h-5 accent-red-600 rounded-md cursor-pointer" onclick="toggleAll(this)">
-                <span class="font-bold">ร้านไก่กุ๊กๆ</span>
+        <h2 class="text-center text-2xl font-bold">🛒 ตะกร้าสินค้าของฉัน</h2>
+        @if(Session::has('error'))
+            <div class="alert alert-danger">
+                {{ Session::get('error') }}
             </div>
-            <div class="space-y-4">
-                <!-- รายการที่ 1 -->
-                <div class="flex items-center bg-white p-4 rounded-lg shadow">
-                    <input type="checkbox" class="mr-2 w-5 h-5 accent-red-600 rounded-md cursor-pointer item-checkbox" checked onchange="updateSelectAll()">
-                    <img src="https://placehold.co/50x50" alt="ไก่" class="w-16 h-16 rounded" onerror="this.src='https://placehold.co/50x50/CCCCCC/666666?text=No+Image'">
-                    <div class="ml-4 flex-1">
-                        <p class="font-bold">น่องไก่ 300 ก. หน่วยละ: 20 บาท</p>
-                    </div>
-                    <div class="flex items-center">
-                        <button class="px-3 py-2 bg-gray-300 rounded-lg shadow-md hover:bg-gray-400">-</button>
-                        <input type="text" value="2" class="w-12 text-center border mx-2 quantity bg-gray-100" readonly>
-                        <button class="px-3 py-2 bg-gray-300 rounded-lg shadow-md hover:bg-gray-400">+</button>
-                        <button class="ml-4 text-red-600 hover:text-red-800 text-lg" onclick="confirmDelete(this)">🗑</button>
-                    </div>
+        @endif
+        @php
+            // Group cart item by idShop
+            $grouped = $cartData->groupBy(function($item) {
+                return optional($item->shop)->idShop;
+            });
+        @endphp
+
+        @foreach ($grouped as $shopId => $items)
+            @php
+                $shop = $items->first()->shop;
+                $shopName = $shop?->name ?? 'ไม่พบชื่อร้าน';
+                $shopLogo = $shop?->logo ?? 'https://placehold.co/40x40';
+            @endphp
+
+            <div class="mt-8 border rounded-lg bg-gray-50 p-4 shop-block" data-shop-id="{{ $shopId }}">
+                <div class="flex items-center mb-4">
+                    <input type="checkbox" class="shop-checkbox mr-2 w-5 h-5 accent-red-600 rounded-md cursor-pointer" data-shop-id="{{ $shopId }}">
+                    <img src="{{ asset($shopLogo) }}" class="w-8 h-8 rounded-full mr-2" alt="โลโก้ร้าน">
+                    <span class="font-bold text-lg text-red-700">{{ $shopName }}</span>
                 </div>
-                <!-- รายการที่ 2 -->
-                <div class="flex items-center bg-white p-4 rounded-lg shadow">
-                    <input type="checkbox" class="mr-2 w-5 h-5 accent-red-600 rounded-md cursor-pointer item-checkbox" onchange="updateSelectAll()">
-                    <img src="https://placehold.co/50x50" alt="ไก่" class="w-16 h-16 rounded" onerror="this.src='https://placehold.co/50x50/CCCCCC/666666?text=No+Image'">
-                    <div class="ml-4 flex-1">
-                        <p class="font-bold">น่องไก่ 300 ก. หน่วยละ: 20 บาท</p>
+
+                @foreach ($items as $item)
+                    @php
+                        $ingredient = $item->shopIngredient;
+                        $total = $ingredient->priceperunit * $item->quantity;
+                    @endphp
+
+                    <div class="flex items-center bg-white p-4 rounded-lg shadow mb-3 item-row" data-shop-id="{{ $shopId }}">
+                        <input type="checkbox" class="item-checkbox mr-2 w-5 h-5 accent-red-600 rounded-md" onchange="syncShopCheckbox({{ $shopId }})">
+                        <img src="{{ asset('storage/'.$ingredient->picture ?? 'https://placehold.co/60x60') }}" alt="สินค้า" class="w-16 h-16 rounded">
+
+                        <div class="ml-4 flex-1">
+                            
+                            <p class="font-semibold">{{ $item->ingredient->name }}</p>
+                            <p class="text-sm text-gray-500">
+                                {{ $ingredient->weightperunit }} {{ $ingredient->unitname }} |
+                                <span class="unit-price"
+                                    data-price="{{ $ingredient->priceperunit }}"
+                                    data-id-ingredient="{{ $ingredient->idShop_Ingredient }}">
+                                    {{ $ingredient->priceperunit }} บาท/หน่วย
+                                </span>
+                            </p>
+                        </div>
+
+                        <div class="flex items-center">
+                            <button class="px-3 py-1 bg-gray-200 rounded hover:bg-gray-300" onclick="changeQty(this, -1)">-</button>
+                            <input type="text" value="{{ $item->quantity }}" class="w-12 text-center border mx-2 quantity bg-gray-100" readonly>
+                            <button class="px-3 py-1 bg-gray-200 rounded hover:bg-gray-300" onclick="changeQty(this, 1)">+</button>
+
+
+                            <form method="POST" action="{{ route('cart.delete', $item->idCart) }}">
+                                @csrf
+                                @method('DELETE')
+                                <button type="button" class="ml-4 text-red-600 hover:text-red-800 text-lg" onclick="confirmDelete(this)">🗑</button>
+                            </form>
+                        </div>
                     </div>
-                    <div class="flex items-center">
-                        <button class="px-3 py-2 bg-gray-300 rounded-lg shadow-md hover:bg-gray-400">-</button>
-                        <input type="text" value="2" class="w-12 text-center border mx-2 quantity bg-gray-100" readonly>
-                        <button class="px-3 py-2 bg-gray-300 rounded-lg shadow-md hover:bg-gray-400">+</button>
-                        <button class="ml-4 text-red-600 hover:text-red-800 text-lg" onclick="confirmDelete(this)">🗑</button>
-                    </div>
+                @endforeach
+
+                <div class="text-right font-semibold mt-2">
+                    รวม: <span class="shop-total">{{ number_format($items->sum(fn($i) => $i->quantity * $i->shopIngredient->priceperunit), 2) }}</span> บาท
                 </div>
             </div>
-            <p class="text-right font-bold mt-4">Total: 40 บาท</p>
-        </div>
+        @endforeach
+
         <div class="flex justify-end mt-6 space-x-4">
-            <button onclick="location.href='/user/maincourse'" class="bg-red-500 text-white px-6 py-2 rounded-lg shadow-md hover:bg-red-600">ซื้อสินค้าต่อ</button>
-            <button class="bg-red-700 text-white px-6 py-2 rounded-lg shadow-md hover:bg-red-800" onclick="showPopup()">จ่ายเงิน</button>
+            <a href="/shop/main" class="bg-red-500 text-white px-6 py-2 rounded-lg hover:bg-red-600 shadow">ซื้อสินค้าต่อ</a>
+            <button class="bg-red-700 text-white px-6 py-2 rounded-lg hover:bg-red-800 shadow" onclick="showPopup()">จ่ายเงิน</button>
         </div>
     </div>
 
-    <div id="popupMessage" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
-        <div class="bg-white p-6 rounded-lg shadow-lg text-center">
-            <p class="text-lg font-semibold">การชำระเงินสำเร็จ!</p>
-            <button class="mt-4 bg-red-700 text-white px-4 py-2 rounded-lg hover:bg-red-800" onclick="closePopup()">ปิด</button>
+    
+    <!-- Popup -->
+    <div id="popupMessage" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white p-6 rounded-lg shadow-lg text-center max-w-md w-full">
+            <p class="text-lg font-semibold mb-4">เลือกที่อยู่สำหรับจัดส่ง</p>
+
+            <form id="checkoutForm" method="POST" action="{{ route('order.store') }}">
+                @csrf
+                <select name="idLocation" class="w-full p-2 border rounded mb-4">
+                    @foreach (auth()->user()->locations as $location)
+                        <option value="{{ $location->idLocation }}">{{ $location->location }}</option>
+                    @endforeach
+                </select>
+
+                {{-- ซ่อนข้อมูลตะกร้าที่เลือกไว้ --}}
+                <input type="hidden" name="cart_items_json" id="cart_items_json">
+
+                <button type="submit" class="bg-red-700 text-white px-4 py-2 rounded-lg hover:bg-red-800">ยืนยันชำระเงิน</button>
+            </form>
+
+            <button class="mt-4 text-gray-600" onclick="closePopup()">ยกเลิก</button>
         </div>
     </div>
 
     <script>
-        function toggleAll(source) {
-            let checkboxes = document.querySelectorAll('.item-checkbox');
+        function toggleShop(source) {
+            const checkboxes = source.closest('.border').querySelectorAll('.item-checkbox');
             checkboxes.forEach(cb => cb.checked = source.checked);
         }
-        
-        function updateSelectAll() {
-            let checkboxes = document.querySelectorAll('.item-checkbox');
-            let selectAll = document.getElementById('select-all');
-            selectAll.checked = Array.from(checkboxes).every(cb => cb.checked);
-        }
-        
-        function confirmDelete(button) {
-            let itemRow = button.closest('.flex.items-center');
-            let quantityInput = itemRow.querySelector('.quantity');
-            let quantity = parseInt(quantityInput.value, 10);
-            
-            if (quantity > 1) {
-                let confirmDelete = confirm("ต้องการจะลบสินค้านี้ออกจากตะกร้าหรือไม่?");
-                if (!confirmDelete) return;
-            }
-            
-            itemRow.remove();
-            updateSelectAll();
-        }
+
         function showPopup() {
+            const selectedItems = [];
+            document.querySelectorAll('.item-checkbox:checked').forEach(cb => {
+                const itemRow = cb.closest('.item-row');
+                const shopId = itemRow.dataset.shopId;
+                const qty = parseInt(itemRow.querySelector('.quantity').value);
+
+                const unitSpan = itemRow.querySelector('.unit-price');
+                const ingredientId = unitSpan.dataset.idIngredient;
+                const price = parseFloat(unitSpan.dataset.price);
+
+                const name = itemRow.querySelector('p.font-semibold').textContent.trim();
+
+                selectedItems.push({
+                    shop_id: shopId,
+                    ingredient_id: ingredientId,
+                    name: name,
+                    price: price,
+                    quantity: qty
+                });
+            });
+
+            document.getElementById('cart_items_json').value = JSON.stringify(selectedItems);
             document.getElementById('popupMessage').classList.remove('hidden');
         }
-        
+
         function closePopup() {
-        document.getElementById('popupMessage').classList.add('hidden');
-        setTimeout(() => {
-            location.reload();
-        }, 100); // รีเฟรชหลังจากปิด popup 0.5 วินาที
-    }
+            document.getElementById('popupMessage').classList.add('hidden');
+            setTimeout(() => location.reload(), 300);
+        }
+        function changeQty(btn, delta) {
+            const container = btn.closest('.item-row');
+            const qtyInput = container.querySelector('.quantity');
+            const pricePerUnit = parseFloat(container.querySelector('.unit-price').dataset.price);
+            const totalElem = container.closest('.shop-block').querySelector('.shop-total');
+
+            let qty = parseInt(qtyInput.value) + delta;
+            if (qty < 1) qty = 1;
+            qtyInput.value = qty;
+
+            // คำนวณราคารวมใหม่ของร้านค้า
+            recalculateShopTotal(container.dataset.shopId);
+        }
+
+        function recalculateShopTotal(shopId) {
+            const items = document.querySelectorAll(`.item-row[data-shop-id="${shopId}"]`);
+            let total = 0;
+            items.forEach(item => {
+                const qty = parseInt(item.querySelector('.quantity').value);
+                const price = parseFloat(item.querySelector('.unit-price').dataset.price);
+                total += qty * price;
+            });
+            const totalElem = document.querySelector(`.shop-block[data-shop-id="${shopId}"] .shop-total`);
+            totalElem.textContent = total.toFixed(2);
+        }
+
+        function confirmDelete(button) {
+            if (confirm('คุณต้องการลบสินค้านี้ใช่หรือไม่?')) {
+                const container = button.closest('.item-row');
+                const shopId = container.dataset.shopId;
+                container.remove();
+                recalculateShopTotal(shopId);
+                syncShopCheckbox(shopId);
+            }
+        }
+
+        function syncShopCheckbox(shopId) {
+            const shopBox = document.querySelector(`.shop-checkbox[data-shop-id="${shopId}"]`);
+            const itemBoxes = document.querySelectorAll(`.item-row[data-shop-id="${shopId}"] .item-checkbox`);
+            const allChecked = Array.from(itemBoxes).every(cb => cb.checked);
+            shopBox.checked = allChecked;
+        }
+
+        document.querySelectorAll('.shop-checkbox').forEach(shopBox => {
+            shopBox.addEventListener('change', function () {
+                const shopId = this.dataset.shopId;
+                const items = document.querySelectorAll(`.item-row[data-shop-id="${shopId}"] .item-checkbox`);
+                items.forEach(cb => cb.checked = this.checked);
+            });
+        });
+
+        function confirmDelete(button) {
+            if (confirm("คุณแน่ใจหรือไม่ว่าต้องการลบสินค้านี้?")) {
+                const form = button.closest("form");
+                form.submit();
+            }
+        }
     </script>
+    @endsection
 </body>
 </html>

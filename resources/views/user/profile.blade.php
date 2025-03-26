@@ -84,7 +84,7 @@
                 <span class="text-4xl">📚</span>
                 <p class="text-lg font-semibold mt-2">คอร์สที่กำลังสมัคร</p>
             </div>
-            <div onclick="window.location.href='/cart';"
+            <div onclick="window.location.href='{{ route('order.checkCart') }}'"
                  class="bg-white/80 p-6 rounded-xl shadow-md flex flex-col items-center hover:bg-white/90 transition-all cursor-pointer">
                 <span class="text-4xl">🛒</span>
                 <p class="text-lg font-semibold mt-2">ตะกร้า</p>

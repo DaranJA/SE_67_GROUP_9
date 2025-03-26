@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\IngredientModel;
+use App\Models\OrderDetailModel;
 use App\Models\ShopIngredientModel;
 use App\Models\ShopModel;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -199,6 +200,7 @@ class ShopController extends Controller
                 $result[] = [
                     'idShop' => $shop->idShop,
                     'shop_name' => $shop->name,
+                    'idShop_Ingredient' => $ingredient->pivot->idShop_Ingredient,
                     'picture' => $ingredient->pivot->picture,
                     'ingredient_name' => $ingredient->name,
                     'priceperunit' => $ingredient->pivot->priceperunit,
@@ -212,6 +214,29 @@ class ShopController extends Controller
         
         return response()->json($result);
     }
+
+    public function shopOrderHistory(){
+        $ownerId = auth()->id(); // ดึง ID เจ้าของ (ถ้าใช้ Authentication)
+        $shop = ShopModel::searchShopByAccount($ownerId)->first();
+        $shopId = $shop->idShop;
+        $orderHistory = OrderDetailModel::join('Shop_Ingredient', 'Shop_Ingredient.idShop_Ingredient', '=', 'Order_Detail.idShop_Ingredient')
+                                        ->join('Shop', 'Shop.idShop', '=', 'Shop_Ingredient.idShop')
+                                        ->join('Ingredient', 'Ingredient.idIngredeint', '=', 'Shop_Ingredient.idIngredeint')
+                                        ->where('Shop.idShop', $shopId)
+                                        ->select(
+                                            'Order_Detail.*',
+                                            'Shop_Ingredient.*',
+                                            'Shop.*',
+                                            'Ingredient.*',
+                                            'Order_Detail.status as order_status',
+                                            'Shop.status as shop_status',
+                                            'Ingredient.name as ingredient_name',
+                                        )
+                                        ->get();
+        return view('shop.orderhistory', compact('orderHistory'));
+    }
+
+
     //test function 
     public function testShopIngredient(){
         $id = 1;

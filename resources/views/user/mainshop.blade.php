@@ -120,10 +120,11 @@
             if (data.length > 0) {
                 data.forEach(shop => {
                     output += `
-                        <form action="/order/addTocart" method="POST" class="bg-white p-4 rounded-lg shadow-lg h-full flex flex-col justify-between">
+                        <form action="{{ route('order.addTocart') }}" method="POST" class="bg-white p-4 rounded-lg shadow-lg h-full flex flex-col justify-between">
                             <input type="hidden" name="_token" value="${$('meta[name="csrf-token"]').attr('content')}">
                             <input type="hidden" name="ingredient_id" value="${shop.idIngredient}">
                             <input type="hidden" name="ingredient_name" value="${shop.ingredient_name}">
+                            <input type="hidden" name="idShop_Ingredient" value="${shop.idShop_Ingredient}">
                             <input type="hidden" name="priceperunit" value="${shop.priceperunit}">
                             <input type="hidden" name="unitname" value="${shop.unitname}">
                             <input type="hidden" name="shop_id" value="${shop.idShop}">

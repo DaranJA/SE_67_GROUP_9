@@ -31,11 +31,9 @@
                 placeholder="🔍︎ ค้นหา..." 
                 class="px-4 py-2 rounded-full text-black w-1/2 shadow-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-red-500">
         </div>
-
         <a href="/cart" class="cursor-pointer">
             <i class="fas fa-shopping-cart text-white-700 text-xl"></i>
         </a>
-
         <!-- 🔽 Dropdown บทบาท -->
         <div class="relative" x-data="{ open: false, selectedRole: '{{ session('role', 'เลือกบทบาท') }}', roleCount: {{ count(session('user_roles', [])) }} }">
             <button @click="roleCount > 1 ? open = !open : null"

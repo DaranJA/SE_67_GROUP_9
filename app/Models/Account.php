@@ -67,4 +67,8 @@ class Account extends Authenticatable
     {
         return $this->belongsToMany(RoleModel::class, 'Role_Account', 'idAccount', 'idRole');
     }
+    public function locations()
+    {
+        return $this->hasMany(LocationModel::class, 'idAccount', 'idAccount');
+    }
 }
