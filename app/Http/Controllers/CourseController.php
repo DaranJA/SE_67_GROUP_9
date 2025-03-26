@@ -22,6 +22,7 @@ class CourseController extends Controller
         try {
             // ดึงข้อมูลคอร์สและเมนูทั้งหมด
             $courses = DB::table('Course')
+                ->where('Course.status', 'openning')  // แก้ตรงนี้
                 ->join('Chef', 'Course.idChef', '=', 'Chef.idChef')
                 ->join('Course_Menu', 'Course.idCourse', '=', 'Course_Menu.idCourse')
                 ->join('Menu', 'Course_Menu.idMenu', '=', 'Menu.idMenu')
@@ -64,7 +65,7 @@ class CourseController extends Controller
         }
     }
 
-    public function myCourse()
+    public function myCourse(Request $request)
     {
         try {
             // ตรวจสอบการล็อกอิน
@@ -88,7 +89,7 @@ class CourseController extends Controller
             }
 
             // ดึงข้อมูลคอร์ส
-            $courses = DB::table('Course')
+            $query = DB::table('Course')
                 ->join('Chef', 'Course.idChef', '=', 'Chef.idChef')
                 ->join('Course_Menu', 'Course.idCourse', '=', 'Course_Menu.idCourse')
                 ->join('Menu', 'Course_Menu.idMenu', '=', 'Menu.idMenu')
@@ -96,12 +97,20 @@ class CourseController extends Controller
                 ->leftJoin('Book_Studio', 'DateCourse.idBook_Studio', '=', 'Book_Studio.idBook_Studio')
                 ->leftJoin('Studio_Kitchen', 'Book_Studio.idStudio_Kitchen', '=', 'Studio_Kitchen.idStudio_Kitchen')
                 ->leftJoin('Course_Student', 'Course.idCourse', '=', 'Course_Student.idCourse')
-                ->where('Course.idChef', $chefId)
-                ->select(
+                ->where('Course.idChef', $chefId);
+            
+            // กรองตามสถานะที่เลือก
+            $status = $request->input('status');
+            if ($status && $status != 'all') {
+                $query->where('Course.status', $status);
+            }
+            
+            $courses = $query->select(
                     'Course.idCourse as id',
                     'Course.price',
                     'Course.maxpeople as spots',
                     'Course.dateclose as deadline',
+                    'Course.status',
                     'Chef.name as chef',
                     DB::raw('GROUP_CONCAT(DISTINCT Studio_Kitchen.location) as locations'),
                     DB::raw('GROUP_CONCAT(DISTINCT DateCourse.date) as course_dates'),
@@ -109,7 +118,7 @@ class CourseController extends Controller
                     DB::raw('GROUP_CONCAT(DISTINCT Menu.picture) as menu_pictures'),
                     DB::raw('COUNT(DISTINCT Course_Student.idCourse_Student) as current_students')
                 )
-                ->groupBy('Course.idCourse', 'Course.price', 'Course.maxpeople', 'Course.dateclose', 'Chef.name')
+                ->groupBy('Course.idCourse', 'Course.price', 'Course.maxpeople', 'Course.dateclose', 'Course.status', 'Chef.name')
                 ->paginate(10);
 
             $data = [
@@ -118,7 +127,17 @@ class CourseController extends Controller
             ];
 
             if ($courses->isEmpty()) {
-                $data['message'] = 'คุณยังไม่มีคอร์สที่เปิดสอน';
+                if ($status && $status != 'all') {
+                    $statusText = [
+                        'closing' => 'ที่กำลังปิดคอร์ส',
+                        'openning' => 'ที่กำลังเปิดคอร์ส',
+                        'closed' => 'ที่ปิดรับสมัคร',
+                        'complete' => 'ที่การสอนเสร็จสิ้น'
+                    ];
+                    $data['message'] = 'คุณยังไม่มีคอร์ส' . ($statusText[$status] ?? '');
+                } else {
+                    $data['message'] = 'คุณยังไม่มีคอร์สที่เปิดสอน';
+                }
             }
 
             return view('chef.mycourse', $data);
@@ -126,9 +145,24 @@ class CourseController extends Controller
             return redirect()->route('course.main')->with('error', 'เกิดข้อผิดพลาดในการดึงข้อมูลคอร์ส: ' . $e->getMessage());
         }
     }
-
     public function detail($id)
     {
+        $course = DB::table('Course')->where('idCourse', $id)->first();
+    
+        if (!$course) {
+            return redirect()->route('course.main')->with('error', 'ไม่พบคอร์สที่ต้องการ');
+        }
+        
+        // ตรวจสอบสิทธิ์การเข้าถึงคอร์สที่มีสถานะ 'closing'
+        if ($course->status == 'closing') {
+            $userId = auth()->user()->idAccount;
+            $chef = DB::table('Chef')->where('idAccount', $userId)->first();
+            
+            if (!$chef || $chef->idChef != $course->idChef) {
+                return redirect()->route('course.main')->with('error', 'คุณไม่มีสิทธิ์เข้าถึงคอร์สนี้');
+            }
+        }
+
         try {
             // ดึงข้อมูลคอร์สพร้อมข้อมูลที่เกี่ยวข้อง
             $course = DB::table('Course')
@@ -418,6 +452,7 @@ class CourseController extends Controller
         'dateclose' => $validated['dateclose'],
         'maxpeople' => $validated['maxpeople'],
         'idChef' => $chef->idChef,
+        'status' => 'closing'
         // Add course name if you have a column for it
     ]);
 
@@ -553,7 +588,7 @@ public function update(Request $request, $id)
     $request->validate([
         'price' => 'required|numeric|min:1',
         'maxpeople' => 'required|integer|min:1',
-        'dateclose' => 'required|date|after:today',
+        'dateclose' => 'required|date|after_or_equal:today',
         'menus' => 'required|array|min:1',
     ]);
     
@@ -603,9 +638,9 @@ public function update(Request $request, $id)
     }
     
     $closingDate = Carbon::parse($request->dateclose);
-    if ($earliestBookingDate && $closingDate->diffInDays($earliestBookingDate) < 3) {
-        return redirect()->back()->with('error', 'วันปิดรับสมัครต้องเป็นวันก่อนวันที่เช่าสตูดิโออย่างน้อย 3 วัน');
-    }
+        if ($earliestBookingDate && $closingDate->diffInDays($earliestBookingDate) < 3) {
+            return redirect()->back()->with('error', 'วันปิดรับสมัครต้องเป็นวันก่อนวันที่เช่าสตูดิโออย่างน้อย 3 วัน');
+        }
     
     // Start transaction
     DB::beginTransaction();
@@ -712,7 +747,144 @@ public function index()
     }
     
     return view('chef.mycourse', compact('courses'));
-}
+    }
 
-    
+    public function openCourse($id)
+    {
+        // ตรวจสอบว่าผู้ใช้เป็นเจ้าของคอร์สหรือไม่
+        $userId = auth()->user()->idAccount;
+        $chef = DB::table('Chef')->where('idAccount', $userId)->first();
+        
+        if (!$chef) {
+            return redirect()->back()->with('error', 'คุณไม่มีสิทธิ์ในการเปิดคอร์สนี้');
+        }
+        
+        $course = DB::table('Course')->where('idCourse', $id)->first();
+        
+        if (!$course || $course->idChef != $chef->idChef) {
+            return redirect()->back()->with('error', 'คุณไม่มีสิทธิ์ในการเปิดคอร์สนี้');
+        }
+        
+        // อัปเดตสถานะคอร์สเป็น 'openning'
+        DB::table('Course')->where('idCourse', $id)->update(['status' => 'openning']);
+        
+        return redirect()->route('course.myCourse')->with('success', 'เปิดคอร์สเรียบร้อยแล้ว');
+    }
+
+    public function closeCourse($id)
+    {
+        try {
+            // ตรวจสอบการล็อกอิน
+            if (!auth()->check()) {
+                return redirect()->route('login.form_login')->with('error', 'กรุณาเข้าสู่ระบบก่อน');
+            }
+
+            // ตรวจสอบ role
+            if (session('role') !== 'chef') {
+                return redirect()->route('course.main')->with('error', 'กรุณาเข้าสู่ระบบในฐานะเชฟ');
+            }
+
+            $chefId = session('idChef');
+            
+            // ตรวจสอบว่าคอร์สนี้เป็นของเชฟที่ล็อกอินหรือไม่
+            $course = DB::table('Course')
+                ->where('idCourse', $id)
+                ->where('idChef', $chefId)
+                ->first();
+                
+            if (!$course) {
+                return redirect()->route('course.myCourse')->with('error', 'ไม่พบคอร์สหรือคุณไม่มีสิทธิ์ในการจัดการคอร์สนี้');
+            }
+            
+            // ตรวจสอบว่าคอร์สอยู่ในสถานะ openning หรือไม่
+            if ($course->status !== 'openning') {
+                return redirect()->route('course.myCourse')->with('error', 'คอร์สนี้ไม่ได้อยู่ในสถานะเปิดรับสมัคร');
+            }
+            
+            // เปลี่ยนสถานะเป็น closed
+            DB::table('Course')
+                ->where('idCourse', $id)
+                ->update(['status' => 'closed']);
+                
+            return redirect()->route('course.myCourse')->with('success', 'ปิดการรับสมัครคอร์สเรียบร้อยแล้ว');
+        } catch (\Exception $e) {
+            return redirect()->route('course.myCourse')->with('error', 'เกิดข้อผิดพลาดในการปิดคอร์ส: ' . $e->getMessage());
+        }
+    }
+    public function register(Request $request, $id)
+    {
+        try {
+            // Check if user is logged in
+            if (!auth()->check()) {
+                return redirect()->route('login.form_login')->with('error', 'กรุณาเข้าสู่ระบบก่อนลงทะเบียนคอร์ส');
+            }
+
+            // Get the authenticated user
+            $user = auth()->user();
+            
+            // Check if the course exists
+            $course = DB::table('Course')->where('idCourse', $id)->first();
+            if (!$course) {
+                return redirect()->route('course.main')->with('error', 'ไม่พบคอร์สที่ต้องการลงทะเบียน');
+            }
+            
+            // Check if the course is open for registration
+            if ($course->status !== 'openning') {
+                return redirect()->route('course.detail', $id)->with('error', 'คอร์สนี้ไม่เปิดรับสมัครในขณะนี้');
+            }
+            
+            // Check if the course deadline has passed
+            $deadline = Carbon::parse($course->dateclose);
+            if (Carbon::now()->gt($deadline)) {
+                // Update course status to closed
+                DB::table('Course')->where('idCourse', $id)->update(['status' => 'closed']);
+                return redirect()->route('course.detail', $id)->with('error', 'คอร์สนี้ปิดรับสมัครแล้ว');
+            }
+            
+            // Check if the course is full
+            $currentStudentsCount = DB::table('Course_Student')
+                ->where('idCourse', $id)
+                ->count();
+                
+            if ($currentStudentsCount >= $course->maxpeople) {
+                // Update course status to closed
+                DB::table('Course')->where('idCourse', $id)->update(['status' => 'closed']);
+                return redirect()->route('course.detail', $id)->with('error', 'คอร์สนี้มีผู้สมัครเต็มแล้ว');
+            }
+            
+            // Check if the user has already registered for this course
+            $existingRegistration = DB::table('Course_Student')
+                ->where('idCourse', $id)
+                ->where('idAccount', $user->idAccount)
+                ->first();
+                
+            if ($existingRegistration) {
+                return redirect()->route('course.detail', $id)->with('error', 'คุณได้ลงทะเบียนคอร์สนี้ไปแล้ว');
+            }
+            
+            // Register the user for the course
+            DB::table('Course_Student')->insert([
+                'idCourse' => $id,
+                'idAccount' => $user->idAccount,
+                'created_at' => Carbon::now(),
+                'updated_at' => Carbon::now()
+            ]);
+            
+            // Check if the course is now full after this registration
+            $newStudentCount = DB::table('Course_Student')
+                ->where('idCourse', $id)
+                ->count();
+                
+            if ($newStudentCount >= $course->maxpeople && $course->status == 'openning') {
+                DB::table('Course')
+                    ->where('idCourse', $id)
+                    ->update(['status' => 'closed']);
+            }
+            
+            return redirect()->route('course.detail', $id)->with('success', 'ลงทะเบียนคอร์สเรียบร้อยแล้ว');
+            
+        } catch (\Exception $e) {
+            return redirect()->route('course.detail', $id)->with('error', 'เกิดข้อผิดพลาดในการลงทะเบียน: ' . $e->getMessage());
+        }
+    }
 }

@@ -430,6 +430,55 @@
             return totalCapacity;
         }
         
+        function canSelectStudio(studioDate) {
+            const dateCloseValue = document.getElementById('dateclose').value;
+            if (!dateCloseValue) return false;
+            
+            const closingDate = new Date(dateCloseValue);
+            const studioBookingDate = new Date(studioDate);
+            
+            // คำนวณจำนวนวันระหว่างวันปิดรับสมัครกับวันที่ใช้สตูดิโอ
+            const timeDiff = studioBookingDate.getTime() - closingDate.getTime();
+            const daysDiff = Math.floor(timeDiff / (1000 * 3600 * 24));
+            
+            // ต้องมีระยะห่างอย่างน้อย 3 วัน
+            return daysDiff >= 3;
+        }
+        
+        function updateStudioCheckboxes() {
+            const dateCloseValue = document.getElementById('dateclose').value;
+            if (!dateCloseValue) return;
+            
+            // อัปเดต checkbox ของสตูดิโอที่มีอยู่แล้ว
+            @foreach($currentStudios as $studio)
+                const currentStudioCheckbox{{ $studio->idBook_Studio }} = document.querySelector('input[name="current_studios[]"][value="{{ $studio->idBook_Studio }}"]');
+                if (currentStudioCheckbox{{ $studio->idBook_Studio }}) {
+                    const canSelect = canSelectStudio("{{ $studio->date }}");
+                    if (!canSelect && currentStudioCheckbox{{ $studio->idBook_Studio }}.checked) {
+                        currentStudioCheckbox{{ $studio->idBook_Studio }}.checked = false;
+                        alert('ไม่สามารถเลือกสตูดิโอ "{{ $studio->roomname }}" ได้เนื่องจากวันปิดรับสมัครต้องเป็นวันก่อนวันที่เช่าสตูดิโออย่างน้อย 3 วัน');
+                    }
+                    currentStudioCheckbox{{ $studio->idBook_Studio }}.disabled = !canSelect;
+                }
+            @endforeach
+            
+            // อัปเดต checkbox ของสตูดิโอที่สามารถเลือกเพิ่มได้
+            @foreach($availableStudios as $studio)
+                const newStudioCheckbox{{ $studio->idBook_Studio }} = document.querySelector('input[name="new_studios[]"][value="{{ $studio->idBook_Studio }}"]');
+                if (newStudioCheckbox{{ $studio->idBook_Studio }}) {
+                    const canSelect = canSelectStudio("{{ $studio->date }}");
+                    if (!canSelect && newStudioCheckbox{{ $studio->idBook_Studio }}.checked) {
+                        newStudioCheckbox{{ $studio->idBook_Studio }}.checked = false;
+                        alert('ไม่สามารถเลือกสตูดิโอ "{{ $studio->roomname }}" ได้เนื่องจากวันปิดรับสมัครต้องเป็นวันก่อนวันที่เช่าสตูดิโออย่างน้อย 3 วัน');
+                    }
+                    newStudioCheckbox{{ $studio->idBook_Studio }}.disabled = !canSelect;
+                }
+            @endforeach
+            
+            // อัปเดตความจุรวมหลังจากที่อาจมีการยกเลิกการเลือกสตูดิโอ
+            validateMaxPeople();
+        }
+
         // ตรวจสอบและปรับค่าจำนวนผู้เรียนสูงสุด
         function validateMaxPeople() {
             const totalCapacity = calculateTotalCapacity();
@@ -484,6 +533,13 @@
             });
         }
         
+        const dateCloseInput = document.getElementById('dateclose');
+        if (dateCloseInput) {
+            dateCloseInput.addEventListener('change', function() {
+                updateStudioCheckboxes();
+            });
+        }
+
         // ตรวจสอบวันที่ปิดรับสมัคร
         const dateCloseInput = document.getElementById('dateclose');
         if (dateCloseInput) {
@@ -508,6 +564,7 @@
                 });
             });
             
+            // ปรับปรุงฟังก์ชัน validateClosingDate() ให้เข้มงวดขึ้น
             function validateClosingDate() {
                 const selectedDate = new Date(dateCloseInput.value);
                 const today = new Date();
@@ -516,8 +573,8 @@
                 // ถ้าวันที่เลือกผ่านไปแล้ว
                 if (selectedDate < today) {
                     alert('กรุณาเลือกวันที่ในอนาคต');
-                    dateCloseInput.value = '{{ $course->dateclose }}';
-                                        return;
+                    // ไม่ต้อง reset ค่า
+                    return false;
                 }
                 
                 // ตรวจสอบว่าวันที่ปิดรับสมัครต้องก่อนวันที่เรียนอย่างน้อย 3 วัน
@@ -573,10 +630,14 @@
                     
                     if (daysDiff < minDays) {
                         alert(`วันปิดรับสมัครต้องเป็นวันก่อนวันที่เช่าสตูดิโออย่างน้อย ${minDays} วัน`);
-                        dateCloseInput.value = '{{ $course->dateclose }}';
+                        // ไม่ต้อง reset ค่า
+                        return false;
                     }
                 }
+                
+                return true;
             }
+
         }
         
         // เพิ่มการคลิกที่การ์ดเพื่อเลือก checkbox
@@ -599,14 +660,35 @@
                     !e.target.classList.contains('swiper-button-next') && 
                     !e.target.classList.contains('swiper-button-prev') && 
                     !e.target.classList.contains('swiper-pagination-bullet')) {
-                    const checkbox = this.querySelector('input[type="checkbox"]');
-                    checkbox.checked = !checkbox.checked;
                     
-                    // ตรวจสอบวันที่ปิดรับสมัครและจำนวนผู้เรียนสูงสุด
-                    if (dateCloseInput.value) {
-                        validateClosingDate();
+                    const checkbox = this.querySelector('input[type="checkbox"]');
+                    if (checkbox && !checkbox.disabled) {
+                        // หาวันที่ของสตูดิโอนี้
+                        const studioId = parseInt(checkbox.value);
+                        let studioDate = "";
+                        
+                        @foreach($currentStudios as $studio)
+                            if ({{ $studio->idBook_Studio }} === studioId) {
+                                studioDate = "{{ $studio->date }}";
+                            }
+                        @endforeach
+                        
+                        @foreach($availableStudios as $studio)
+                            if ({{ $studio->idBook_Studio }} === studioId) {
+                                studioDate = "{{ $studio->date }}";
+                            }
+                        @endforeach
+                        
+                        // ตรวจสอบเงื่อนไขวันที่
+                        if (canSelectStudio(studioDate)) {
+                            checkbox.checked = !checkbox.checked;
+                            
+                            // ตรวจสอบวันที่ปิดรับสมัครและจำนวนผู้เรียนสูงสุด
+                            validateMaxPeople();
+                        } else {
+                            alert('ไม่สามารถเลือกสตูดิโอนี้ได้เนื่องจากวันปิดรับสมัครต้องเป็นวันก่อนวันที่เช่าสตูดิโออย่างน้อย 3 วัน');
+                        }
                     }
-                    validateMaxPeople();
                 }
             });
         });
@@ -653,95 +735,70 @@
                 }
                 
                 // ตรวจสอบวันที่ปิดรับสมัครอีกครั้ง
-                const selectedDate = new Date(dateCloseInput.value);
-                const today = new Date();
-                today.setHours(0, 0, 0, 0);
-                
-                if (selectedDate < today) {
-                    e.preventDefault();
-                    alert('วันที่ปิดรับสมัครต้องเป็นวันในอนาคต');
-                    return;
-                }
-                
-                // ตรวจสอบว่าวันที่ปิดรับสมัครต้องก่อนวันที่เรียนอย่างน้อย 3 วัน
-                const studioBookings = [];
-                
-                // เก็บข้อมูลวันที่ของสตูดิโอที่เลือก
-                currentStudiosCheckboxes.forEach(checkbox => {
-                    if (checkbox.checked) {
-                        const studioId = parseInt(checkbox.value);
-                        @foreach($currentStudios as $studio)
-                            if ({{ $studio->idBook_Studio }} === studioId) {
-                                studioBookings.push({
-                                    id: studioId,
-                                    date: "{{ $studio->date }}"
-                                });
-                            }
-                        @endforeach
-                    }
-                });
-                
-                newStudiosCheckboxes.forEach(checkbox => {
-                    if (checkbox.checked) {
-                        const studioId = parseInt(checkbox.value);
-                        @foreach($availableStudios as $studio)
-                            if ({{ $studio->idBook_Studio }} === studioId) {
-                                studioBookings.push({
-                                    id: studioId,
-                                    date: "{{ $studio->date }}"
-                                });
-                            }
-                        @endforeach
-                    }
-                });
-                
-                if (studioBookings.length > 0) {
-                    // หาวันที่เรียนที่ใกล้ที่สุด
-                    let earliestBookingDate = null;
-                    
-                    studioBookings.forEach(booking => {
-                        const bookingDate = new Date(booking.date);
-                        bookingDate.setHours(0, 0, 0, 0);
-                        
-                        if (earliestBookingDate === null || bookingDate < earliestBookingDate) {
-                            earliestBookingDate = bookingDate;
-                        }
-                    });
-                    
-                    // ตรวจสอบว่าวันที่ปิดรับสมัครต้องก่อนวันที่เรียนอย่างน้อย 3 วัน
-                    const minDays = 3;
-                    const timeDiff = earliestBookingDate.getTime() - selectedDate.getTime();
-                    const daysDiff = Math.floor(timeDiff / (1000 * 3600 * 24));
-                    
-                    if (daysDiff < minDays) {
+                if (dateCloseInput.value) {
+                    if (!validateClosingDate()) {
                         e.preventDefault();
-                        alert(`วันปิดรับสมัครต้องเป็นวันก่อนวันที่เช่าสตูดิโออย่างน้อย ${minDays} วัน`);
+                        alert('วันปิดรับสมัครไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง');
                         return;
                     }
                 }
             });
         }
-    });
-    
-    document.querySelectorAll('[id$="-bottom"]').forEach(checkbox => {
-    checkbox.addEventListener('change', function() {
-        const targetId = this.getAttribute('data-target');
-        const targetCheckbox = document.getElementById(targetId);
-        if (targetCheckbox) {
-            targetCheckbox.checked = this.checked;
-        }
-    });
-});
+        
+        // ซิงค์ checkbox ระหว่างการ์ดและปุ่มด้านล่าง
+        document.querySelectorAll('.studio-checkbox-sync').forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                const targetId = this.getAttribute('data-target');
+                const targetCheckbox = document.getElementById(targetId);
+                if (targetCheckbox) {
+                    targetCheckbox.checked = this.checked;
+                    
+                    // Trigger change event
+                    const event = new Event('change');
+                    targetCheckbox.dispatchEvent(event);
+                }
+            });
+        });
+        
+        // ซิงค์จาก checkbox หลักไปยัง checkbox ล่าง
+        document.querySelectorAll('input[name="current_studios[]"], input[name="new_studios[]"]').forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                const bottomCheckboxId = this.id + '-bottom';
+                const bottomCheckbox = document.getElementById(bottomCheckboxId);
+                if (bottomCheckbox) {
+                    bottomCheckbox.checked = this.checked;
+                }
+            });
+        });
 
-document.querySelectorAll('input[name="new_studios[]"]').forEach(checkbox => {
-    checkbox.addEventListener('change', function() {
-        const bottomCheckboxId = this.id + '-bottom';
-        const bottomCheckbox = document.getElementById(bottomCheckboxId);
-        if (bottomCheckbox) {
-            bottomCheckbox.checked = this.checked;
-        }
-    });
-});
+        document.querySelectorAll('input[name="current_studios[]"], input[name="new_studios[]"]').forEach(checkbox => {
+            checkbox.addEventListener('click', function(e) {
+                const studioId = parseInt(this.value);
+                let studioDate = "";
+                
+                // หาวันที่ของสตูดิโอนี้
+                @foreach($currentStudios as $studio)
+                    if ({{ $studio->idBook_Studio }} === studioId) {
+                        studioDate = "{{ $studio->date }}";
+                    }
+                @endforeach
+                
+                @foreach($availableStudios as $studio)
+                    if ({{ $studio->idBook_Studio }} === studioId) {
+                        studioDate = "{{ $studio->date }}";
+                    }
+                @endforeach
+                
+                // ตรวจสอบเงื่อนไขวันที่
+                if (!canSelectStudio(studioDate)) {
+                    e.preventDefault();
+                    alert('ไม่สามารถเลือกสตูดิโอนี้ได้เนื่องจากวันปิดรับสมัครต้องเป็นวันก่อนวันที่เช่าสตูดิโออย่างน้อย 3 วัน');
+                    return false;
+                }
+            });
+        });
 
+    });
 </script>
+
 @endsection

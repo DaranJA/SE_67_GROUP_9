@@ -73,7 +73,7 @@ Route::middleware(['auth'])->group(function() {
     Route::post('/chef/mymenu/update/{id}', [App\Http\Controllers\ChefController::class, 'updateMenu'])->name('chef.menu.update');
     Route::delete('/chef/mymenu/delete/{id}', [App\Http\Controllers\ChefController::class, 'deleteMenu'])->name('chef.menu.delete');
     Route::get('/course/mycourse', [CourseController::class, 'myCourse'])->name('course.myCourse');
-    Route::get('/chef/courses', [CourseController::class, 'index'])->name('chef.courses');
+    Route::get('/chef/courses', [CourseController::class, 'myCourses'])->name('chef.courses');
     Route::get('/allcourse', [CourseController::class, 'main'])->name('course.main');
     Route::get('/course/detail/{id}', [CourseController::class, 'detail'])->name('course.detail');
     Route::get('/course/mycourse/search', [CourseController::class, 'myCourseSearch'])->name('course.myCourseSearch');
@@ -82,6 +82,10 @@ Route::middleware(['auth'])->group(function() {
     Route::post('/chef/course/store', [CourseController::class, 'store'])->name('course.store');
     Route::get('/chef/courses/{id}/edit', [CourseController::class, 'edit'])->name('chef.courses.edit');
     Route::put('/chef/courses/{id}', [CourseController::class, 'update'])->name('chef.courses.update');
+    Route::delete('/chef/courses/{course}/delete', [ChefController::class, 'deleteCourse'])->name('chef.courses.delete');
+    Route::post('/chef/courses/{id}/open', [CourseController::class, 'openCourse'])->name('chef.courses.open');
+    Route::post('/chef/courses/{id}/close', [CourseController::class, 'closeCourse'])->name('chef.courses.close');
+
 });
 
 Route::get('/aa', [LoginController::class, 'hashAllPasswords']);
