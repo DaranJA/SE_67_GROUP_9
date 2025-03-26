@@ -3,8 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\CartModel;
+use App\Models\LocationModel;
 use App\Models\OrderDetailModel;
 use App\Models\OrderModel;
+use App\Models\ShopIngredientModel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -15,65 +18,101 @@ class OrderController extends Controller
     public function addTocart(Request $request) {
         
         $request->validate([
-            'ingredient_id' => 'required|integer|exists:ingredients,idIngredeint',
-            'ingredient_name' => 'required|string|max:255',
             'idShop_Ingredient' => 'required|integer|exists:Shop_Ingredient,idShop_Ingredient',
-            'priceperunit' => 'required|numeric|min:0',
-            'unitname' => 'required|string|max:50',
-            'shop_id' => 'required|integer|exists:shops,idShop',
-            'shop_name' => 'required|string|max:255',
-            'weightperunit' => 'required|numeric|min:0',
-            'descriptionIngredient' => 'nullable|string|max:500',
-            'count' => 'required|integer|min:1', // จำนวนของในร้าน
             'quantity' => 'required|integer|min:1' // จำนวนของที่ซื้อ
+            
         ]);
+        
         $userAccount = auth()->id(); // Id คนสั่ง หรือ คนที่กำลัง login อยู่
-        DB::beginTransaction();
-        try {
-            // ✅ 1. ค้นหา Order ปัจจุบันของผู้ใช้ (ที่ยังไม่ได้จ่ายเงิน)
-            $order = OrderModel::where('idAccount ', $userAccount)
-                          ->where('status', 'pending')
-                          ->first();
-    
-            // ถ้ายังไม่มี Order ให้สร้างใหม่
-            if (!$order) {
-                $order = OrderModel::create([
-                    'idAccount' => $userAccount,
-                    'status' => 'pending',
-                    'total_price' => 0
-                ]);
-            }
-    
-            // ✅ 2. ตรวจสอบว่าสินค้านี้มีในตะกร้าแล้วหรือยัง
-            $orderIngredient = OrderDetailModel::where('idOrder_Ingredient', $order->idOrder_Ingredient)
-                                              ->where('idShop_Ingredient', $request->idShop_Ingredient)
-                                              ->first();
-    
-            // รอทำต่อโว้ยยยยยย วิชา หัว ***
+        
+        // เรียกใช้ฟังก์ชันใน Model
+        $cartItem = CartModel::addIngredientToCart($userAccount, $request->idShop_Ingredient, $request->quantity);
 
-            if ($orderIngredient) {
-                // ถ้ามีสินค้าอยู่แล้ว ให้อัปเดตจำนวน
-                $orderIngredient->count += $request->quantity;
-                $orderIngredient->save();
-            } else {
-                // ถ้ายังไม่มี ให้เพิ่มใหม่
-                $orderIngredient = OrderDetailModel::create([
-                    'idOrder' => $order->idOrder,
-                    'idShop_Ingredient' => $request->idShop_Ingredient,
-                    'quantity' => $request->quantity
-                ]);
-            }
-    
-            // ✅ 3. อัปเดตราคาสินค้าทั้งหมดของตะกร้า
-            $order->total_price += ($request->quantity * $request->price);
-            $order->save();
-    
-            DB::commit();
-            return redirect()->back()->with('success', 'เพิ่มสินค้าลงตะกร้าเรียบร้อย!');
+        if ($cartItem) {
+            return back()->with('success', 'เพิ่มสินค้าลงตะกร้าเรียบร้อย!');
         } 
-        catch (\Exception $e) {
-            DB::rollback();
-            return redirect()->back()->with('error', 'เกิดข้อผิดพลาด: ' . $e->getMessage());
+        else {
+            return back()->with('error', 'ไม่สามารถเพิ่มสินค้าลงตะกร้าได้!');
         }
     }
+
+    public function checkCart(){
+        $userAccount = auth()->id(); // Id คนสั่ง หรือ คนที่กำลัง login อยู่
+        
+        $cartData = CartModel::getCartWithShop($userAccount);
+        return view('shop.cart', compact('cartData'));
+    }
+
+    public function viewCheckout()
+    {
+        $userId = Auth::id(); // หรือ Auth::user()->id;
+        $locations = LocationModel::where('idAccount', $userId)->get();
+    
+        return view('checkout.view', compact('locations'));
+    }
+
+    public function store(Request $request)
+    {
+        $userId = auth()->id();
+        $locationId = $request->input('idLocation');
+        $cartItemsJson = $request->input('cart_items_json');
+
+        if (!$cartItemsJson) {
+            return redirect()->back()->with('error', 'ไม่พบรายการสินค้า');
+        }
+
+        $cartItems = json_decode($cartItemsJson, true);
+        if (!$cartItems || !is_array($cartItems)) {
+            return redirect()->back()->with('error', 'ข้อมูลสินค้าไม่ถูกต้อง');
+        }
+
+        $grouped = collect($cartItems)->groupBy('shop_id');
+
+        foreach ($grouped as $shopId => $items) {
+            $order = new OrderModel();
+            $order->idAccount = $userId;
+            $order->idLocation = $locationId;
+            $order->idCourse = null;
+            $order->idBook_Studio = null;
+            $order->Date_Studio = null;
+            $order->status = 'pending';
+            $order->total = 0;
+            $order->save();
+
+            $totalPrice = 0;
+
+            foreach ($items as $item) {
+                $ingredient = ShopIngredientModel::find($item['ingredient_id']);
+                if (!$ingredient) continue;
+
+                $detail = new OrderDetailModel();
+                $detail->idOrder_Ingredient = $order->idOrder_Ingredient;
+                $detail->idShop_Ingredient = $ingredient->idShop_Ingredient;
+                $detail->count = $item['quantity'];
+                $detail->pricePerUnit = $ingredient->priceperunit;
+                $detail->weightPerUnit = $ingredient->weightperunit;
+                $detail->unit = $ingredient->unitname;
+                $detail->totalPrice = $item['quantity'] * $ingredient->priceperunit;
+                $detail->status = 'pending';
+                $detail->description_status = null;
+                $detail->tracking_number = 0;
+                $detail->courier_name = '-';
+                $detail->save();
+
+                $totalPrice += $detail->totalPrice;
+
+                CartModel::where('idAccount', $userId)
+                        ->where('idShop_Ingredient', $item['ingredient_id'])
+                        ->where('status', 'Added')
+                        ->update(['status' => 'Ordered']);
+            }
+
+            $order->total = $totalPrice;
+            $order->save();
+        }
+
+        return redirect()->route('order.checkCart')->with('success', 'สั่งซื้อสำเร็จ');
+    }
+
 }
+

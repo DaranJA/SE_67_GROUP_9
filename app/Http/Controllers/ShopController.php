@@ -199,6 +199,7 @@ class ShopController extends Controller
                 $result[] = [
                     'idShop' => $shop->idShop,
                     'shop_name' => $shop->name,
+                    'idShop_Ingredient' => $ingredient->pivot->idShop_Ingredient,
                     'picture' => $ingredient->pivot->picture,
                     'ingredient_name' => $ingredient->name,
                     'priceperunit' => $ingredient->pivot->priceperunit,

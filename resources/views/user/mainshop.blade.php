@@ -28,42 +28,44 @@
         <!-- สินค้า 1 -->
         @foreach ($shops as $shop)
             @foreach ($shop->ingredients as $ingredients)
-            <div class="bg-white p-4 rounded-lg shadow-lg">
-            
-            <form action="{{ route('order.addTocart') }}" method="POST" enctype="multipart/form-data">
-                @csrf
+                <form action="{{ route('order.addTocart') }}" method="POST" enctype="multipart/form-data">
+                    @csrf
+                    <div class="bg-white p-4 rounded-lg shadow-lg h-full flex flex-col justify-between">
+                        {{-- Hidden --}}
+                        <input type="hidden" name="ingredient_id" value="{{ $ingredients->idIngredeint }}">
+                        <input type="hidden" name="ingredient_name" value="{{ $ingredients->name }}">
+                        <input type="hidden" name="idShop_Ingredient" value="{{ $ingredients->pivot->idShop_Ingredient }}">
+                        <input type="hidden" name="priceperunit" value="{{ $ingredients->pivot->priceperunit }}">
+                        <input type="hidden" name="unitname" value="{{ $ingredients->pivot->unitname }}">
+                        <input type="hidden" name="shop_id" value="{{ $shop->idShop }}">
+                        <input type="hidden" name="shop_name" value="{{ $shop->name }}">
+                        <input type="hidden" name="weightperunit" value="{{ $ingredients->pivot->weightperunit }}">
+                        <input type="hidden" name="descriptionIngredient" value="{{ $ingredients->pivot->descriptionIngredient }}">
+                        <input type="hidden" name="count" value="{{ $ingredients->pivot->count }}">
+                        <input type="hidden" name="quantity" class="selected-quantity" value="1">
 
-                {{-- ซ่อนข้อมูลที่ต้องส่ง --}}
-                <input type="hidden" name="ingredient_id" value="{{ $ingredients->idIngredeint }}">
-                <input type="hidden" name="ingredient_name" value="{{ $ingredients->name }}">
-                <input type="hidden" name="idShop_Ingredient" value="{{ $ingredients->pivot->idShop_Ingredient }}">
-                <input type="hidden" name="priceperunit" value="{{ $ingredients->pivot->priceperunit }}">
-                <input type="hidden" name="unitname" value="{{ $ingredients->pivot->unitname }}">
-                <input type="hidden" name="shop_id" value="{{ $shop->idShop }}">
-                <input type="hidden" name="shop_name" value="{{ $shop->name }}">
-                <input type="hidden" name="weightperunit" value="{{ $ingredients->pivot->weightperunit }}">
-                <input type="hidden" name="descriptionIngredient" value="{{ $ingredients->pivot->descriptionIngredient }}">
-                <input type="hidden" name="count" value="{{ $ingredients->pivot->count }}">
-                {{-- จำนวนที่เลือก จะเติมด้วย JavaScript --}}
-                <input type="hidden" name="quantity" class="selected-quantity" value="1">
+                        {{-- Content --}}
+                        <img src="{{ asset('storage/'.$ingredients->pivot->picture) }}" alt="สินค้า" class="w-full h-32 object-cover rounded" onerror="this.src='https://placehold.co/150x150?text=No+Image'">
+                        <h2 class="text-lg font-semibold mt-2">ชื่อวัตถุดิบ: {{ $ingredients->name }}</h2>
+                        <p>ราคา: {{ $ingredients->pivot->priceperunit }} บาท</p>
+                        <p>ปริมาณ 1 หน่วย: {{ $ingredients->pivot->weightperunit }} {{ $ingredients->pivot->unitname }}</p>
+                        <a href="{{ route('shop.shopfrontMain', ['id' => $shop->idShop]) }}" class="block mt-2">
+                            <div class="bg-blue-100 text-blue-700 p-2 rounded hover:bg-blue-200 cursor-pointer">
+                                ร้านค้า: {{ $shop->name }}
+                            </div>
+                        </a>
+                        <p>คำอธิบาย: {{ $ingredients->pivot->descriptionIngredient }}</p>
+                        <p>จำนวนสินค้าคงเหลือ: {{ $ingredients->pivot->count }} หน่วย</p>
 
-                <img src="{{ asset('storage/'.$ingredients->pivot->picture) }}" alt="สินค้า" class="w-full h-32 object-cover rounded" onerror="this.src='https://placehold.co/150x150/CCCCCC/666666?text=No+Image'">
-                <h2 class="text-lg font-semibold mt-2">ชื่อวัตถุดิบ: {{ $ingredients->name }}</h2>
-                <p>ราคา: {{ $ingredients->pivot->priceperunit}} บาท</p>
-                <p>ปริมาณ 1 หน่วย: {{ $ingredients->pivot->weightperunit }} {{ $ingredients->pivot->unitname}}</p>
-                <a href="{{ route('shop.shopfrontMain', ['id' => $shop->idShop]) }}">
-                    <div class="bg-blue-100 text-blue-700 p-2 mt-2 rounded">ร้านค้า: {{ $shop->name }}</div>
-                </a>
-                <p>คำอธิบาย: {{ $ingredients->pivot->descriptionIngredient }}</p>
-                <p>จำนวนสินค้าคงเหลือ: {{ $ingredients->pivot->count}} หน่วย</p>
-                <div class="flex justify-between items-center mt-4">
-                    <button type="button" px-3 py-1 bg-gray-300 rounded-lg hover:bg-gray-400" onclick="decreaseQuantity(this)">-</button>
-                    <input type="text" name="orderAmount" value="1" class="w-12 text-center border mx-2 quantity bg-gray-100" readonly>
-                    <button type="button" px-3 py-1 bg-gray-300 rounded-lg hover:bg-gray-400" onclick="increaseQuantity(this)">+</button>
-                    <button type="submit" bg-gray-800 text-white px-3 py-1 rounded" >🛒</button>
-                </div>
-            </div>
-            </form>
+                        {{-- ปุ่มควบคุม --}}
+                        <div class="flex justify-between items-center mt-4">
+                            <button type="button" class="px-3 py-1 bg-gray-300 rounded-lg hover:bg-gray-400 btn-decrease">-</button>
+                            <input type="text" value="1" class="w-12 text-center border mx-2 quantity bg-gray-100" readonly>
+                            <button type="button" class="px-3 py-1 bg-gray-300 rounded-lg hover:bg-gray-400 btn-increase">+</button>
+                            <button type="submit" class="bg-gray-800 text-white px-3 py-1 rounded">🛒</button>
+                        </div>
+                    </div>
+                </form>
             @endforeach
         @endforeach
     </div>
@@ -94,36 +96,64 @@
             }
         });
 
+        $(document).on('click', '.btn-increase', function () {
+            const input = $(this).siblings('.quantity');
+            const hidden = $(this).closest('form').find('.selected-quantity');
+            let value = parseInt(input.val(), 10);
+            input.val(value + 1);
+            hidden.val(value + 1);
+        });
+
+        $(document).on('click', '.btn-decrease', function () {
+            const input = $(this).siblings('.quantity');
+            const hidden = $(this).closest('form').find('.selected-quantity');
+            let value = parseInt(input.val(), 10);
+            if (value > 1) {
+                input.val(value - 1);
+                hidden.val(value - 1);
+            }
+        });
+
         function renderResults(data) {
             let output = "";
 
             if (data.length > 0) {
                 data.forEach(shop => {
                     output += `
-                        <div class="bg-white p-4 rounded-lg shadow-lg">
-                            <img src="${shop.picture ? '/storage/' + shop.picture : 'https://placehold.co/150x150/CCCCCC/666666?text=No+Image'}" 
-                                alt="สินค้า" 
-                                class="w-full h-32 object-cover rounded"
-                                onerror="this.src='https://placehold.co/150x150/CCCCCC/666666?text=No+Image'">
-                            
-                            <h2 class="text-lg font-semibold mt-2">ชื่อวัตถุดิบ: ${shop.ingredient_name}</h2>
+                        <form action="{{ route('order.addTocart') }}" method="POST" class="bg-white p-4 rounded-lg shadow-lg h-full flex flex-col justify-between">
+                            <input type="hidden" name="_token" value="${$('meta[name="csrf-token"]').attr('content')}">
+                            <input type="hidden" name="ingredient_id" value="${shop.idIngredient}">
+                            <input type="hidden" name="ingredient_name" value="${shop.ingredient_name}">
+                            <input type="hidden" name="idShop_Ingredient" value="${shop.idShop_Ingredient}">
+                            <input type="hidden" name="priceperunit" value="${shop.priceperunit}">
+                            <input type="hidden" name="unitname" value="${shop.unitname}">
+                            <input type="hidden" name="shop_id" value="${shop.idShop}">
+                            <input type="hidden" name="shop_name" value="${shop.shop_name}">
+                            <input type="hidden" name="weightperunit" value="${shop.weightperunit}">
+                            <input type="hidden" name="descriptionIngredient" value="${shop.description}">
+                            <input type="hidden" name="count" value="${shop.count}">
+                            <input type="hidden" name="quantity" class="selected-quantity" value="1">
+
+                            <img src="${shop.picture ? '/storage/' + shop.picture : 'https://placehold.co/150x150?text=No+Image'}"
+                                class="w-full h-32 object-cover rounded mb-2" onerror="this.src='https://placehold.co/150x150?text=No+Image'">
+                            <h2 class="text-lg font-semibold">ชื่อวัตถุดิบ: ${shop.ingredient_name}</h2>
                             <p>ราคา: ${shop.priceperunit} บาท</p>
-                            <p>ปริมาณ 1 หน่วย: ${shop.weightperunit} ${shop.unitname}</p>
-
-                            <a href="/shopfrontMain/${shop.idShop}">
-                                <div class="bg-blue-100 text-blue-700 p-2 mt-2 rounded">ร้านค้า: ${shop.shop_name}</div>
+                            <p>ปริมาณ: ${shop.weightperunit} ${shop.unitname}</p>
+                            <a href="/shopfrontMain/${shop.idShop}" class="block mt-2">
+                                <div class="bg-blue-100 text-blue-700 p-2 rounded hover:bg-blue-200 cursor-pointer">
+                                    ร้านค้า: ${ shop.shop_name }
+                                </div>
                             </a>
-
                             <p>คำอธิบาย: ${shop.description}</p>
                             <p>จำนวนสินค้าคงเหลือ: ${shop.count} หน่วย</p>
 
                             <div class="flex justify-between items-center mt-4">
-                                <button class="px-3 py-1 bg-gray-300 rounded-lg hover:bg-gray-400" onclick="decreaseQuantity(this)">-</button>
+                                <button type="button" class="px-3 py-1 bg-gray-300 rounded-lg hover:bg-gray-400 btn-decrease">-</button>
                                 <input type="text" value="1" class="w-12 text-center border mx-2 quantity bg-gray-100" readonly>
-                                <button class="px-3 py-1 bg-gray-300 rounded-lg hover:bg-gray-400" onclick="increaseQuantity(this)">+</button>
-                                <button class="bg-gray-800 text-white px-3 py-1 rounded">🛒</button>
+                                <button type="button" class="px-3 py-1 bg-gray-300 rounded-lg hover:bg-gray-400 btn-increase">+</button>
+                                <button type="submit" class="bg-gray-800 text-white px-3 py-1 rounded">🛒</button>
                             </div>
-                        </div>
+                        </form>
                     `;
                 });
             } else {

@@ -10,7 +10,7 @@ class OrderModel extends Model
     use HasFactory;
     protected $table = 'Order_Ingredient'; // เชื่อมกับตาราง Order_Ingredient
     protected $primaryKey = 'idOrder_Ingredient';
-    protected $fillable = ['idAccount','idLocation','idCourse','idBook_Studio','Date_Studio','status' , 'description_status', 'Order_Ingredientcol', 'total']; // ระบุคอลัมน์ที่แก้ไขได้
+    protected $fillable = ['idAccount','idLocation','idCourse','idBook_Studio','Date_Studio','status' , 'description_status', 'total']; // ระบุคอลัมน์ที่แก้ไขได้
     public $timestamps = false; 
 
     // 1-M: OrderIngredient มีหลาย OrderDetail
