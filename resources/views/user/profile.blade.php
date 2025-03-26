@@ -85,7 +85,7 @@
 
     <!-- Options Section -->
     <div class="grid grid-cols-2 gap-6 mt-8">
-        <div class="bg-white p-6 rounded-lg shadow-md flex flex-col items-center hover:bg-gray-100 transition-all cursor-pointer">
+        <div onclick="window.location.href='{{ route('course.registered') }}'" class="bg-white p-6 rounded-lg shadow-md flex flex-col items-center hover:bg-gray-100 transition-all cursor-pointer">
             <span class="text-4xl">📚</span>
             <p class="text-lg font-semibold mt-2">คอร์สที่กำลังสมัคร</p>
         </div>
