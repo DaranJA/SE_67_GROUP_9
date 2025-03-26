@@ -26,7 +26,7 @@
             ->where('idChef', $chefId)
             ->where('status', 'complete')
             ->join('Studio_Kitchen', 'Book_Studio.idStudio_Kitchen', '=', 'Studio_Kitchen.idStudio_Kitchen')
-            ->select('Book_Studio.*', 'Studio_Kitchen.roomname', 'Studio_Kitchen.location', 'Studio_Kitchen.idStudio_Kitchen')
+            ->select('Book_Studio.*', 'Studio_Kitchen.roomname', 'Studio_Kitchen.location', 'Studio_Kitchen.idStudio_Kitchen', 'Studio_Kitchen.capacity')
             ->get();
             
         // ดึงรูปภาพของสตูดิโอ
@@ -143,16 +143,17 @@
                                 class="pl-8 shadow-sm border border-gray-300 rounded-lg w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent transition-all duration-300">
                         </div>
                     </div>
-                    
+                   
                     <div class="mb-4">
                         <label for="maxpeople" class="block text-gray-700 text-sm font-bold mb-2 flex items-center">
                             <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
                             </svg>
                             จำนวนผู้เรียนสูงสุด:
-                        </label>
-                        <input type="number" id="maxpeople" name="maxpeople" required 
+                            </label>
+                            <input type="number" id="maxpeople" name="maxpeople" required min="1"
                             class="shadow-sm border border-gray-300 rounded-lg w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent transition-all duration-300">
+                        <p id="capacity-hint" class="mt-1 text-sm text-gray-500 italic">กรุณาเลือกสตูดิโอก่อนกำหนดจำนวนผู้เรียน</p>
                     </div>
                     
                     <div class="mb-4">
@@ -163,7 +164,7 @@
                             วันปิดรับสมัคร:
                         </label>
                         <input type="date" id="dateclose" name="dateclose" required 
-                            class="shadow-sm border border-gray-300 rounded-lg w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent transition-all duration-300">
+                        class="shadow-sm border border-gray-300 rounded-lg w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent transition-all duration-300">
                             </div>
                 </div>
             </div>
@@ -179,31 +180,33 @@
                 
                 <div class="bg-white p-4 rounded-lg border border-gray-200 shadow-inner">
                     @if(count($menus) > 0)
-                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-h-96 overflow-y-auto p-2">
-                            @foreach($menus as $menu)
-                            <div class="menu-item-card bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-md transition-all duration-300 hover:border-red-300 group">
-                            <div class="relative h-40 overflow-hidden bg-gray-100">
-    @if(!empty($menu->picture))
-        <img src="{{ asset('storage/' . $menu->picture) }}" alt="{{ $menu->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onerror="this.onerror=null; this.src='{{ asset('images/default-menu.jpg') }}';">
-    @else
-        <div class="flex items-center justify-center h-full bg-gray-200">
-            <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-            </svg>
-        </div>
-    @endif
-    <div class="absolute top-2 right-2">
-        <input type="checkbox" name="menus[]" value="{{ $menu->idMenu }}" class="form-checkbox h-5 w-5 text-red-600 rounded border-gray-300 focus:ring-red-500 transition-all duration-300">
-    </div>
-</div>
-
-                                <div class="p-4">
-                                    <h3 class="font-medium text-gray-800 group-hover:text-red-700 transition-colors duration-300">{{ $menu->name }}</h3>
-                                    <p class="text-sm text-gray-500 mt-1">{{ Str::limit($menu->description, 50) }}</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-h-96 overflow-y-auto p-2">
+                         @foreach($menus as $menu)
+                        <div class="menu-item-card bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-md transition-all duration-300 hover:border-red-300 group">
+                            <div class="relative h-44 overflow-hidden bg-gray-100">
+                                    @if(!empty($menu->picture))
+                                         <img src="{{ asset('storage/' . $menu->picture) }}" alt="{{ $menu->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onerror="this.onerror=null; this.src='{{ asset('images/default-menu.jpg') }}';">
+                                    @else
+                                        <div class="flex items-center justify-center h-full bg-gray-200">
+                                            <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                             </svg>
+                                        </div>
+                                    @endif
+                                <div class="absolute top-2 right-2 bg-white bg-opacity-80 rounded-full p-1 shadow-md">
+                                    <input type="checkbox" name="menus[]" value="{{ $menu->idMenu }}" id="menu-{{ $menu->idMenu }}" 
+                                           class="form-checkbox h-5 w-5 text-red-600 rounded border-gray-300 focus:ring-red-500 transition-all duration-300">
+                                    <label for="menu-{{ $menu->idMenu }}" class="sr-only">เลือกเมนูนี้</label>
                                 </div>
                             </div>
-                            @endforeach
+
+                            <div class="p-4 flex flex-col h-full">
+                                <h3 class="font-medium text-gray-800 group-hover:text-red-700 transition-colors duration-300">{{ $menu->name }}</h3>
+                                <p class="text-sm text-gray-500 mt-1 flex-grow">{{ Str::limit($menu->description, 50) }}</p>
+                            </div>
                         </div>
+                        @endforeach
+                    </div>
                     @else
                         <div class="flex flex-col items-center justify-center py-8 text-center">
                             <svg class="w-16 h-16 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -224,95 +227,131 @@
             </div>
 
             <!-- Section 3: Studio Selection -->
-<div class="mb-10 bg-gray-50 p-6 rounded-xl">
-    <h2 class="text-2xl font-bold text-red-800 mb-6 flex items-center">
-        <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
-        </svg>
-        เลือกสตูดิโอที่จองแล้ว
-    </h2>
-    
-    <div class="bg-white p-4 rounded-lg border border-gray-200 shadow-inner">
-        @if(count($completedBookings) > 0)
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-96 overflow-y-auto p-2">
-                @foreach($completedBookings as $booking)
-                <div class="studio-card bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition-all duration-300 hover:border-red-300 group">
-                    <!-- ตรงนี้คือส่วนที่ต้องแทนที่ด้วยโค้ดในข้อ 2 -->
-                    <div class="relative h-48 overflow-hidden bg-gray-100">
-                        @if(isset($studioImages[$booking->idStudio_Kitchen]) && count($studioImages[$booking->idStudio_Kitchen]) > 0)
-                            <!-- ถ้ามีรูปภาพมากกว่า 1 รูป ให้แสดงเป็น Swiper -->
-                            @if(count($studioImages[$booking->idStudio_Kitchen]) > 1)
-                                <div class="swiper studioSwiper-{{ $booking->idStudio_Kitchen }} h-full">
-                                    <div class="swiper-wrapper">
-                                        @foreach($studioImages[$booking->idStudio_Kitchen] as $picture)
-                                            <div class="swiper-slide flex items-center justify-center">
-                                                <img src="{{ asset('storage/' . $picture->picture) }}" 
-                                                    alt="{{ $booking->roomname }}" 
-                                                    class="w-full h-full object-cover">
+            <div class="mb-10 bg-gray-50 p-6 rounded-xl">
+                <h2 class="text-2xl font-bold text-red-800 mb-6 flex items-center">
+                    <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                    </svg>
+                    เลือกสตูดิโอที่จองแล้ว
+                </h2>
+                
+                <div class="bg-white p-4 rounded-lg border border-gray-200 shadow-inner">
+                    @if(count($completedBookings) > 0)
+                        <!-- สำหรับทั้งเมนูและสตูดิโอ -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-h-96 overflow-y-auto p-2">
+                            @foreach($completedBookings as $booking)
+                            <div class="studio-card bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition-all duration-300 hover:border-red-300 group">
+                                <div class="relative h-44 overflow-hidden bg-gray-100">
+                                    @if(isset($studioImages[$booking->idStudio_Kitchen]) && count($studioImages[$booking->idStudio_Kitchen]) > 0)
+                                        <!-- ถ้ามีรูปภาพมากกว่า 1 รูป ให้แสดงเป็น Swiper -->
+                                        @if(count($studioImages[$booking->idStudio_Kitchen]) > 1)
+                                            <div class="swiper studioSwiper-{{ $booking->idStudio_Kitchen }} h-full">
+                                                <div class="swiper-wrapper">
+                                                    @foreach($studioImages[$booking->idStudio_Kitchen] as $picture)
+                                                        <div class="swiper-slide flex items-center justify-center">
+                                                            <img src="{{ asset('storage/' . $picture->picture) }}" 
+                                                                alt="{{ $booking->roomname }}" 
+                                                                class="w-full h-full object-cover">
+                                                        </div>
+                                                    @endforeach
+                                                </div>
+                                                <div class="swiper-pagination"></div>
+                                                <div class="swiper-button-prev"></div>
+                                                <div class="swiper-button-next"></div>
                                             </div>
-                                        @endforeach
+                                        @else
+                                            <!-- ถ้ามีรูปภาพเพียง 1 รูป -->
+                                            <img src="{{ asset('storage/' . $studioImages[$booking->idStudio_Kitchen][0]->picture) }}" 
+                                                alt="{{ $booking->roomname }}" 
+                                                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                        @endif
+                                    @else
+                                        <!-- ถ้าไม่มีรูปภาพ -->
+                                        <div class="flex items-center justify-center h-full bg-gray-200">
+                                            <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                                            </svg>
+                                        </div>
+                                    @endif
+                                    
+                                    <!-- ทำให้ checkbox ชัดเจนขึ้น -->
+                                    <div class="absolute top-2 right-2 bg-white bg-opacity-80 rounded-full p-1 shadow-md">
+                                        <input type="checkbox" name="bookings[]" value="{{ $booking->idBook_Studio }}" id="booking-{{ $booking->idBook_Studio }}" 
+                                            class="form-checkbox h-5 w-5 text-red-600 rounded border-gray-300 focus:ring-red-500 transition-all duration-300">
+                                        <label for="booking-{{ $booking->idBook_Studio }}" class="sr-only">เลือกสตูดิโอนี้</label>
                                     </div>
-                                    <div class="swiper-pagination"></div>
-                                    <div class="swiper-button-prev"></div>
-                                    <div class="swiper-button-next"></div>
+                                    
+                                    <div class="absolute top-2 left-2">
+                                        <span class="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full font-medium">จองแล้ว</span>
+                                    </div>
                                 </div>
-                            @else
-                                <!-- ถ้ามีรูปภาพเพียง 1 รูป -->
-                                <img src="{{ asset('storage/' . $studioImages[$booking->idStudio_Kitchen][0]->picture) }}" 
-                                    alt="{{ $booking->roomname }}" 
-                                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-                            @endif
-                        @else
-                            <!-- ถ้าไม่มีรูปภาพ -->
-                            <div class="flex items-center justify-center h-full bg-gray-200">
-                                <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
-                                </svg>
+                                
+                                <div class="p-4 flex flex-col h-full">
+                                    <h3 class="font-bold text-gray-800 group-hover:text-red-700 transition-colors duration-300">{{ $booking->roomname }}</h3>
+                                    
+                                    <div class="mt-2 space-y-2 flex-grow">
+                                        <div class="flex items-center text-gray-600">
+                                            <svg class="w-4 h-4 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                            </svg>
+                                            <span>{{ \Carbon\Carbon::parse($booking->date)->format('d/m/Y') }}</span>
+                                        </div>
+                                        
+                                        <div class="flex items-center text-gray-600">
+                                            <svg class="w-4 h-4 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                            </svg>
+                                            <span>{{ $booking->time }}</span>
+                                        </div>
+                                        
+                                        <div class="flex items-center text-gray-600">
+                                        <svg class="w-4 h-4 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                            </svg>
+                                            <span class="text-sm">{{ Str::limit($booking->location, 50) }}</span>
+                                        </div>
+                                        
+                                        <!-- ใส่ข้อ 2 ตรงนี้ - แสดงข้อมูลความจุ -->
+                                        <div class="flex items-center text-gray-600">
+                                            <svg class="w-4 h-4 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                                            </svg>
+                                            <span>ความจุสูงสุด: {{ $booking->capacity }} คน</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- เพิ่มปุ่มเลือกที่ด้านล่างของการ์ด -->
+                                    <div class="mt-auto">
+                                        <label for="booking-{{ $booking->idBook_Studio }}-bottom" class="flex items-center cursor-pointer">
+                                            <input type="checkbox" id="booking-{{ $booking->idBook_Studio }}-bottom" 
+                                                class="form-checkbox h-5 w-5 text-red-600 rounded border-gray-300 focus:ring-red-500 transition-all duration-300 studio-checkbox-sync"
+                                                data-target="booking-{{ $booking->idBook_Studio }}">
+                                            <span class="ml-2 text-sm font-medium text-gray-700">เลือกสตูดิโอนี้</span>
+                                        </label>
+                                    </div>
+                                </div>
                             </div>
-                        @endif
-                        <div class="absolute top-2 right-2">
-                            <input type="checkbox" name="bookings[]" value="{{ $booking->idBook_Studio }}" class="form-checkbox h-5 w-5 text-red-600 rounded border-gray-300 focus:ring-red-500 transition-all duration-300">
+                            @endforeach
                         </div>
-                        <div class="absolute top-2 left-2">
-                            <span class="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full font-medium">จองแล้ว</span>
+                    @else
+                        <div class="flex flex-col items-center justify-center py-8 text-center">
+                            <svg class="w-16 h-16 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                            </svg>
+                            <p class="text-red-500 font-medium">คุณยังไม่มีการจองสตูดิโอที่ชำระเงินแล้ว กรุณาจองสตูดิโอก่อนสร้างคอร์ส</p>
+                            <a href="{{ route('studio.index') }}" class="mt-4 inline-block bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-6 rounded-full transition-all duration-300 transform hover:scale-105">
+                                <div class="flex items-center">
+                                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                    จองสตูดิโอ
+                                </div>
+                            </a>
                         </div>
-                    </div>
-                    
-                    <div class="p-4">
-                        <h3 class="font-bold text-lg text-gray-800 group-hover:text-red-700 transition-colors duration-300">{{ $booking->roomname }}</h3>
-                        
-                        <div class="mt-3 space-y-2">
-                            <div class="flex items-center text-gray-600">
-                                <svg class="w-4 h-4 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                                </svg>
-                                <span>{{ \Carbon\Carbon::parse($booking->date)->format('d/m/Y') }}</span>
-                            </div>
-                            
-                            <div class="flex items-center text-gray-600">
-                                <svg class="w-4 h-4 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                </svg>
-                                <span>{{ $booking->time }}</span>
-                            </div>
-                            
-                            <div class="flex items-center text-gray-600">
-                                <svg class="w-4 h-4 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                                </svg>
-                                <span class="text-sm">{{ Str::limit($booking->location, 50) }}</span>
-                            </div>
-                        </div>
-                    </div>
+                    @endif
                 </div>
-                @endforeach
             </div>
-        @else
-            <!-- ส่วนแสดงเมื่อไม่มีการจองสตูดิโอ -->
-        @endif
-    </div>
-</div>
             
             <!-- Submit Button -->
             <div class="flex items-center justify-between">
@@ -327,8 +366,110 @@
     @endif
 </div>
 
-<!-- Add some JavaScript for better UX -->
+
 <script>
+    document.addEventListener('DOMContentLoaded', function() {
+    // ข้อมูลความจุของสตูดิโอแต่ละแห่ง
+    const studioCapacities = {};
+    @foreach($completedBookings as $booking)
+        studioCapacities[{{ $booking->idBook_Studio }}] = {{ $booking->capacity }};
+    @endforeach
+    
+    const maxPeopleInput = document.getElementById('maxpeople');
+    const studioCheckboxes = document.querySelectorAll('input[name="bookings[]"]');
+    
+    // คำนวณความจุรวมสูงสุดจากสตูดิโอที่เลือก
+    function calculateTotalCapacity() {
+        let totalCapacity = 0;
+        studioCheckboxes.forEach(checkbox => {
+            if (checkbox.checked) {
+                const studioId = parseInt(checkbox.value);
+                totalCapacity += studioCapacities[studioId] || 0;
+            }
+        });
+        return totalCapacity;
+    }
+    
+    // ตรวจสอบและปรับค่าจำนวนผู้เรียนสูงสุด
+    function validateMaxPeople() {
+        const totalCapacity = calculateTotalCapacity();
+        
+        if (totalCapacity > 0) {
+            // ตั้งค่า max attribute ของ input
+            maxPeopleInput.setAttribute('max', totalCapacity);
+            
+            // ถ้าค่าปัจจุบันเกินความจุรวม ให้ปรับลง
+            if (parseInt(maxPeopleInput.value) > totalCapacity) {
+                maxPeopleInput.value = totalCapacity;
+            }
+            
+            // แสดงข้อความแนะนำ
+            const capacityHint = document.getElementById('capacity-hint');
+            if (capacityHint) {
+                capacityHint.textContent = `จำนวนผู้เรียนสูงสุดต้องไม่เกิน ${totalCapacity} คน (ตามความจุของสตูดิโอที่เลือก)`;
+            }
+        }
+    }
+    
+    // เพิ่ม event listener สำหรับ checkbox ของสตูดิโอ
+    studioCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', validateMaxPeople);
+    });
+    
+    // ตรวจสอบค่าเมื่อกรอกจำนวนผู้เรียน
+    if (maxPeopleInput) {
+        maxPeopleInput.addEventListener('input', function() {
+            const totalCapacity = calculateTotalCapacity();
+            
+            if (totalCapacity > 0 && parseInt(this.value) > totalCapacity) {
+                this.setCustomValidity(`จำนวนผู้เรียนสูงสุดต้องไม่เกิน ${totalCapacity} คน`);
+            } else if (parseInt(this.value) <= 0) {
+                this.setCustomValidity('จำนวนผู้เรียนต้องมากกว่า 0');
+            } else {
+                this.setCustomValidity('');
+            }
+        });
+    }
+    
+    // เพิ่มการตรวจสอบในฟอร์ม
+    const form = document.querySelector('form');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            const totalCapacity = calculateTotalCapacity();
+            
+            if (totalCapacity > 0 && parseInt(maxPeopleInput.value) > totalCapacity) {
+                e.preventDefault();
+                alert(`จำนวนผู้เรียนสูงสุดต้องไม่เกิน ${totalCapacity} คน (ตามความจุของสตูดิโอที่เลือก)`);
+                return;
+            }
+        });
+    }
+});
+
+    document.querySelectorAll('.studio-checkbox-sync').forEach(checkbox => {
+    checkbox.addEventListener('change', function() {
+        const targetId = this.getAttribute('data-target');
+        const targetCheckbox = document.getElementById(targetId);
+        if (targetCheckbox) {
+            targetCheckbox.checked = this.checked;
+            
+            // Trigger change event to validate closing date
+            const event = new Event('change');
+            targetCheckbox.dispatchEvent(event);
+        }
+    });
+});
+
+// ซิงค์จาก checkbox หลักไปยัง checkbox ล่าง
+document.querySelectorAll('input[name="bookings[]"]').forEach(checkbox => {
+    checkbox.addEventListener('change', function() {
+        const bottomCheckboxId = this.id + '-bottom';
+        const bottomCheckbox = document.getElementById(bottomCheckboxId);
+        if (bottomCheckbox) {
+            bottomCheckbox.checked = this.checked;
+        }
+    });
+});
     document.addEventListener('DOMContentLoaded', function() {
         // Initialize Swiper for studio images
         document.querySelectorAll('[class^="studioSwiper-"]').forEach(function(swiperElement) {
@@ -351,23 +492,76 @@
             });
         });
         
-        // Validate date to ensure it's in the future
+        // Get all studio bookings
+        const studioBookings = [];
+        @foreach($completedBookings as $booking)
+            studioBookings.push({
+                id: {{ $booking->idBook_Studio }},
+                date: "{{ $booking->date }}",
+                checkbox: document.querySelector('input[name="bookings[]"][value="{{ $booking->idBook_Studio }}"]')
+            });
+        @endforeach
+        
+        // Validate date to ensure it's at least 3 days before the earliest studio booking
         const dateCloseInput = document.getElementById('dateclose');
         if (dateCloseInput) {
             dateCloseInput.addEventListener('change', function() {
-                const selectedDate = new Date(this.value);
+                validateClosingDate();
+            });
+            
+            // Also validate when studio checkboxes are clicked
+            document.querySelectorAll('input[name="bookings[]"]').forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    if (dateCloseInput.value) {
+                        validateClosingDate();
+                    }
+                });
+            });
+            
+            function validateClosingDate() {
+                const selectedDate = new Date(dateCloseInput.value);
                 const today = new Date();
                 today.setHours(0, 0, 0, 0);
                 
+                // First check if date is in the future
                 if (selectedDate < today) {
                     alert('กรุณาเลือกวันที่ในอนาคต');
-                    this.value = '';
+                    dateCloseInput.value = '';
+                    return;
                 }
-            });
+                
+                // Get all selected studio bookings
+                const selectedBookings = studioBookings.filter(booking => booking.checkbox.checked);
+                
+                if (selectedBookings.length > 0) {
+                    // Find the earliest booking date
+                    let earliestBookingDate = null;
+                    
+                    selectedBookings.forEach(booking => {
+                        const bookingDate = new Date(booking.date);
+                        bookingDate.setHours(0, 0, 0, 0); // Reset time part
+                        
+                        if (earliestBookingDate === null || bookingDate < earliestBookingDate) {
+                            earliestBookingDate = bookingDate;
+                        }
+                    });
+                    
+                    // Calculate the minimum required days between closing date and earliest booking
+                    const minDays = 3;
+                    
+                    // Check if selected closing date is valid (must be at least 3 days before earliest booking)
+                    const timeDiff = earliestBookingDate.getTime() - selectedDate.getTime();
+                    const daysDiff = Math.floor(timeDiff / (1000 * 3600 * 24));
+                    
+                    if (daysDiff < minDays) {
+                        alert(`วันปิดรับสมัครต้องเป็นวันก่อนวันที่เช่าสตูดิโออย่างน้อย ${minDays} วัน`);
+                        dateCloseInput.value = '';
+                    }
+                }
+            }
         }
-        
-        // Validate price to ensure it's positive
-        const priceInput = document.getElementById('price');
+                // Validate price to ensure it's positive
+                const priceInput = document.getElementById('price');
         if (priceInput) {
             priceInput.addEventListener('input', function() {
                 if (parseFloat(this.value) <= 0) {
@@ -405,14 +599,126 @@
         const studioCards = document.querySelectorAll('.studio-card');
         studioCards.forEach(card => {
             card.addEventListener('click', function(e) {
-                // Don't toggle if clicking on the checkbox directly
-                if (e.target.type !== 'checkbox') {
+                // Don't toggle if clicking on the checkbox directly or on swiper elements
+                if (e.target.type !== 'checkbox' && 
+                    !e.target.classList.contains('swiper-button-next') && 
+                    !e.target.classList.contains('swiper-button-prev') && 
+                    !e.target.classList.contains('swiper-pagination-bullet')) {
                     const checkbox = this.querySelector('input[type="checkbox"]');
                     checkbox.checked = !checkbox.checked;
+                    
+                    // Trigger change event to validate closing date
+                    if (dateCloseInput.value) {
+                        validateClosingDate();
+                    }
                 }
             });
         });
+        
+        // Add form validation before submit
+        const form = document.querySelector('form');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                // Check if at least one menu is selected
+                const selectedMenus = document.querySelectorAll('input[name="menus[]"]:checked');
+                if (selectedMenus.length === 0) {
+                    e.preventDefault();
+                    alert('กรุณาเลือกเมนูอย่างน้อย 1 รายการ');
+                    return;
+                }
+                
+                // Check if at least one studio is selected
+                const selectedStudios = document.querySelectorAll('input[name="bookings[]"]:checked');
+                if (selectedStudios.length === 0) {
+                    e.preventDefault();
+                    alert('กรุณาเลือกสตูดิโออย่างน้อย 1 รายการ');
+                    return;
+                }
+                
+                // Validate closing date one more time
+                if (dateCloseInput.value) {
+                    const selectedDate = new Date(dateCloseInput.value);
+                    const selectedBookings = studioBookings.filter(booking => booking.checkbox.checked);
+                    
+                    if (selectedBookings.length > 0) {
+                        let earliestBookingDate = null;
+                        
+                        selectedBookings.forEach(booking => {
+                            const bookingDate = new Date(booking.date);
+                            bookingDate.setHours(0, 0, 0, 0);
+                            
+                            if (earliestBookingDate === null || bookingDate < earliestBookingDate) {
+                                earliestBookingDate = bookingDate;
+                            }
+                        });
+                        
+                        const timeDiff = earliestBookingDate.getTime() - selectedDate.getTime();
+                        const daysDiff = Math.floor(timeDiff / (1000 * 3600 * 24));
+                        
+                        if (daysDiff < 3) {
+                            e.preventDefault();
+                            alert('วันปิดรับสมัครต้องเป็นวันก่อนวันที่เช่าสตูดิโออย่างน้อย 3 วัน');
+                            return;
+                        }
+                    }
+                }
+            });
+        }
     });
 </script>
+
+<style>
+    /* เพิ่มเติมจาก CSS ที่มีอยู่แล้ว */
+    .menu-item-card, .studio-card {
+        display: flex;
+        flex-direction: column;
+        height: 360px; /* กำหนดความสูงที่แน่นอน */
+    }
+    
+    .menu-item-card .relative, .studio-card .relative {
+        height: 200px; /* กำหนดความสูงส่วนรูปภาพ */
+    }
+    
+    .menu-item-card .p-4, .studio-card .p-4 {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .menu-item-card h3, .studio-card h3 {
+        margin-bottom: 0.5rem;
+        font-size: 1rem;
+        font-weight: 600;
+    }
+    
+    .menu-item-card p, .studio-card p {
+        font-size: 0.875rem;
+        color: #4b5563;
+    }
+
+    .grid {
+        display: grid;
+        grid-auto-rows: 1fr; /* ทำให้แต่ละแถวมีความสูงเท่ากัน */
+    }
+
+    .menu-item-card, .studio-card {
+        height: 100%; /* ทำให้การ์ดเต็มความสูงของ grid cell */
+        display: flex;
+        flex-direction: column;
+    }
+
+    .menu-item-card .p-4, .studio-card .p-4 {
+        flex: 1; /* ทำให้ส่วนเนื้อหาขยายเต็มพื้นที่ที่เหลือ */
+        display: flex;
+        flex-direction: column;
+    }
+
+    .menu-item-card .mt-auto, .studio-card .mt-auto {
+        margin-top: auto; /* ทำให้ส่วนล่างอยู่ด้านล่างเสมอ */
+    }
+</style>
+
 @endsection
+
+
 
