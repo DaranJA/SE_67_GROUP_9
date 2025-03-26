@@ -163,7 +163,7 @@
         }
         
         // เพิ่มเงื่อนไขที่เหลือของบทบาทต่างๆ
-        @if (in_array('studio', session('user_roles', [])))
+        @if (in_array('studio', session('user_roles', []))){
             if (currentUrl.includes('/studio/manage')) {
                 let searchParams = new URLSearchParams();
                 searchParams.append('search', query);
@@ -173,6 +173,8 @@
             } else if (currentUrl.includes('/studio')) {
                 window.location.href = "{{ route('studio.search') }}?q=" + encodeURIComponent(query);
             }
+        }
+            
         @elseif (in_array('chef', session('user_roles', []))) {
             if (currentUrl.includes('/studio/mybooking')) {
                 let searchParams = new URLSearchParams();
