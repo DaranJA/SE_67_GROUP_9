@@ -7,12 +7,17 @@
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-gray-100">
+
     @extends('layouts/navbaruser')
     @section('content')
 
     <div class="container mx-auto mt-10 p-6 bg-white rounded-lg shadow-lg">
         <h2 class="text-center text-2xl font-bold">🛒 ตะกร้าสินค้าของฉัน</h2>
-
+        @if(Session::has('error'))
+            <div class="alert alert-danger">
+                {{ Session::get('error') }}
+            </div>
+        @endif
         @php
             // Group cart item by idShop
             $grouped = $cartData->groupBy(function($item) {
@@ -61,7 +66,13 @@
                             <button class="px-3 py-1 bg-gray-200 rounded hover:bg-gray-300" onclick="changeQty(this, -1)">-</button>
                             <input type="text" value="{{ $item->quantity }}" class="w-12 text-center border mx-2 quantity bg-gray-100" readonly>
                             <button class="px-3 py-1 bg-gray-200 rounded hover:bg-gray-300" onclick="changeQty(this, 1)">+</button>
-                            <button class="ml-4 text-red-600 hover:text-red-800 text-lg" onclick="confirmDelete(this)">🗑</button>
+
+
+                            <form method="POST" action="{{ route('cart.delete', $item->idCart) }}">
+                                @csrf
+                                @method('DELETE')
+                                <button type="button" class="ml-4 text-red-600 hover:text-red-800 text-lg" onclick="confirmDelete(this)">🗑</button>
+                            </form>
                         </div>
                     </div>
                 @endforeach
@@ -188,6 +199,13 @@
                 items.forEach(cb => cb.checked = this.checked);
             });
         });
+
+        function confirmDelete(button) {
+            if (confirm("คุณแน่ใจหรือไม่ว่าต้องการลบสินค้านี้?")) {
+                const form = button.closest("form");
+                form.submit();
+            }
+        }
     </script>
     @endsection
 </body>

@@ -100,7 +100,13 @@ class OrderController extends Controller
                 $detail->save();
 
                 $totalPrice += $detail->totalPrice;
-
+                if ($ingredient->count >= $item['quantity']) {
+                    $ingredient->count -= $item['quantity'];
+                    $ingredient->save();
+                } else {
+                    return redirect()->back()->with('error', 'จำนวนสินค้าไม่เพียงพอ');
+                }
+                
                 CartModel::where('idAccount', $userId)
                         ->where('idShop_Ingredient', $item['ingredient_id'])
                         ->where('status', 'Added')
@@ -113,6 +119,10 @@ class OrderController extends Controller
 
         return redirect()->route('order.checkCart')->with('success', 'สั่งซื้อสำเร็จ');
     }
-
+    public function destroy($id)
+    {
+        CartModel::removeFromCart($id);
+        return redirect()->back()->with('success', 'ลบสินค้าออกจากตะกร้าแล้ว');
+    }
 }
 
