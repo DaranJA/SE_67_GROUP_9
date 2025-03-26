@@ -19,7 +19,7 @@
 
         <!-- เพิ่มปุ่มกรองตามสถานะ -->
         <div class="mb-6">
-            <h3 class="text-lg font-semibold text-gray-700 mb-3">กรองตามสถานะ:</h3>
+            <h3 class="text-lg font-semibold text-white mb-3">กรองตามสถานะ:</h3>
             <div class="flex flex-wrap gap-2">
                 <a href="{{ route('course.myCourse', ['status' => 'all']) }}" 
                    class="px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 
@@ -287,6 +287,56 @@
         </div>
     </div>
     <style>
+         body {
+        background: url("{{ asset('storage/uploads/main.jpg') }}") no-repeat center center fixed;
+        background-size: cover;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .course-item {
+        background-color: rgba(255, 255, 255, 0.85);
+      
+        border-radius: 0.75rem;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .course-item:hover {
+        transform: scale(1.02);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .course-item h2,
+    .course-item p,
+    .course-item span {
+        color: #1f2937; /* text-gray-800 */
+    }
+
+    .btn-detail {
+        background-color: #dc2626; /* red-600 */
+        color: white;
+        padding: 10px 16px;
+        border-radius: 0.5rem;
+        font-weight: bold;
+        transition: all 0.3s ease-in-out;
+        box-shadow: 0 4px 10px rgba(220, 38, 38, 0.4);
+    }
+
+    .btn-detail:hover {
+        background-color: #b91c1c;
+        transform: scale(1.05);
+    }
+
+    /* ใส่ overlay ทับพื้นหลังให้ดูมืดนิดนึง */
+    body::before {
+        content: "";
+        position: fixed;
+        top: 0; left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(0, 0, 0, 0.2);
+        z-index: -1;
+    }
         .swiper-slide {
             display: flex;
             align-items: center;

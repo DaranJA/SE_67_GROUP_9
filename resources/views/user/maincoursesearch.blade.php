@@ -5,8 +5,8 @@
 <!-- Swiper CSS -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
 
-<div class="container mx-auto p-6">
-    <h1 class="text-2xl font-bold mb-6">ผลการค้นหา: "{{ $search }}"</h1>
+<div class="container mx-auto p-6 background-color: bg-white">
+    <h1 class="text-2xl xt-white font-bold mb-6">ผลการค้นหา: "{{ $search }}"</h1>
 
     <!-- ปุ่มกลับไปหน้าหลักคอร์ส -->
     <div class="mb-4">
@@ -150,6 +150,56 @@
 </script>
 
 <style>
+    body {
+        background: url("{{ asset('storage/uploads/main.jpg') }}") no-repeat center center fixed;
+        background-size: cover;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .course-item {
+        background-color: rgba(255, 255, 255, 0.85);
+      
+        border-radius: 0.75rem;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .course-item:hover {
+        transform: scale(1.02);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .course-item h2,
+    .course-item p,
+    .course-item span {
+        color: #1f2937; /* text-gray-800 */
+    }
+
+    .btn-detail {
+        background-color: #dc2626; /* red-600 */
+        color: white;
+        padding: 10px 16px;
+        border-radius: 0.5rem;
+        font-weight: bold;
+        transition: all 0.3s ease-in-out;
+        box-shadow: 0 4px 10px rgba(220, 38, 38, 0.4);
+    }
+
+    .btn-detail:hover {
+        background-color: #b91c1c;
+        transform: scale(1.05);
+    }
+
+    /* ใส่ overlay ทับพื้นหลังให้ดูมืดนิดนึง */
+    body::before {
+        content: "";
+        position: fixed;
+        top: 0; left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(0, 0, 0, 0.2);
+        z-index: -1;
+    }
     .swiper-slide img {
         object-fit: cover;
         width: 100%;
