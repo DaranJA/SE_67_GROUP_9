@@ -32,7 +32,7 @@
                         <!-- รูปภาพเมนู -->
                         <div class="w-1/3 relative p-4">
                             @php
-                                $pictures = explode(',', $course->menu_pictures);
+                                $pictures = is_array($course->menu_pictures) ? $course->menu_pictures : explode(',', $course->menu_pictures);
                                 $pictures = array_filter($pictures); // ลบค่า null หรือ empty
                             @endphp
                             @if(count($pictures) > 0)
@@ -71,7 +71,7 @@
                         <!-- ข้อมูลคอร์ส -->
                         <div class="w-2/3 flex flex-col p-4">
                             <div class="flex justify-between items-start">
-                                <h2 class="text-lg font-semibold">{{ implode(', ', explode(',', $course->menu_names)) }}</h2>
+                                <h2 class="text-lg font-semibold">{{ is_array($course->menu_names) ? implode(', ', $course->menu_names) : implode(', ', explode(',', $course->menu_names)) }}</h2>
                                 <div class="bg-gray-100 px-3 py-1 rounded-full text-sm flex items-center gap-1">
                                     <span class="text-gray-600">สมัครแล้ว:</span>
                                     <span class="text-green-600 font-semibold">{{ $course->current_students ?? 0 }}</span>
@@ -84,19 +84,24 @@
                             <!-- ข้อมูลที่อยู่และจำนวนคน -->
                             <div class="mt-2 space-y-2">
                                 @php
-                                    $locations = explode(',', $course->locations);
-                                    $dates = explode(',', $course->course_dates);
+                                    $locations = is_array($course->locations) ? $course->locations : explode(',', $course->locations);
+                                    $dates = is_array($course->course_dates) ? $course->course_dates : explode(',', $course->course_dates);
                                     $uniqueLocations = array_unique(array_filter($locations));
                                     $uniqueDates = array_unique(array_filter($dates));
                                 @endphp
                                 
                                 @if(count($uniqueLocations) > 0)
-                                    <p class="text-sm text-gray-600">
+                                    <div class="text-sm text-gray-600">
                                         <span class="font-semibold">📍 สถานที่เรียน:</span> 
-                                        @foreach($uniqueLocations as $location)
-                                            <span class="block">{{ $location }}</span>
-                                        @endforeach
-                                    </p>
+                                        <div class="ml-4 mt-1">
+                                            @foreach($uniqueLocations as $index => $location)
+                                                <div class="flex items-center mb-1">
+                                                    <span class="w-6 h-6 bg-gray-100 rounded-full flex items-center justify-center text-sm mr-2">{{ $index + 1 }}</span>
+                                                    <span>{{ $location }}</span>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    </div>
                                 @endif
 
                                 @if(count($uniqueDates) > 0)
