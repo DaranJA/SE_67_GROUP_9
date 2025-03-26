@@ -24,8 +24,8 @@ class OrderController extends Controller
             'shop_name' => 'required|string|max:255',
             'weightperunit' => 'required|numeric|min:0',
             'descriptionIngredient' => 'nullable|string|max:500',
-            'count' => 'required|integer|min:1',
-            'quantity' => 'required|integer|min:1'
+            'count' => 'required|integer|min:1', // จำนวนของในร้าน
+            'quantity' => 'required|integer|min:1' // จำนวนของที่ซื้อ
         ]);
         $userAccount = auth()->id(); // Id คนสั่ง หรือ คนที่กำลัง login อยู่
         DB::beginTransaction();
@@ -53,7 +53,7 @@ class OrderController extends Controller
 
             if ($orderIngredient) {
                 // ถ้ามีสินค้าอยู่แล้ว ให้อัปเดตจำนวน
-                $orderIngredient->quantity += $request->quantity;
+                $orderIngredient->count += $request->quantity;
                 $orderIngredient->save();
             } else {
                 // ถ้ายังไม่มี ให้เพิ่มใหม่
