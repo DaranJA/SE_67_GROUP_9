@@ -5,13 +5,15 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class CourseStudent extends Model
+class CourseStudentModel extends Model
 {
     use HasFactory;
 
     protected $table = 'Course_Student';
     protected $primaryKey = 'idCourse_Student';
+    public $timestamps = false;
     protected $fillable = ['idAccount', 'idCourse'];
+    
 
     // ความสัมพันธ์กับ Account
     public function account()
