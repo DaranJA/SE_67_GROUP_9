@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use App\Models\MenuModel;
 use App\Models\ChefModel;
 use App\Models\MenuIngredientModel;
+use App\Models\CourseModel;
 
 class ChefController extends Controller
 {
@@ -155,5 +156,47 @@ class ChefController extends Controller
     public function createCourse()
     {
         return view('chef.createCourse');
+    }
+
+    public function deleteCourse($courseId)
+    {
+        // แก้ไขจาก courses เป็น Course (ตัวอักษรตัวใหญ่)
+        $course = DB::table('Course')->where('idCourse', $courseId)->first();
+
+        if (!$course) {
+            return redirect()->back()->with('error', 'ไม่พบคอร์สที่ต้องการลบ');
+        }
+        
+        // ตรวจสอบว่ามีนักเรียนลงทะเบียนหรือไม่
+        // ต้องตรวจสอบจากตาราง Course_Student
+        $studentCount = DB::table('Course_Student')
+                        ->where('idCourse', $courseId)
+                        ->count();
+        
+        if ($studentCount > 0) {
+            return redirect()->back()->with('error', 'ไม่สามารถลบคอร์สที่มีผู้สมัครแล้ว');
+        }
+        
+        // ค้นหาและอัปเดตสถานะของสตูดิโอที่เกี่ยวข้อง
+        // ต้องค้นหาจากตาราง DateCourse และ Book_Studio
+        $dateCourses = DB::table('DateCourse')
+                        ->where('idCourse', $courseId)
+                        ->get();
+        
+        foreach ($dateCourses as $dateCourse) {
+            DB::table('Book_Studio')
+                ->where('idBook_Studio', $dateCourse->idBook_Studio)
+                ->where('status', 'used')
+                ->update(['status' => 'complete']);
+        }
+        
+        // ลบข้อมูลที่เกี่ยวข้องก่อน
+        DB::table('Course_Menu')->where('idCourse', $courseId)->delete();
+        DB::table('DateCourse')->where('idCourse', $courseId)->delete();
+        
+        // ลบคอร์ส
+        DB::table('Course')->where('idCourse', $courseId)->delete();
+        
+        return redirect()->route('course.myCourse', 'ลบคอร์สเรียบร้อยแล้ว');
     }
 }

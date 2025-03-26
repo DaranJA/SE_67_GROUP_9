@@ -17,6 +17,38 @@
             </button>
         </div>
 
+        <!-- เพิ่มปุ่มกรองตามสถานะ -->
+        <div class="mb-6">
+            <h3 class="text-lg font-semibold text-gray-700 mb-3">กรองตามสถานะ:</h3>
+            <div class="flex flex-wrap gap-2">
+                <a href="{{ route('course.myCourse', ['status' => 'all']) }}" 
+                   class="px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 
+                   {{ !request()->has('status') || request('status') == 'all' ? 'bg-red-500 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300' }}">
+                    ทั้งหมด
+                </a>
+                <a href="{{ route('course.myCourse', ['status' => 'closing']) }}" 
+                   class="px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 
+                   {{ request('status') == 'closing' ? 'bg-yellow-500 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300' }}">
+                    กำลังปิดคอร์ส
+                </a>
+                <a href="{{ route('course.myCourse', ['status' => 'openning']) }}" 
+                   class="px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 
+                   {{ request('status') == 'openning' ? 'bg-green-500 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300' }}">
+                    กำลังเปิดคอร์ส
+                </a>
+                <a href="{{ route('course.myCourse', ['status' => 'closed']) }}" 
+                   class="px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 
+                   {{ request('status') == 'closed' ? 'bg-red-600 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300' }}">
+                    ปิดรับสมัคร
+                </a>
+                <a href="{{ route('course.myCourse', ['status' => 'complete']) }}" 
+                   class="px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 
+                   {{ request('status') == 'complete' ? 'bg-gray-700 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300' }}">
+                    การสอนเสร็จสิ้น
+                </a>
+            </div>
+        </div>
+
         <!-- แสดงข้อความแจ้งเตือน -->
         @if(isset($message) && $message)
             <div class="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-4 mb-4" role="alert">
@@ -122,13 +154,118 @@
                             <!-- ราคา -->
                             <p class="text-sm text-gray-600 mt-2">💰 ราคา:</p>
                             <p class="text-lg font-bold text-red-600">{{ number_format($course->price) }} บาท</p>
+                            
+                            <!-- เพิ่มส่วนแสดงสถานะและปุ่มเปิด/ปิดคอร์ส -->
+                            <div class="mt-2 flex flex-col">
+                                <div class="flex items-center mb-2">
+                                    <span class="text-sm mr-2 font-semibold">สถานะ:</span>
+                                    @if(isset($course->status))
+                                        @if($course->status == 'closing')
+                                            <span class="px-3 py-1 bg-yellow-100 text-yellow-800 text-sm rounded-full font-medium">ปิดการมองเห็น</span>
+                                        @elseif($course->status == 'openning')
+                                            <span class="px-3 py-1 bg-green-100 text-green-800 text-sm rounded-full font-medium">เปิดให้ลงทะเบียน</span>
+                                        @elseif($course->status == 'closed')
+                                            <span class="px-3 py-1 bg-red-100 text-red-800 text-sm rounded-full font-medium">ปิดการลงทะเบียน</span>
+                                        @elseif($course->status == 'complete')
+                                            <span class="px-3 py-1 bg-gray-100 text-gray-800 text-sm rounded-full font-medium">เสร็จสิ้น</span>
+                                        @endif
+                                    @else
+                                        <span class="px-3 py-1 bg-gray-100 text-gray-800 text-sm rounded-full font-medium">ไม่ระบุ</span>
+                                    @endif
+                                </div>
+                                
+                                @if(isset($course->status))
+                                    @if($course->status == 'closing')
+                                        <form action="{{ route('chef.courses.open', $course->id) }}" method="POST" class="mb-3">
+                                            @csrf
+                                            <button type="submit" class="w-full bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition duration-300 flex items-center justify-center font-medium">
+                                                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                                </svg>
+                                                เปิดคอร์สให้ผู้ใช้ทั่วไปมองเห็น
+                                            </button>
+                                        </form>
+                                    @elseif($course->status == 'openning')
+                                        <form action="{{ route('chef.courses.close', $course->id) }}" method="POST" class="mb-3">
+                                            @csrf
+                                            <button type="submit" class="w-full bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition duration-300 flex items-center justify-center font-medium">
+                                                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path>
+                                                </svg>
+                                                ปิดการรับสมัครคอร์สนี้
+                                            </button>
+                                        </form>
+                                        
+                                        <!-- แสดงข้อมูลเพิ่มเติมเกี่ยวกับการปิดคอร์สอัตโนมัติ -->
+                                        <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-3 text-sm">
+                                            <p class="font-medium text-blue-800 mb-1">การปิดคอร์สอัตโนมัติ:</p>
+                                            <ul class="list-disc list-inside text-blue-700 space-y-1">
+                                                <li>คอร์สจะปิดรับสมัครอัตโนมัติเมื่อมีผู้สมัครครบ {{ $course->spots }} คน</li>
+                                                <li>คอร์สจะปิดรับสมัครอัตโนมัติเมื่อถึงวันที่ {{ \Carbon\Carbon::parse($course->deadline)->locale('th')->isoFormat('D MMMM YYYY') }}</li>
+                                            </ul>
+                                        </div>
+                                    @elseif($course->status == 'complete')
+                                        <!-- เพิ่มส่วนนี้: แสดงข้อมูลเพิ่มเติมสำหรับคอร์สที่เสร็จสิ้นแล้ว -->
+                                        <div class="bg-gray-50 border border-gray-200 rounded-lg p-3 mb-3 text-sm">
+                                            <p class="font-medium text-gray-800 mb-1">คอร์สนี้เสร็จสิ้นแล้ว</p>
+                                            <p class="text-gray-600">คอร์สนี้ได้ดำเนินการเสร็จสิ้นแล้ว ขอบคุณที่ใช้บริการของเรา</p>
+                                            
+                                            @php
+                                                $studentCount = $course->current_students ?? 0;
+                                                $maxStudents = $course->spots;
+                                                $fillRate = $maxStudents > 0 ? ($studentCount / $maxStudents) * 100 : 0;
+                                            @endphp
+                                            
+                                            <div class="mt-2">
+                                                <p class="text-sm text-gray-700 mb-1">อัตราการเข้าร่วม: {{ number_format($fillRate, 0) }}%</p>
+                                                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                                                    <div class="bg-blue-600 h-2.5 rounded-full" style="width: {{ $fillRate }}%"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    @endif
+                                @endif
+                            </div>
 
-                            <!-- ปุ่มดูรายละเอียด -->
-                            <div class="mt-auto text-right">
+                            <!-- ปุ่มดูรายละเอียด แก้ไข และลบ (แสดงเพียงครั้งเดียว) -->
+                            <div class="mt-auto text-right flex justify-end gap-2">
                                 <a href="{{ route('course.detail', $course->id) }}" 
-                                   class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition duration-300">
+                                    class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition duration-300">
                                     ดูรายละเอียด
                                 </a>
+                                
+                                @if(!isset($course->status) || $course->status == 'openning')
+                                    <a href="{{ route('chef.courses.edit', $course->id) }}" 
+                                        class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition duration-300 flex items-center">
+                                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                            </svg>
+                                        แก้ไข
+                                    </a>
+                                    
+                                    @if(($course->current_students ?? 0) == 0)
+                                        <button 
+                                            type="button"
+                                            onclick="showDeleteConfirm({{ $course->id }})"
+                                            class="bg-gray-700 text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition duration-300 flex items-center">
+                                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                            </svg>
+                                            ลบคอร์ส
+                                        </button>
+                                    @else
+                                        <button 
+                                            disabled
+                                            class="bg-gray-400 text-white px-4 py-2 rounded-lg cursor-not-allowed flex items-center opacity-50" 
+                                            title="ไม่สามารถลบคอร์สที่มีผู้สมัครแล้ว">
+                                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                            </svg>
+                                            ลบคอร์ส
+                                        </button>
+                                    @endif
+                                @endif
                             </div>
                         </div>
                     </div>
@@ -136,7 +273,11 @@
 
                 <!-- Paginator -->
                 <div class="mt-6 flex justify-center">
-                    {{ $courses->links() }}
+                    @if(request()->has('status'))
+                        {{ $courses->appends(['status' => request('status')])->links() }}
+                    @else
+                        {{ $courses->links() }}
+                    @endif
                 </div>
             @else
                 <div class="text-center text-gray-500 py-8">
@@ -183,6 +324,19 @@
         .swiper-button-next:hover {
             background-color: rgba(0, 0, 0, 0.8);
             transform: scale(1.1);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .animate-fadeIn {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+
+        #deleteConfirmModal {
+            transition: all 0.3s ease;
         }
     </style>
     <!-- เพิ่ม Swiper JS -->
@@ -238,5 +392,76 @@
             });
         });
     </script>
+    <script>
+        let courseIdToDelete = null;
+        
+        function showDeleteConfirm(courseId) {
+            courseIdToDelete = courseId;
+            const modal = document.getElementById('deleteConfirmModal');
+            modal.classList.remove('hidden');
+            
+            // Add animation
+            const modalContent = modal.querySelector('div');
+            modalContent.classList.add('animate-fadeIn');
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const modal = document.getElementById('deleteConfirmModal');
+            const cancelBtn = document.getElementById('cancelDelete');
+            const confirmBtn = document.getElementById('confirmDelete');
+            const deleteForm = document.getElementById('deleteForm');
+            
+            // Close modal when cancel is clicked
+            cancelBtn.addEventListener('click', function() {
+                modal.classList.add('hidden');
+                courseIdToDelete = null;
+            });
+            
+            // Handle delete confirmation
+            confirmBtn.addEventListener('click', function() {
+                if (courseIdToDelete) {
+                    deleteForm.action = `/chef/courses/${courseIdToDelete}/delete`;
+                    deleteForm.submit();
+                }
+            });
+            
+            // Close modal when clicking outside
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    modal.classList.add('hidden');
+                    courseIdToDelete = null;
+                }
+            });
+        });
+    </script>
+
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteConfirmModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-lg shadow-xl p-6 max-w-md w-full">
+        <div class="text-center">
+            <svg class="mx-auto mb-4 text-red-600 w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+            </svg>
+            <h3 class="text-xl font-bold text-gray-900 mb-2">ยืนยันการลบคอร์ส</h3>
+            <p class="text-gray-600 mb-6">คุณแน่ใจหรือไม่ว่าต้องการลบคอร์สนี้? การดำเนินการนี้ไม่สามารถย้อนกลับได้</p>
+        </div>
+        <div class="flex justify-center gap-4">
+            <button id="cancelDelete" class="px-4 py-2 bg-gray-300 text-gray-800 rounded-lg hover:bg-gray-400 transition duration-300">
+                ยกเลิก
+            </button>
+            <button id="confirmDelete" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition duration-300">
+                ยืนยันการลบ
+            </button>
+        </div>
+    </div>
+</div>
+
+<form id="deleteForm" method="POST" style="display: none;">
+    @csrf
+    @method('DELETE')
+</form>
+
 </body>
 @endsection
+
