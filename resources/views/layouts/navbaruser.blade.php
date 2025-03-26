@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css"/>
     <script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 </head>
 
 <body class="bg-gray-100" x-data="{ sidebarOpen: false }">
@@ -30,6 +31,10 @@
                 placeholder="🔍︎ ค้นหา..." 
                 class="px-4 py-2 rounded-full text-black w-1/2 shadow-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-red-500">
         </div>
+
+        <a href="/cart" class="cursor-pointer">
+            <i class="fas fa-shopping-cart text-white-700 text-xl"></i>
+        </a>
 
         <!-- 🔽 Dropdown บทบาท -->
         <div class="relative" x-data="{ open: false, selectedRole: '{{ session('role', 'เลือกบทบาท') }}', roleCount: {{ count(session('user_roles', [])) }} }">
