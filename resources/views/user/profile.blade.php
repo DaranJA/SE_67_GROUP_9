@@ -22,7 +22,7 @@
         justify-content: center;
         align-items: center;
         min-height: 100vh;
-        backdrop-filter: blur(5px);
+    
     }
 </style>
 

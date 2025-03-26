@@ -83,7 +83,7 @@
             @if(trim(session('role')) === 'user' || trim(session('role')) === 'chef')
                 <a href="{{ url('/course/all') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all">📚 คอร์สเรียนทั้งหมด</a>
             @endif
-            @if(trim(session('role')) === 'shop' || trim(session('role')) === 'user')
+            @if(trim(session('role')) === 'shop' || trim(session('role')) === 'user' || trim(session('role')) === 'chef')
                 <a href="{{ route('shop.main') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all">🛍️ ร้านค้า</a>
             @endif
 
@@ -123,9 +123,7 @@
                @if (in_array('studio', session('user_roles', [])))
                 <a href="{{ url('/studio') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all">🏢 สตูดิโอ</a>
                 <a href="{{ route('studio.manage') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all">📅 การเช่าสตูดิโอ</a>
-            @else
-                <a href="{{ route('studio.userindex') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all">🏢 สตูดิโอ</a>
-                <a href="{{ route('chef.booking') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all">📅 การเช่าสตูดิโอ</a>
+                
             @endif
             
             @if (in_array('chef', session('user_roles', [])))
