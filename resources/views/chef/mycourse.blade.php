@@ -230,7 +230,7 @@
                                     ดูรายละเอียด
                                 </a>
                                 
-                                @if(!isset($course->status) || $course->status == 'closing' || $course->status == 'openning')
+                                @if(!isset($course->status) || $course->status == 'openning')
                                     <a href="{{ route('chef.courses.edit', $course->id) }}" 
                                         class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition duration-300 flex items-center">
                                             <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">

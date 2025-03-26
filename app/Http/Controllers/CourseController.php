@@ -147,28 +147,12 @@ class CourseController extends Controller
     }
     public function detail($id)
     {
-        $course = DB::table('Course')->where('idCourse', $id)->first();
-    
-        if (!$course) {
-            return redirect()->route('course.main')->with('error', 'ไม่พบคอร์สที่ต้องการ');
-        }
-        
-        // ตรวจสอบสิทธิ์การเข้าถึงคอร์สที่มีสถานะ 'closing'
-        if ($course->status == 'closing') {
-            $userId = auth()->user()->idAccount;
-            $chef = DB::table('Chef')->where('idAccount', $userId)->first();
-            
-            if (!$chef || $chef->idChef != $course->idChef) {
-                return redirect()->route('course.main')->with('error', 'คุณไม่มีสิทธิ์เข้าถึงคอร์สนี้');
-            }
-        }
-
         try {
-            // ดึงข้อมูลคอร์สพร้อมข้อมูลที่เกี่ยวข้อง
+            // ดึงข้อมูลคอร์ส (โค้ดเดิมที่มีอยู่แล้ว)
             $course = DB::table('Course')
                 ->join('Chef', 'Course.idChef', '=', 'Chef.idChef')
-                ->join('Course_Menu', 'Course.idCourse', '=', 'Course_Menu.idCourse')
-                ->join('Menu', 'Course_Menu.idMenu', '=', 'Menu.idMenu')
+                ->leftJoin('Course_Menu', 'Course.idCourse', '=', 'Course_Menu.idCourse')
+                ->leftJoin('Menu', 'Course_Menu.idMenu', '=', 'Menu.idMenu')
                 ->leftJoin('DateCourse', 'Course.idCourse', '=', 'DateCourse.idCourse')
                 ->leftJoin('Book_Studio', 'DateCourse.idBook_Studio', '=', 'Book_Studio.idBook_Studio')
                 ->leftJoin('Studio_Kitchen', 'Book_Studio.idStudio_Kitchen', '=', 'Studio_Kitchen.idStudio_Kitchen')
@@ -179,6 +163,7 @@ class CourseController extends Controller
                     'Course.price',
                     'Course.maxpeople as spots',
                     'Course.dateclose as deadline',
+                    'Course.status',
                     'Chef.name as chef',
                     DB::raw('GROUP_CONCAT(DISTINCT Studio_Kitchen.location) as locations'),
                     DB::raw('GROUP_CONCAT(DISTINCT DateCourse.date) as course_dates'),
@@ -188,20 +173,34 @@ class CourseController extends Controller
                     DB::raw('GROUP_CONCAT(DISTINCT Menu.picture) as menu_pictures'),
                     DB::raw('COUNT(DISTINCT Course_Student.idCourse_Student) as current_students')
                 )
-                ->groupBy('Course.idCourse', 'Course.price', 'Course.maxpeople', 'Course.dateclose', 'Chef.name')
+                ->groupBy('Course.idCourse', 'Course.price', 'Course.maxpeople', 'Course.dateclose', 'Course.status', 'Chef.name')
                 ->first();
-            
-            if (!$course) {
-                return redirect()->route('course.main')->with('error', 'ไม่พบข้อมูลคอร์ส');
-            }
 
-            return view('user.coursedetail', ['course' => $course]);
-            
+            // เพิ่มการดึงข้อมูลผู้สมัคร
+            $students = DB::table('Course_Student')
+                ->join('Account', 'Course_Student.idAccount', '=', 'Account.idAccount')
+                ->where('Course_Student.idCourse', $id)
+                ->select(
+                    'Account.idAccount',
+                    'Account.username',
+                    'Account.fname',
+                    'Account.lname',
+                    'Account.picture',
+                    'Account.email',
+                    'Account.phonenumber',
+                    'Course_Student.created_at as registration_time'
+                )
+                ->orderBy('Course_Student.created_at', 'desc')
+                ->get();
+
+            return view('user.coursedetail', [
+                'course' => $course,
+                'students' => $students
+            ]);
         } catch (\Exception $e) {
             return redirect()->route('course.main')->with('error', 'เกิดข้อผิดพลาดในการดึงข้อมูลคอร์ส: ' . $e->getMessage());
         }
     }
-
     public function myCourseSearch(Request $request)
     {
         try {
@@ -814,75 +813,65 @@ public function index()
     public function register(Request $request, $id)
     {
         try {
-            // Check if user is logged in
+            // ตรวจสอบการล็อกอิน
             if (!auth()->check()) {
                 return redirect()->route('login.form_login')->with('error', 'กรุณาเข้าสู่ระบบก่อนลงทะเบียนคอร์ส');
             }
 
-            // Get the authenticated user
-            $user = auth()->user();
-            
-            // Check if the course exists
+            // ตรวจสอบคอร์ส
             $course = DB::table('Course')->where('idCourse', $id)->first();
             if (!$course) {
                 return redirect()->route('course.main')->with('error', 'ไม่พบคอร์สที่ต้องการลงทะเบียน');
             }
             
-            // Check if the course is open for registration
+            // ตรวจสอบสถานะคอร์ส
             if ($course->status !== 'openning') {
                 return redirect()->route('course.detail', $id)->with('error', 'คอร์สนี้ไม่เปิดรับสมัครในขณะนี้');
             }
             
-            // Check if the course deadline has passed
-            $deadline = Carbon::parse($course->dateclose);
-            if (Carbon::now()->gt($deadline)) {
-                // Update course status to closed
-                DB::table('Course')->where('idCourse', $id)->update(['status' => 'closed']);
-                return redirect()->route('course.detail', $id)->with('error', 'คอร์สนี้ปิดรับสมัครแล้ว');
-            }
-            
-            // Check if the course is full
+            // ตรวจสอบจำนวนผู้สมัคร
             $currentStudentsCount = DB::table('Course_Student')
                 ->where('idCourse', $id)
                 ->count();
                 
             if ($currentStudentsCount >= $course->maxpeople) {
-                // Update course status to closed
-                DB::table('Course')->where('idCourse', $id)->update(['status' => 'closed']);
+                // อัปเดตสถานะคอร์สเป็นปิด
+                DB::table('Course')
+                    ->where('idCourse', $id)
+                    ->update(['status' => 'closed']);
+                    
                 return redirect()->route('course.detail', $id)->with('error', 'คอร์สนี้มีผู้สมัครเต็มแล้ว');
             }
             
-            // Check if the user has already registered for this course
+            // ตรวจสอบว่าผู้ใช้สมัครคอร์สนี้ไปแล้วหรือไม่
             $existingRegistration = DB::table('Course_Student')
                 ->where('idCourse', $id)
-                ->where('idAccount', $user->idAccount)
+                ->where('idAccount', auth()->user()->idAccount)
                 ->first();
                 
             if ($existingRegistration) {
                 return redirect()->route('course.detail', $id)->with('error', 'คุณได้ลงทะเบียนคอร์สนี้ไปแล้ว');
             }
             
-            // Register the user for the course
+            // บันทึกการลงทะเบียน
             DB::table('Course_Student')->insert([
                 'idCourse' => $id,
-                'idAccount' => $user->idAccount,
-                'created_at' => Carbon::now(),
-                'updated_at' => Carbon::now()
+                'idAccount' => auth()->user()->idAccount,
+                'created_at' => now() // เพิ่มเวลาสมัคร
             ]);
             
-            // Check if the course is now full after this registration
+            // ตรวจสอบว่าคอร์สเต็มหรือยัง
             $newStudentCount = DB::table('Course_Student')
                 ->where('idCourse', $id)
                 ->count();
                 
-            if ($newStudentCount >= $course->maxpeople && $course->status == 'openning') {
+            if ($newStudentCount >= $course->maxpeople) {
                 DB::table('Course')
                     ->where('idCourse', $id)
                     ->update(['status' => 'closed']);
             }
             
             return redirect()->route('course.detail', $id)->with('success', 'ลงทะเบียนคอร์สเรียบร้อยแล้ว');
-            
         } catch (\Exception $e) {
             return redirect()->route('course.detail', $id)->with('error', 'เกิดข้อผิดพลาดในการลงทะเบียน: ' . $e->getMessage());
         }
