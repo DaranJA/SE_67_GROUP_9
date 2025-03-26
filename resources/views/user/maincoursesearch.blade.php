@@ -31,7 +31,7 @@
                 <!-- รูปภาพ -->
                 <div class="w-1/3 relative p-4">
                     @php
-                        $pictures = explode(',', $course->menu_pictures);
+                        $pictures = is_array($course->menu_pictures) ? $course->menu_pictures : explode(',', $course->menu_pictures);
                         $pictures = array_filter($pictures);
                     @endphp
                     @if(count($pictures) > 1)
@@ -57,7 +57,7 @@
                 <!-- ข้อมูลคอร์ส -->
                 <div class="w-2/3 flex flex-col p-4">
                     <div class="flex justify-between items-start">
-                        <h2 class="text-lg font-semibold">{{ implode(', ', explode(',', $course->menu_names)) }}</h2>
+                        <h2 class="text-lg font-semibold">{{ is_array($course->menu_names) ? implode(', ', $course->menu_names) : implode(', ', explode(',', $course->menu_names)) }}</h2>
                         <div class="bg-gray-100 px-3 py-1 rounded-full text-sm">
                             สมัครแล้ว: <span class="text-green-600 font-semibold">{{ $course->current_students ?? 0 }}</span> / {{ $course->spots }}
                         </div>
@@ -66,21 +66,23 @@
 
                     <div class="mt-2 text-sm text-gray-600 space-y-1">
                         @php
-                            $locations = array_unique(array_filter(explode(',', $course->locations)));
-                            $dates = array_unique(array_filter(explode(',', $course->course_dates)));
+                            $locations = is_array($course->locations) ? $course->locations : explode(',', $course->locations);
+                            $dates = is_array($course->course_dates) ? $course->course_dates : explode(',', $course->course_dates);
+                            $uniqueLocations = array_unique(array_filter($locations));
+                            $uniqueDates = array_unique(array_filter($dates));
                         @endphp
 
-                        @if(count($locations) > 0)
+                        @if(count($uniqueLocations) > 0)
                             <p>📍 สถานที่เรียน:
-                                @foreach($locations as $loc)
+                                @foreach($uniqueLocations as $loc)
                                     <span class="block ml-4">{{ $loc }}</span>
                                 @endforeach
                             </p>
                         @endif
 
-                        @if(count($dates) > 0)
+                        @if(count($uniqueDates) > 0)
                             <p>📅 วันที่เรียน:
-                                @foreach($dates as $date)
+                                @foreach($uniqueDates as $date)
                                     <span class="block ml-4">{{ \Carbon\Carbon::parse($date)->locale('th')->isoFormat('D MMMM YYYY') }}</span>
                                 @endforeach
                             </p>

@@ -96,9 +96,14 @@
                                 @if(count($uniqueLocations) > 0)
                                     <p class="text-sm text-gray-600">
                                         <span class="font-semibold">📍 สถานที่เรียน:</span> 
-                                        @foreach($uniqueLocations as $location)
-                                            <span class="block">{{ $location }}</span>
-                                        @endforeach
+                                        <div class="ml-4 mt-1">
+                                            @foreach($uniqueLocations as $index => $location)
+                                                <div class="flex items-center mb-1">
+                                                    <span class="w-6 h-6 bg-gray-100 rounded-full flex items-center justify-center text-sm mr-2">{{ $index + 1 }}</span>
+                                                    <span>{{ $location }}</span>
+                                                </div>
+                                            @endforeach
+                                        </div>
                                     </p>
                                 @endif
 
