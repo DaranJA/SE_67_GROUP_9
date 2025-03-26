@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\IngredientModel;
 use App\Models\ShopIngredientModel;
 use App\Models\ShopModel;
-use App\Models\IngredientModel;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class ShopController extends Controller
 {
@@ -33,8 +35,61 @@ class ShopController extends Controller
     }
     public function selectShopProduct($idShop){
         $shop = ShopModel::getShop($idShop);
-        $ShopIngredients = $shop->ingredients()->paginate(15);
+        $ShopIngredients = $shop->ingredients()->paginate(9);
         return view('shop.shopfront', compact('shop', 'ShopIngredients'));
+    }
+
+    public function addProduct(){
+        $ingredients  = IngredientModel::getAll();
+        return view('shop.addproduct', compact('ingredients'));
+    }
+
+    public function storeProduct(Request $request)
+    {
+        $request->validate([
+            'ingredient_name' => 'required|string|max:255',
+            'type' => 'required|string',
+            'priceperunit' => 'required|numeric',
+            'weightperunit' => 'required|numeric',
+            'unitname' => 'required|string',
+            'count' => 'required|numeric',
+            'picture' => 'nullable|mimetypes:image/*|max:2048',
+            'description' => 'nullable|string|max:255',
+        ]);
+    
+        // ค้นหาหรือสร้างวัตถุดิบใหม่
+        $ingredient = IngredientModel::firstOrCreate(
+            ['name' => $request->ingredient_name],
+            ['type' => $request->type] // ใช้ประเภทสินค้าจาก select
+        );
+    
+        // ดึงร้านค้า
+        $ownerId = auth()->id(); // ดึง ID เจ้าของ (ถ้าใช้ Authentication)
+        $shop = ShopModel::searchShopByAccount($ownerId)->first();
+
+        // ถ้ามีการอัปโหลดรูปภาพ
+        $imagePath = null;
+        if ($request->hasFile('picture')) {
+            // รับไฟล์จากฟอร์ม
+            $file = $request->file('picture');
+            
+            // ตั้งชื่อไฟล์ใหม่ด้วยเวลา (หรือใช้ชื่อที่ต้องการ)
+            $filename = time() . '_' . $file->getClientOriginalName();
+            
+            // เก็บไฟล์ใน storage/uploads/pic_ingr/{filename}
+            $imagePath = $file->storeAs('uploads/pic_ingr', $filename, 'public');
+        }
+        // เพิ่มข้อมูลลงใน Pivot Table (Shop_Ingredient)
+        $shop->ingredients()->attach($ingredient->idIngredeint, [
+            'weightperunit' => $request->weightperunit,
+            'unitname' => $request->unitname,
+            'priceperunit' => $request->priceperunit,
+            'count' => $request->count,
+            'picture' => $imagePath,
+            'descriptionIngredient' => $request->description,
+        ]);
+    
+        return redirect()->route('shop.manageshop')->with('success', 'เพิ่มสินค้าเรียบร้อยแล้ว!');
     }
 
     public function editProduct($idShop, $idProduct){
@@ -53,16 +108,64 @@ class ShopController extends Controller
         return view('shop.productdetail', compact('productDetail'));
     }
 
-    //test function 
-    public function testShopIngredient(){
-        $id = 1;
-        //$shop = ShopModel::getShop($id);
-        $shop = ShopModel::searchShopByAccount($id)->first();
+    public function updateProduct(Request $request) {
+        $request->validate([
+            'idShop' => 'required|integer|exists:Shop,idShop',
+            'idShop_Ingredient' => 'required|integer|exists:Shop_Ingredient,idShop_Ingredient',
+            'priceperunit' => 'required|numeric',
+            'weightperunit' => 'required|numeric',
+            'unitname' => 'required|string',
+            'count' => 'required|numeric',
+            'picture' => 'nullable|mimetypes:image/*|max:2048',
+            'description' => 'nullable|string|max:255',
+        ]);
+    
+        $ingredient = ShopIngredientModel::findOrFail($request->idShop_Ingredient);
+    
+        // 1. ลบรูปเก่าออกจาก storage ถ้ามี
+        if ($request->hasFile('picture')) {
+            // ลบของเก่า
+            if ($ingredient->picture && Storage::disk('public')->exists($ingredient->picture)) {
+                Storage::disk('public')->delete($ingredient->picture);
+            }
+        }
+        // 2. อัปโหลดรูปใหม่ (ถ้ามี)
+        $imagePath = $ingredient->picture; // เก็บ path เดิมไว้ก่อน
+        if ($request->hasFile('picture')) {
+            $file = $request->file('picture');
+            $filename = time() . '' . $file->getClientOriginalName();
+            $path = $file->storeAs('uploads/pic_ingr', $filename, 'public'); // => storage/app/public/uploads/pic_ingr/...
+            $imagePath = $path; // บันทึก path ใหม่
+        }
+    
+        // 3. อัปเดตข้อมูลในตาราง shop_ingredient
+        $ingredient->update([
+            'priceperunit' => $request->priceperunit,
+            'weightperunit' => $request->weightperunit,
+            'unitname' => $request->unitname,
+            'count' => $request->count,
+            'descriptionIngredient' => $request->description,
+            'picture' => $imagePath,
+        ]);
+    
+        return redirect()->route('shop.manageshop')->with('success', 'แก้ไขสินค้าเรียบร้อยแล้ว!');
+    }
 
-        $ingredients = $shop->ingredients;
-        //dd($ingredients);
-        foreach($ingredients as $ingredient){
-            echo "ID = ".$ingredient->pivot->idShop_Ingredient." Type = ".$ingredient->type." Name = ".$ingredient->name." Count = ".$ingredient->pivot->count." / ";
+    public function destroyProduct($idProduct)
+    {
+        try {
+            $ingredient = ShopIngredientModel::findOrFail($idProduct);
+    
+            // ลบรูปเก่าถ้ามี
+            if ($ingredient->picture && Storage::disk('public')->exists($ingredient->picture)) {
+                Storage::disk('public')->delete($ingredient->picture);
+            }
+    
+            $ingredient->delete();
+    
+            return redirect()->route('shop.manageshop')->with('success', 'ลบสินค้าสำเร็จแล้ว');
+        } catch (ModelNotFoundException $e) {
+            return redirect()->route('shop.manageshop')->with('error', 'ไม่พบสินค้าที่ต้องการลบ');
         }
     }
 
@@ -70,43 +173,55 @@ class ShopController extends Controller
     {
         try {
             $keyword = $request->input('query');
-
+            
             if ($keyword) {
                 $shops = ShopModel::searchShopByIngredient($keyword);
             } else {
                 // แก้ตรงนี้
                 $shops = ShopModel::searchShopByIngredient('');
             }
-
+            
             return response()->json($shops);
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500); // แสดง error จริง
         }
     }
-
+    
     public function getAllShopsAjax()
-{
-    $shops = ShopModel::with(['ingredients', 'accounts'])->get();
-
-    // แปลงข้อมูลให้ง่ายต่อการใช้ฝั่ง JS
-    $result = [];
-
-    foreach ($shops as $shop) {
-        foreach ($shop->ingredients as $ingredient) {
-            $result[] = [
-                'idShop' => $shop->idShop,
-                'shop_name' => $shop->name,
-                'picture' => $ingredient->pivot->picture,
-                'ingredient_name' => $ingredient->name,
-                'priceperunit' => $ingredient->pivot->priceperunit,
-                'weightperunit' => $ingredient->pivot->weightperunit,
-                'unitname' => $ingredient->pivot->unitname,
-                'count' => $ingredient->pivot->count,
-                'phonenumber' => $shop->accounts->phonenumber,
-            ];
+    {
+        $shops = ShopModel::with(['ingredients', 'accounts'])->get();
+        
+        // แปลงข้อมูลให้ง่ายต่อการใช้ฝั่ง JS
+        $result = [];
+        
+        foreach ($shops as $shop) {
+            foreach ($shop->ingredients as $ingredient) {
+                $result[] = [
+                    'idShop' => $shop->idShop,
+                    'shop_name' => $shop->name,
+                    'picture' => $ingredient->pivot->picture,
+                    'ingredient_name' => $ingredient->name,
+                    'priceperunit' => $ingredient->pivot->priceperunit,
+                    'weightperunit' => $ingredient->pivot->weightperunit,
+                    'unitname' => $ingredient->pivot->unitname,
+                    'count' => $ingredient->pivot->count,
+                    'description' => $ingredient->pivot->descriptionIngredient,
+                ];
+            }
+        }
+        
+        return response()->json($result);
+    }
+    //test function 
+    public function testShopIngredient(){
+        $id = 1;
+        //$shop = ShopModel::getShop($id);
+        $shop = ShopModel::searchShopByAccount($id)->first();
+    
+        $ingredients = $shop->ingredients;
+        //dd($ingredients);
+        foreach($ingredients as $ingredient){
+            echo "ID = ".$ingredient->pivot->idShop_Ingredient." Type = ".$ingredient->type." Name = ".$ingredient->name." Count = ".$ingredient->pivot->count." / ";
         }
     }
-
-    return response()->json($result);
-}
 }

@@ -15,7 +15,17 @@
         </a>
 
         <h2 class="text-center text-3xl font-bold text-gray-700">ร้านค้าของฉัน</h2>
+        @if(session('success'))
+            <div class="alert alert-success text-center text-3xl font-bold text-green-500">
+                {{ session('success') }}
+            </div>
+        @endif
 
+        @if(session('error'))
+            <div class="alert alert-danger text-center text-3xl font-bold text-red-500">
+                {{ session('error') }}
+            </div>
+        @endif
         <div class="flex gap-8 mt-8 h-[calc(100vh-150px)]">
             <!-- เมนูร้านค้า -->
             <div class="w-1/5 bg-gray-100 p-6 rounded-lg shadow-md flex flex-col items-center">
@@ -46,9 +56,10 @@
                     <!-- Template ของสินค้า (แนวนอนเรียงลงล่าง) -->
                     @foreach ($ShopIngredients as $ingredients)
                         <div class="flex items-center bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition">
-                            <img src="{{ asset($ingredients->pivot->picture) }}" alt="picture" class="w-20 h-20 object-cover rounded-lg border border-gray-300 shadow-sm">
+                            <img src="{{ asset('storage/' .$ingredients->pivot->picture) }}" alt="picture" class="w-20 h-20 object-cover rounded-lg border border-gray-300 shadow-sm">
                             <div class="ml-4 flex-1">
                                 <p class="font-bold text-gray-700">ชื่อวัตถุดิบ: {{ $ingredients->name }} {{ $ingredients->pivot->weightperunit }} {{ $ingredients->pivot->unitname }}</p>
+                                <p class="font-bold text-gray-600">คำอธิบาย: {{ $ingredients->pivot->descriptionIngredient }}</p>
                                 <p class="text-gray-600">💰 ราคา: {{ $ingredients->pivot->priceperunit }} บาท</p>
                                 <p class="text-gray-600">📦 คงเหลือ: {{ $ingredients->pivot->count }} หน่วย</p>
                             </div>

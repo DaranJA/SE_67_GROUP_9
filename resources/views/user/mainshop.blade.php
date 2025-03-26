@@ -30,22 +30,40 @@
             @foreach ($shop->ingredients as $ingredients)
             <div class="bg-white p-4 rounded-lg shadow-lg">
             
-                <img src="{{ asset($ingredients->pivot->picture) }}" alt="สินค้า" class="w-full h-32 object-cover rounded" onerror="this.src='https://placehold.co/150x150/CCCCCC/666666?text=No+Image'">
+            <form action="{{ route('order.addTocart') }}" method="POST" enctype="multipart/form-data">
+                @csrf
+
+                {{-- ซ่อนข้อมูลที่ต้องส่ง --}}
+                <input type="hidden" name="ingredient_id" value="{{ $ingredients->idIngredeint }}">
+                <input type="hidden" name="ingredient_name" value="{{ $ingredients->name }}">
+                <input type="hidden" name="idShop_Ingredient" value="{{ $ingredients->pivot->idShop_Ingredient }}">
+                <input type="hidden" name="priceperunit" value="{{ $ingredients->pivot->priceperunit }}">
+                <input type="hidden" name="unitname" value="{{ $ingredients->pivot->unitname }}">
+                <input type="hidden" name="shop_id" value="{{ $shop->idShop }}">
+                <input type="hidden" name="shop_name" value="{{ $shop->name }}">
+                <input type="hidden" name="weightperunit" value="{{ $ingredients->pivot->weightperunit }}">
+                <input type="hidden" name="descriptionIngredient" value="{{ $ingredients->pivot->descriptionIngredient }}">
+                <input type="hidden" name="count" value="{{ $ingredients->pivot->count }}">
+                {{-- จำนวนที่เลือก จะเติมด้วย JavaScript --}}
+                <input type="hidden" name="quantity" class="selected-quantity" value="1">
+
+                <img src="{{ asset('storage/'.$ingredients->pivot->picture) }}" alt="สินค้า" class="w-full h-32 object-cover rounded" onerror="this.src='https://placehold.co/150x150/CCCCCC/666666?text=No+Image'">
                 <h2 class="text-lg font-semibold mt-2">ชื่อวัตถุดิบ: {{ $ingredients->name }}</h2>
                 <p>ราคา: {{ $ingredients->pivot->priceperunit}} บาท</p>
                 <p>ปริมาณ 1 หน่วย: {{ $ingredients->pivot->weightperunit }} {{ $ingredients->pivot->unitname}}</p>
                 <a href="{{ route('shop.shopfrontMain', ['id' => $shop->idShop]) }}">
                     <div class="bg-blue-100 text-blue-700 p-2 mt-2 rounded">ร้านค้า: {{ $shop->name }}</div>
                 </a>
-                <p>เบอร์โทรศัพท์: {{ $shop->accounts->phonenumber }}</p>
+                <p>คำอธิบาย: {{ $ingredients->pivot->descriptionIngredient }}</p>
                 <p>จำนวนสินค้าคงเหลือ: {{ $ingredients->pivot->count}} หน่วย</p>
                 <div class="flex justify-between items-center mt-4">
-                    <button class="bg-gray-300 px-3 py-1 rounded">-</button>
-                    <span>1</span>
-                    <button class="bg-gray-300 px-3 py-1 rounded">+</button>
-                    <button class="bg-gray-800 text-white px-3 py-1 rounded">🛒</button>
+                    <button type="button" px-3 py-1 bg-gray-300 rounded-lg hover:bg-gray-400" onclick="decreaseQuantity(this)">-</button>
+                    <input type="text" name="orderAmount" value="1" class="w-12 text-center border mx-2 quantity bg-gray-100" readonly>
+                    <button type="button" px-3 py-1 bg-gray-300 rounded-lg hover:bg-gray-400" onclick="increaseQuantity(this)">+</button>
+                    <button type="submit" bg-gray-800 text-white px-3 py-1 rounded" >🛒</button>
                 </div>
             </div>
+            </form>
             @endforeach
         @endforeach
     </div>
@@ -96,13 +114,13 @@
                                 <div class="bg-blue-100 text-blue-700 p-2 mt-2 rounded">ร้านค้า: ${shop.shop_name}</div>
                             </a>
 
-                            <p>เบอร์โทรศัพท์: ${shop.phonenumber}</p>
+                            <p>คำอธิบาย: ${shop.description}</p>
                             <p>จำนวนสินค้าคงเหลือ: ${shop.count} หน่วย</p>
 
                             <div class="flex justify-between items-center mt-4">
-                                <button class="bg-gray-300 px-3 py-1 rounded">-</button>
-                                <span>1</span>
-                                <button class="bg-gray-300 px-3 py-1 rounded">+</button>
+                                <button class="px-3 py-1 bg-gray-300 rounded-lg hover:bg-gray-400" onclick="decreaseQuantity(this)">-</button>
+                                <input type="text" value="1" class="w-12 text-center border mx-2 quantity bg-gray-100" readonly>
+                                <button class="px-3 py-1 bg-gray-300 rounded-lg hover:bg-gray-400" onclick="increaseQuantity(this)">+</button>
                                 <button class="bg-gray-800 text-white px-3 py-1 rounded">🛒</button>
                             </div>
                         </div>
@@ -115,6 +133,25 @@
             $('#shop-results').html(output);
         }
     });
+
+    function increaseQuantity(button) {
+        let input = button.previousElementSibling;
+        let value = parseInt(input.value, 10);
+        input.value = value + 1;
+
+        const hidden = btn.parentElement.parentElement.querySelector('.selected-quantity');
+        hidden.value = input.value;
+    }
+        
+    function decreaseQuantity(button) {
+        let input = button.nextElementSibling;
+        let value = parseInt(input.value, 10);
+        if (value > 1) {
+            input.value = value - 1;
+            const hidden = btn.parentElement.parentElement.querySelector('.selected-quantity');
+            hidden.value = input.value;
+        }
+    }
 </script>
 </body>
 </html>

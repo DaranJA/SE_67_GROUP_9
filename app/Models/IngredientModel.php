@@ -46,6 +46,6 @@ class IngredientModel extends Model
     public function shops(): BelongsToMany
     {
         return $this->belongsToMany(ShopModel::class, 'Shop_Ingredient', 'idShop', 'idIngredeint')
-                    ->withPivot('idShop_Ingredient', 'picture','weightperunit','unitname','priceperunit','count');
+                    ->withPivot('idShop_Ingredient', 'picture','weightperunit','unitname','priceperunit','count','descriptionIngredient');
     }
 }
