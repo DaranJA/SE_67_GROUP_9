@@ -10,7 +10,7 @@ use App\Http\Controllers\CourseController;
 use App\Http\Controllers\StudioRentController;
 use App\Http\Controllers\StudioManageController;
 use App\Http\Controllers\ChefController;
-
+use App\Http\Controllers\OrderController;
 
 /*
 |--------------------------------------------------------------------------
@@ -179,8 +179,7 @@ Route::middleware(['auth'])->group(function () {
             Route::get('addproduct', [ShopController::class,'addProduct'])->name('shop.addProduct');
             Route::post('storeProduct', [ShopController::class,'storeProduct'])->name('shop.storeProduct');
             Route::post('updateProduct', [ShopController::class,'updateProduct'])->name('shop.updateProduct');
-
-
+            Route::delete('destroyProduct/{idProduct}', [ShopController::class, 'destroyProduct'])->name('shop.destroyProduct');
             Route::get('/cart', function () {
                 return view('shop.cart');
             });
@@ -190,5 +189,10 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/orderstatus', function () {
                 return view('shop.orderstatus');
             });
+
+
+            Route::post('addToCart', [OrderController::class, 'addTocart'])->name('order.addTocart');
+
+
         //Shop
     });

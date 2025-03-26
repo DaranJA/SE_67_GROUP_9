@@ -14,4 +14,10 @@ class ShopIngredientModel extends Model
     public $timestamps = false; 
     
 
+    // 1-M: ShopIngredient มีหลาย OrderDetail ที่ใช้สินค้านี้
+    public function orderDetails()
+    {
+        return $this->hasMany(OrderDetailModel::class, 'idShop_Ingredient', 'idShop_Ingredient');
+    }
+
 }

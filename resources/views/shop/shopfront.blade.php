@@ -35,9 +35,10 @@
             <!-- สินค้า 1 -->
             @foreach ($ShopIngredients as $ingredients)
             <div class="bg-white p-4 rounded-lg shadow-lg">
-                <img src="https://placehold.co/150x150" alt="น่องไก่" class="w-full h-32 object-cover rounded" onerror="this.src='https://placehold.co/150x150/CCCCCC/666666?text=No+Image'">
+                <img src="{{ asset('storage/' .$ingredients->pivot->picture) }}" alt="น่องไก่" class="w-full h-32 object-cover rounded" onerror="this.src='https://placehold.co/150x150/CCCCCC/666666?text=No+Image'">
                 <p class="font-bold mt-2">สินค้า : {{ $ingredients->name }}</p>
                 <p>ราคา : {{ $ingredients->pivot->priceperunit }} บาท / {{ $ingredients->pivot->weightperunit}} {{ $ingredients->pivot->unitname }}</p>
+                <p>คำอธิบาย : {{ $ingredients->pivot->descriptionIngredient }}</p>
                 <p>เหลือในสต็อก : {{ $ingredients->pivot->count }} หน่วย</p>
                 <div class="flex items-center mt-2">
                     <button class="px-3 py-1 bg-gray-300 rounded-lg hover:bg-gray-400" onclick="decreaseQuantity(this)">-</button>
