@@ -132,7 +132,7 @@
                 @endif
                 
                 @if (trim(session('role')) === 'chef')
-                    <a href="{{ url('/studio') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all text-white hover:bg-opacity-50 font-medium">🏢 สตูดิโอ</a>   
+                    <a href="{{ route('studio.userindex') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all text-white hover:bg-opacity-50 font-medium">🏢 สตูดิโอ</a>   
                     <a href="{{ route('chef.booking') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all text-white hover:bg-opacity-50 font-medium">📅 การเช่าสตูดิโอ</a>
                     <a href="{{ route('chef.createCourse') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all text-white hover:bg-opacity-50 font-medium">✏️ สร้างคอร์ส</a>
                     <a href="{{ route('chef.mymenu') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all text-white hover:bg-opacity-50 font-medium">🍽 เมนูของฉัน</a>

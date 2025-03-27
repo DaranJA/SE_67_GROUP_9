@@ -87,6 +87,7 @@ Route::middleware(['auth'])->group(function() {
     Route::delete('/chef/courses/{course}/delete', [ChefController::class, 'deleteCourse'])->name('chef.courses.delete');
     Route::post('/chef/courses/{id}/open', [CourseController::class, 'openCourse'])->name('chef.courses.open');
     Route::post('/chef/courses/{id}/close', [CourseController::class, 'closeCourse'])->name('chef.courses.close');
+    Route::post('/chef/courses/{id}/complete', [CourseController::class, 'completeCourse'])->name('chef.courses.complete');
 
 });
 
