@@ -31,7 +31,7 @@ class ShopController extends Controller
 
     public function selectShopFirstPage($idShop){
         $shop = ShopModel::getShop($idShop);
-        $ShopIngredients = $shop->ingredients()->paginate(6);
+        $ShopIngredients = $shop->ingredients()->inRandomOrder()->paginate(6);
         return view('shop.shopfront', compact('shop', 'ShopIngredients'));
     }
     public function selectShopProduct($idShop){

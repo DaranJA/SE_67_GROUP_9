@@ -17,7 +17,7 @@
     <div class="container mx-auto mt-6 p-6 bg-white rounded-lg shadow-lg">
         <!-- ส่วนหัวร้านค้า -->
         <div class="flex items-center bg-gray-900 text-white p-4 rounded-lg">
-            <img src="https://placehold.co/80x80" alt="Logo ร้านค้า" class="w-20 h-20 rounded-full bg-blue-400 p-2" onerror="this.src='https://placehold.co/80x80/CCCCCC/666666?text=No+Image'">
+            <img src="{{ asset($shop->logo) }}" alt="Logo ร้านค้า" class="w-20 h-20 rounded-full bg-blue-400 p-2" onerror="this.src='https://placehold.co/80x80/CCCCCC/666666?text=No+Image'">
             <div class="ml-4">
                 <p class="font-bold text-lg">{{ $shop->name }}</p>
                 <p>เบอร์โทรร้านค้า : {{ $shop->accounts->phonenumber }}</p>
