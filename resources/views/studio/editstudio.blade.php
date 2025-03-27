@@ -3,7 +3,16 @@
 
 @section('content')
 <div class="container mx-auto p-6">
-    <h1 class="text-3xl font-bold text-center mb-6">แก้ไขสตูดิโอ</h1>
+<div class="mb-4">
+            <a href="{{ route('studio.myKitchens') }}" 
+               class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-2 px-4 rounded-lg shadow inline-flex items-center transition-all">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                </svg>
+                กลับไปหน้าสตูดิโอของฉัน
+            </a>
+        </div>
+    <h1 class="text-3xl text-white font-bold text-center mb-6">แก้ไขสตูดิโอ</h1>
 
         <form action="{{ route('studio.update', $kitchen->idStudio_Kitchen) }}" method="POST" class="bg-white p-6 rounded-lg shadow-md">
         @csrf
@@ -65,12 +74,13 @@
     <input type="file" name="images[]" id="image-upload" multiple class="w-full border p-2 rounded mb-4" onchange="previewImages()">
     
     <!-- แสดงตัวอย่างรูปภาพที่เลือก -->
-    <div id="image-preview" class="grid grid-cols-3 gap-4"></div>
+    <div id="image-preview" class="grid grid-cols-3 gap-4 "></div>
         <button type="submit" class="bg-green-500 text-white px-4 py-2 rounded-lg shadow-md">
             📤 อัปโหลดรูปภาพ
         </button>
     </form>
-    <p class="font-semibold mt-4">รูปภาพที่มีอยู่:</p>
+    <div class="bg-white p-6 rounded-lg shadow-md mt-4">
+    <p class="font-semibold mt-4 ">รูปภาพที่มีอยู่:</p>
     <div class="flex flex-wrap gap-4">
         @foreach ($kitchen->pictures as $picture)
             @if(isset($picture->idStudio_picture) && !empty($picture->idStudio_picture)) <!-- แก้ id -->
@@ -89,9 +99,60 @@
             @endif
         @endforeach
     </div>
-
+ </div>
 </div>
+<style>
+    body {
+        background: url("{{ asset('storage/uploads/main.jpg') }}") no-repeat center center fixed;
+        background-size: cover;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
 
+    .course-item {
+        background-color: rgba(255, 255, 255, 0.85);
+      
+        border-radius: 0.75rem;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .course-item:hover {
+        transform: scale(1.02);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .course-item h2,
+    .course-item p,
+    .course-item span {
+        color: #1f2937; /* text-gray-800 */
+    }
+
+    .btn-detail {
+        background-color: #dc2626; /* red-600 */
+        color: white;
+        padding: 10px 16px;
+        border-radius: 0.5rem;
+        font-weight: bold;
+        transition: all 0.3s ease-in-out;
+        box-shadow: 0 4px 10px rgba(220, 38, 38, 0.4);
+    }
+
+    .btn-detail:hover {
+        background-color: #b91c1c;
+        transform: scale(1.05);
+    }
+
+    /* ใส่ overlay ทับพื้นหลังให้ดูมืดนิดนึง */
+    body::before {
+        content: "";
+        position: fixed;
+        top: 0; left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(0, 0, 0, 0.2);
+        z-index: -1;
+    }
+</style>
 <script>
     // ฟิลเตอร์อุปกรณ์
     document.getElementById('search-equipment').addEventListener('keyup', function() {

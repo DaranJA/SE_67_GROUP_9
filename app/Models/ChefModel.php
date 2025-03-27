@@ -11,6 +11,11 @@ class ChefModel extends Model
     public $timestamps = false; 
     public $incrementing = true;
 
+    public function account()
+    {
+        return $this->belongsTo(Account::class, 'idAccount', 'idAccount');
+    }
+    
     /**
      * ดึงข้อมูลเชฟทั้งหมด
      */
