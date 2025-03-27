@@ -182,7 +182,8 @@ Route::middleware(['auth'])->group(function () {
 
          //Main
          //Shop
-                        
+         Route::get('/shop/orders', [ShopController::class, 'order'])->name('shop.orders');
+
             Route::get('shop/main', [ShopController::class,'main'])->name('shop.main');
             Route::get('manageshop', [ShopController::class,'myShops'])->name('shop.manageshop');
             Route::get('shopfrontMain/{id}', [ShopController::class,'selectShopFirstPage'])->name('shop.shopfrontMain');
@@ -204,6 +205,14 @@ Route::middleware(['auth'])->group(function () {
 
 
             Route::post('addToCart', [OrderController::class, 'addTocart'])->name('order.addTocart');
+
+            Route::post('order/updatestatus', [ShopController::class, 'updateStatus'])->name('order.updateStatus');
+            Route::post('order/updateShipping', [ShopController::class, 'updateShipping'])->name('order.updateShipping');
+
+          
+
+            
+            
 
 
         //Shop

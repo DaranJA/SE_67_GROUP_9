@@ -1,11 +1,12 @@
 <?php
 
 namespace App\Http\Controllers;
-
+use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\IngredientModel;
 use App\Models\ShopIngredientModel;
 use App\Models\ShopModel;
+use App\Models\OrderDetailModel;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -224,4 +225,97 @@ class ShopController extends Controller
             echo "ID = ".$ingredient->pivot->idShop_Ingredient." Type = ".$ingredient->type." Name = ".$ingredient->name." Count = ".$ingredient->pivot->count." / ";
         }
     }
+
+    public function order()
+    {
+        $accountId = Auth::id();
+
+        // 1. ดึงร้านค้าที่ผ่านการยืนยันแล้ว
+        $shop = ShopModel::where('idAccount', $accountId)
+                    ->where('status', 'complete')
+                    ->first();
+
+        if (!$shop) {
+            return back()->with('error', 'บัญชีนี้ยังไม่มีร้านค้าที่ผ่านการยืนยัน');
+        }
+
+        // 2. ดึง idShop_Ingredient ที่เป็นของร้านนี้
+        $shopIngredientIds = ShopIngredientModel::where('idShop', $shop->idShop)
+                            ->pluck('idShop_Ingredient');
+                            
+
+        // 3. ดึงข้อมูลคำสั่งซื้อที่เกี่ยวกับวัตถุดิบของร้านเรา
+        $orderDetails = DB::table('Order_Detail')
+        ->join('Order_Ingredient', 'Order_Detail.idOrder_Ingredient', '=', 'Order_Ingredient.idOrder_Ingredient')
+        ->join('Account', 'Order_Ingredient.idAccount', '=', 'Account.idAccount')
+        ->join('Shop_Ingredient', 'Order_Detail.idShop_Ingredient', '=', 'Shop_Ingredient.idShop_Ingredient')
+        ->join('Ingredient', 'Shop_Ingredient.idIngredeint', '=', 'Ingredient.idIngredeint')
+        ->where('Shop_Ingredient.idShop', '=', $shop->idShop)
+        ->select(
+            'Order_Detail.*',
+            'Ingredient.name as ingredient_name',
+            'Shop_Ingredient.unitname',
+            'Account.username as acc_name'
+        )
+        ->get();
+    
+        
+
+       
+        return view('shop.ckeckoder', compact('orderDetails'));
+    }
+
+    public function updateStatus(Request $request)
+{
+    
+    $order = OrderDetailModel::find($request->idOrder_Detail);
+
+    if (!$order) {
+        return back()->with('error', 'ไม่พบคำสั่งซื้อที่ต้องการอัปเดต');
+    }
+  
+    // กรณีปฏิเสธ
+    if ($request->action_type === 'decline') {
+        $order->status = 'decline';
+        $order->description_status = $request->description ?? null;
+    }
+    // กรณียืนยัน
+    else {
+        $order->status = 'confirm';
+        $order->description_status = null;
+    }
+  
+    $order->save();
+
+    return back()->with('success', 'อัปเดตคำสั่งซื้อเรียบร้อยแล้ว');
+}
+
+
+public function updateShipping(Request $request)
+{
+   
+    $order = OrderDetailModel::find($request->idOrder_Detail);
+
+    // "idOrder_Detail" => "2"
+    // "tracking_number" => "1234213"
+    // "courier_name" => "adsfsadf"
+
+    if (!$order) {
+        return back()->with('error', 'ไม่พบคำสั่งซื้อที่ต้องการอัปเดต');
+    }
+  
+    // กรณีปฏิเสธ
+   
+        $order->status = 'shipping';
+        $order->tracking_number = $request->tracking_number;
+        $order->courier_name = $request->courier_name;
+        
+    
+  
+    $order->save();
+
+    return back()->with('success', 'อัปเดตคำสั่งซื้อเรียบร้อยแล้ว');
+}
+
+
 }

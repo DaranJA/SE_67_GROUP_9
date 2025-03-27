@@ -27,6 +27,30 @@ body {
     min-height: 100vh;
     backdrop-filter: blur(5px);
 }
+button {
+    transition: all 0.2s ease-in-out;
+}
+
+button:hover {
+    transform: scale(1.03);
+}
+
+/* input tracking และ courier name */
+input[type="text"] {
+    background-color: #f9fafb;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 14px;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.05);
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input[type="text"]:focus {
+    border-color: #3b82f6;
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3);
+}
 </style>
 <body class="bg-gray-900 bg-opacity-50">
 
