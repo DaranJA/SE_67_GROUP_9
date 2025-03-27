@@ -108,9 +108,13 @@
         $(document).on('click', '.btn-increase', function () {
             const input = $(this).siblings('.quantity');
             const hidden = $(this).closest('form').find('.selected-quantity');
+            const maxStock = parseInt($(this).closest('form').find('input[name="count"]').val(), 10); // ดึงค่าจำนวนสินค้าสูงสุดจาก hidden input
+
             let value = parseInt(input.val(), 10);
-            input.val(value + 1);
-            hidden.val(value + 1);
+            if (value < maxStock) {
+                input.val(value + 1);
+                hidden.val(value + 1);
+            }
         });
 
         $(document).on('click', '.btn-decrease', function () {
