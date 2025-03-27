@@ -27,6 +27,7 @@ body {
     min-height: 100vh;
     backdrop-filter: blur(5px);
 }
+
 </style>
 <body class="bg-gray-900 bg-opacity-50">
 

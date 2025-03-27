@@ -20,4 +20,12 @@ class ShopIngredientModel extends Model
         return $this->hasMany(OrderDetailModel::class, 'idShop_Ingredient', 'idShop_Ingredient');
     }
 
+
+
+public function ingredient()
+{
+    return $this->belongsTo(IngredientModel::class, 'idIngredient', 'idIngredient');
+}
+
+
 }

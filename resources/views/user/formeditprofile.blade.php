@@ -102,14 +102,15 @@
 
         <!-- Buttons -->
         <div class="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
-            <button type="submit"
-                    class="bg-blue-600 text-white py-3 px-6 rounded-lg font-semibold hover:bg-blue-700 transition-all">
-                💾 บันทึกการเปลี่ยนแปลง
-            </button>
+           
             <a href="{{ route('user.index') }}"
                class="bg-gray-600 text-white py-3 px-6 rounded-lg font-semibold text-center hover:bg-gray-700 transition-all">
                 🔙 ย้อนกลับ
             </a>
+            <button type="submit"
+            class="bg-blue-600 text-white py-3 px-6 rounded-lg font-semibold hover:bg-blue-700 transition-all">
+        💾 บันทึกการเปลี่ยนแปลง
+    </button>
         </div>
     </form>
 </div>
