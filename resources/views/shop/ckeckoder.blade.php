@@ -285,7 +285,7 @@ input[type="text"]:focus {
 <div class="order-container">
     <h1 class="text-3xl font-bold text-gray-800 mb-6 text-center">📦 คำสั่งซื้อของร้านฉัน</h1>
     <div class="flex justify-end mb-4">
-        <button onclick="window.location.href='{{ route('course.main') }}'"
+        <button onclick="window.location.href='{{ route('shop.manageshop') }}'"
                 class="bg-gray-100 hover:bg-gray-200 text-gray-800 font-medium py-2 px-4 rounded-full shadow inline-flex items-center transition duration-200">
             ⬅️ ย้อนกลับ
         </button>

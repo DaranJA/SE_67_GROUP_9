@@ -8,7 +8,7 @@
 </head>
 <body class="bg-gray-200">
     <div class="max-w-4xl mx-auto mt-6 p-4 bg-white shadow-lg rounded-lg">
-    <a href="manageshop" class="absolute top-4 left-4 bg-red-800 text-white px-3 py-2 text-sm font-bold rounded-full hover:bg-red-700 transition shadow-md z-50">⬅️ย้อนกลับ</a>
+    <a href="shop/main" class="absolute top-4 left-4 bg-red-800 text-white px-3 py-2 text-sm font-bold rounded-full hover:bg-red-700 transition shadow-md z-50">⬅️ย้อนกลับ</a>
         
         <h2 class="text-center text-xl font-bold mt-4">ดูประวัติการสั่งซื้อ</h2>
         
@@ -18,9 +18,10 @@
             @foreach ($orderHistory as $history)
             <div class="flex justify-between items-center bg-gray-300 p-4 rounded-lg shadow">
                 <div>
-                    <p class="font-bold">Order Number:{{ $history->tracking_number }}</p>
+                    <p class="font-bold">Tracking Number:{{ $history->tracking_number }}</p>
                     <p>ราคา: {{ $history->totalPrice }} บาท</p>
                     <p>ชื่อสินค้า: {{ $history->ingredient_name }}</p>
+                    <p>จำนวน: {{ $history->order_count }}</p>
                 </div>
                 <div class="text-right">
                     <!-- <p>วันที่สั่งซื้อ: 25/01/2568 15:30:35</p> -->

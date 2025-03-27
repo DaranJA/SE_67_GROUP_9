@@ -215,25 +215,28 @@ class ShopController extends Controller
         return response()->json($result);
     }
 
-    public function shopOrderHistory(){
-        $ownerId = auth()->id(); // ดึง ID เจ้าของ (ถ้าใช้ Authentication)
-        $shop = ShopModel::searchShopByAccount($ownerId)->first();
-        $shopId = $shop->idShop;
-        $orderHistory = OrderDetailModel::join('Shop_Ingredient', 'Shop_Ingredient.idShop_Ingredient', '=', 'Order_Detail.idShop_Ingredient')
-                                        ->join('Shop', 'Shop.idShop', '=', 'Shop_Ingredient.idShop')
-                                        ->join('Ingredient', 'Ingredient.idIngredeint', '=', 'Shop_Ingredient.idIngredeint')
-                                        ->where('Shop.idShop', $shopId)
-                                        ->select(
-                                            'Order_Detail.*',
-                                            'Shop_Ingredient.*',
-                                            'Shop.*',
-                                            'Ingredient.*',
-                                            'Order_Detail.status as order_status',
-                                            'Shop.status as shop_status',
-                                            'Ingredient.name as ingredient_name',
-                                        )
-                                        ->get();
+    public function shopOrderHistory() {
+        $user = Auth::user();
+
+        $orderHistory = \DB::table('Order_Detail') // หรือใช้ OrderDetailModel::query()
+            ->join('Order_Ingredient', 'Order_Ingredient.idOrder_Ingredient', '=', 'Order_Detail.idOrder_Ingredient')
+            ->join('Shop_Ingredient', 'Shop_Ingredient.idShop_Ingredient', '=', 'Order_Detail.idShop_Ingredient')
+            ->join('Ingredient', 'Ingredient.idIngredeint', '=', 'Shop_Ingredient.idIngredeint')
+            ->join('Shop', 'Shop.idShop', '=', 'Shop_Ingredient.idShop')
+            ->join('Account', 'Account.idAccount', '=', 'Order_Ingredient.idAccount')
+            ->where('Account.idAccount', $user->idAccount)
+            ->select(
+                'Order_Detail.*',
+                'Shop_Ingredient.*',
+                'Ingredient.name as ingredient_name',
+                'Shop.name as shop_name',
+                'Order_Detail.status as order_status',
+                'Order_Detail.count as order_count',
+            )
+            ->get();
+        
         return view('shop.orderhistory', compact('orderHistory'));
+        
     }
 
 

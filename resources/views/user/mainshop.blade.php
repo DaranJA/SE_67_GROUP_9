@@ -20,11 +20,13 @@
         @if (in_array('shop', session('user_roles', [])))
             <button class="bg-red-600 text-white px-4 py-2 rounded-lg" onclick="window.location.href='/manageshop';">ร้านค้าของฉัน</button>
         @endif
-        <a href="{{ route('shop.orders') }}">
+        @if(in_array('user', session('user_roles', [])) || in_array('chef', session('user_roles', [])))
+        <a href='/orderhistory'>
             <button class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition duration-200">
                 📦 สถานะคำสั่งซื้อ
             </button>
         </a>
+        @endif
     </div>
 
     <!-- รายการสินค้า -->

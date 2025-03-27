@@ -43,8 +43,8 @@
                 </button> -->
 
                 <button class="mt-4 w-full bg-gray-600 text-white font-semibold px-6 py-3 rounded-full shadow-md hover:bg-gray-500 transition"
-                        onclick="location.href='/orderhistory'">
-                    📜 ประวัติคำสั่งซื้อ
+                        onclick="location.href='shop/orders'">
+                    📜 รายการคำสั่งซื้อ
                 </button>
             </div>
 
