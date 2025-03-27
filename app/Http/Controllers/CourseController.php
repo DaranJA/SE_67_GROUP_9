@@ -455,7 +455,8 @@ class CourseController extends Controller
             'maxpeople' => $validated['maxpeople'],
             'idChef' => $chef->idChef,
             'status' => 'closing',
-            'name' => $validated['course_name'] // assuming course_name is saved to 'name'
+            // 'name' => $validated['course_name'] 
+            // assuming course_name is saved to 'name'
         ]);
 
         // Associate menus with the course
@@ -622,52 +623,66 @@ class CourseController extends Controller
         return redirect()->route('course.main')->with('error', 'เกิดข้อผิดพลาดในการชำระเงิน: ' . $e->getMessage());
     }
 }
-    public function registeredCourses(){{
-try {
-    // ดึงข้อมูลคอร์สที่ผู้ใช้สมัครแล้ว
-    $userId = auth()->user()->idAccount;
+public function registeredCourses()
+{
+    try {
+        // ตรวจสอบการ login
+        if (!Auth::check()) {
+            return redirect()->route('login')->with('error', 'กรุณาเข้าสู่ระบบก่อน');
+        }
 
-    $courses = DB::table('Course')
-        ->join('Course_Student', 'Course.idCourse', '=', 'Course_Student.idCourse')
-        ->join('Chef', 'Course.idChef', '=', 'Chef.idChef')
-        ->join('Course_Menu', 'Course.idCourse', '=', 'Course_Menu.idCourse')
-        ->join('Menu', 'Course_Menu.idMenu', '=', 'Menu.idMenu')
-        ->leftJoin('DateCourse', 'Course.idCourse', '=', 'DateCourse.idCourse')
-        ->leftJoin('Book_Studio', 'DateCourse.idBook_Studio', '=', 'Book_Studio.idBook_Studio')
-        ->leftJoin('Studio_Kitchen', 'Book_Studio.idStudio_Kitchen', '=', 'Studio_Kitchen.idStudio_Kitchen')
-        ->where('Course_Student.idAccount', $userId)
-        ->select(
-            'Course.idCourse as id',
-            'Course.price',
-            'Course.maxpeople as spots',
-            'Course.dateclose as deadline',
-            'Chef.name as chef',
-            DB::raw('GROUP_CONCAT(DISTINCT Studio_Kitchen.location) as locations'),
-            DB::raw('GROUP_CONCAT(DISTINCT DateCourse.date) as course_dates'),
-            DB::raw('GROUP_CONCAT(DISTINCT Menu.name) as menu_names'),
-            DB::raw('GROUP_CONCAT(DISTINCT Menu.picture) as menu_pictures'),
-            DB::raw('COUNT(DISTINCT Course_Student.idCourse_Student) as current_students')
-        )
-        ->groupBy('Course.idCourse', 'Course.price', 'Course.maxpeople', 'Course.dateclose', 'Chef.name')
-        ->get();
+        // ดึงข้อมูลคอร์สที่ผู้ใช้สมัครแล้ว
+        $userId = Auth::id(); // หรือ auth()->user()->idAccount;
 
-    if ($courses->isEmpty()) {
+        // Debug: ตรวจสอบ user ID
+        \Log::info('User ID: ' . $userId);
+
+        $courses = DB::table('Course')
+            ->join('Course_Student', 'Course.idCourse', '=', 'Course_Student.idCourse')
+            ->join('Chef', 'Course.idChef', '=', 'Chef.idChef')
+            ->join('Course_Menu', 'Course.idCourse', '=', 'Course_Menu.idCourse')
+            ->join('Menu', 'Course_Menu.idMenu', '=', 'Menu.idMenu')
+            ->leftJoin('DateCourse', 'Course.idCourse', '=', 'DateCourse.idCourse')
+            ->leftJoin('Book_Studio', 'DateCourse.idBook_Studio', '=', 'Book_Studio.idBook_Studio')
+            ->leftJoin('Studio_Kitchen', 'Book_Studio.idStudio_Kitchen', '=', 'Studio_Kitchen.idStudio_Kitchen')
+            ->where('Course_Student.idAccount', $userId)
+            ->select(
+                'Course.idCourse as id',
+                'Course.price',
+                'Course.maxpeople as spots',
+                'Course.dateclose as deadline',
+                'Chef.name as chef',
+                DB::raw('GROUP_CONCAT(DISTINCT Studio_Kitchen.location) as locations'),
+                DB::raw('GROUP_CONCAT(DISTINCT DateCourse.date) as course_dates'),
+                DB::raw('GROUP_CONCAT(DISTINCT Menu.name) as menu_names'),
+                DB::raw('GROUP_CONCAT(DISTINCT Menu.picture) as menu_pictures'),
+                DB::raw('COUNT(DISTINCT Course_Student.idCourse_Student) as current_students')
+            )
+            ->groupBy('Course.idCourse', 'Course.price', 'Course.maxpeople', 'Course.dateclose', 'Chef.name')
+            ->get();
+
+        // Debug: ตรวจสอบจำนวนคอร์ส
+        \Log::info('Courses count: ' . $courses->count());
+
+        if ($courses->isEmpty()) {
+            return view('user.registeredcourse', [
+                'courses' => collect(), // ส่งคอลเลกชันว่าง
+                'message' => 'คุณยังไม่ได้สมัครคอร์สใด ๆ'
+            ]);
+        }
+
         return view('user.registeredcourse', [
-            'message' => 'คุณยังไม่ได้สมัครคอร์สใด ๆ'
+            'courses' => $courses,
+            'message' => null
         ]);
+
+    } catch (\Exception $e) {
+        // Log error สำหรับการ debug
+        \Log::error('Error in registeredCourses: ' . $e->getMessage());
+        
+        return redirect()->route('course.main')->with('error', 'เกิดข้อผิดพลาดในการดึงข้อมูลคอร์สที่สมัครแล้ว: ' . $e->getMessage());
     }
-
-    return view('user.registeredcourse', [
-        'courses' => $courses,
-        'message' => null
-    ]);
-
-} catch (\Exception $e) {
-    return redirect()->route('course.main')->with('error', 'เกิดข้อผิดพลาดในการดึงข้อมูลคอร์สที่สมัครแล้ว: ' . $e->getMessage());
 }
-}
-}
-
 public function edit($id)
 {
     $user = auth()->user();
