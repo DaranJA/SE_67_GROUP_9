@@ -57,14 +57,14 @@
 
         <!-- อัปโหลดเอกสารการศึกษา -->
         <div class="mt-6">
-            <label class="block font-semibold mb-1">🎓 อัปโหลดรูปเอกสารการศึกษา</label>
-            <input type="file" name="education_cert" id="education_cert" required
-                   class="block w-full text-sm text-gray-500
-                          file:mr-4 file:py-2 file:px-4
-                          file:rounded-md file:border-0
-                          file:text-sm file:font-semibold
-                          file:bg-blue-50 file:text-blue-700
-                          hover:file:bg-blue-100">
+            <label class="block font-semibold mb-1">🧾 อัปโหลดรูปหลักฐานการเปิดเป็นบริษัท (DBD)</label>
+            <input type="file" name="dbd" id="dbd" required
+            class="block w-full text-sm text-gray-500
+                   file:mr-4 file:py-2 file:px-4
+                   file:rounded-md file:border-0
+                   file:text-sm file:font-semibold
+                   file:bg-blue-50 file:text-blue-700
+                   hover:file:bg-blue-100">
         </div>
 
         <!-- อัปโหลดโลโก้ร้าน -->

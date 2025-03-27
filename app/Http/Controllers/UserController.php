@@ -456,13 +456,14 @@ public function deleteAddress($idLocation)
 
     public function shop(Request $request)
     {
+        // dd($request);
             // ตรวจสอบข้อมูลที่รับมา
         try {
             $request->validate([
                 'first_name' => 'required|string|max:255',
                 'shop_name' => 'required|string|max:255',
                 'id_card' => 'required|image|mimes:jpeg,png,jpg,webp|max:2048',
-                'education_cert' => 'required|image|mimes:jpeg,png,jpg,webp|max:2048',
+                'dbd' => 'required|image|mimes:jpeg,png,jpg,webp|max:2048',
                 'logo' => 'required|image|mimes:jpeg,png,jpg,webp|max:2048',
             ]);
         } catch (ValidationException $e) {
@@ -480,17 +481,17 @@ public function deleteAddress($idLocation)
             $id_card = 'storage/uploads/id_cards/' . $filename; // อัปเดต path ใหม่
         }
     
-        if ($request->hasFile('education_cert')) {
-            $file = $request->file('education_cert'); 
+        if ($request->hasFile('dbd')) {
+            $file = $request->file('dbd'); 
             $filename = time() . '.' . $file->getClientOriginalExtension();
-            $file->move(public_path('storage/uploads/education_certs/'), $filename);
-            $education_cert = 'storage/uploads/education_certs/' . $filename; // อัปเดต path ใหม่
+            $file->move(public_path('storage/uploads/dbd/'), $filename);
+            $dbd = 'storage/uploads/dbd/' . $filename; // อัปเดต path ใหม่
         }
 
         if ($request->hasFile('logo')) {
             $file = $request->file('logo'); 
             $filename = time() . '.' . $file->getClientOriginalExtension();
-            $file->move(public_path('storage/uploads/education_certs/'), $filename);
+            $file->move(public_path('storage/uploads/logo/'), $filename);
             $logo = 'storage/uploads/logo/' . $filename; // อัปเดต path ใหม่
         }
 
@@ -503,7 +504,7 @@ public function deleteAddress($idLocation)
         [
             $request->shop_name,  // ชื่อร้านจาก request
             $id_card,              // รหัสบัตรประชาชน
-            $education_cert,       // ใบรับรองการศึกษา
+            $dbd,       // ใบรับรองการศึกษา
             $logo,                 // โลโก้ของร้าน
             $accountId,            // ไอดีของบัญชี
             'pending'    ,          // สถานะร้านที่กำหนด
