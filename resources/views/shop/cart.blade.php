@@ -116,16 +116,61 @@
 
             <form id="checkoutForm" method="POST" action="{{ route('order.store') }}">
                 @csrf
-                <select name="idLocation" class="w-full p-2 border rounded mb-4">
+                <select id="locationSelect" name="idLocation" class="w-full p-2 border rounded mb-4">
+                    <option value="">-- เลือกที่อยู่ --</option>
                     @foreach (auth()->user()->locations as $location)
-                        <option value="{{ $location->idLocation }}">{{ $location->location }}</option>
+                        <option 
+                            value="{{ $location->idLocation }}" 
+                            data-location="{{ $location->location }}"
+                            data-name="{{ $location->name }}"
+                            data-phone="{{ $location->phonenumber }}"
+                        >
+                            {{ $location->location }}
+                        </option>
                     @endforeach
                 </select>
+
+                <div id="locationInfo" class="p-3 bg-gray-100 rounded shadow text-sm mt-2 hidden">
+                    <p><strong>ที่อยู่:</strong> <span id="showLocation"></span></p>
+                    <p><strong>ชื่อผู้รับ:</strong> <span id="showName"></span></p>
+                    <p><strong>เบอร์โทรศัพท์:</strong> <span id="showPhone"></span></p>
+                </div>
+
+                <script>
+                    const locationSelect = document.getElementById('locationSelect');
+                    const locationInfo = document.getElementById('locationInfo');
+                    const showName = document.getElementById('showName');
+                    const showPhone = document.getElementById('showPhone');
+                    const showLocation = document.getElementById('showLocation');
+
+                    locationSelect.addEventListener('change', function () {
+                        const selected = this.options[this.selectedIndex];
+                        const location = selected.getAttribute('data-location');
+                        const name = selected.getAttribute('data-name');
+                        const phone = selected.getAttribute('data-phone');
+
+                        if (location) {
+                            showLocation.textContent = location;
+                            showName.textContent = name;
+                            showPhone.textContent = phone;
+                            locationInfo.classList.remove('hidden');
+                        } else {
+                            locationInfo.classList.add('hidden');
+                        }
+                    });
+
+                    document.getElementById('checkoutForm').addEventListener('submit', function(e) {
+                        if (!locationSelect.value) {
+                            e.preventDefault();
+                            alert('กรุณาเลือกที่อยู่ก่อนทำรายการ');
+                        }
+                    });
+                </script>
 
                 {{-- ซ่อนข้อมูลตะกร้าที่เลือกไว้ --}}
                 <input type="hidden" name="cart_items_json" id="cart_items_json">
 
-                <button type="submit" class="bg-red-700 text-white px-4 py-2 rounded-lg hover:bg-red-800">ยืนยันชำระเงิน</button>
+                <button type="submit" class="bg-red-700 text-white px-4 py-2 rounded-lg mt-6 hover:bg-red-800">ยืนยันชำระเงิน</button>
             </form>
 
             <button class="mt-4 text-gray-600" onclick="closePopup()">ยกเลิก</button>

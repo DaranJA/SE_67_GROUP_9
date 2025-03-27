@@ -233,6 +233,7 @@ class ShopController extends Controller
                 'Order_Detail.status as order_status',
                 'Order_Detail.count as order_count',
                 'Order_Detail.courier_name as order_courier_name',
+                'Order_Detail.idOrder_Detail as idOrder_Detail',
             )
             ->get();
         
