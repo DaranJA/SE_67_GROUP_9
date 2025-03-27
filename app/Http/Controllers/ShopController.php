@@ -232,6 +232,7 @@ class ShopController extends Controller
                 'Shop.name as shop_name',
                 'Order_Detail.status as order_status',
                 'Order_Detail.count as order_count',
+                'Order_Detail.courier_name as order_courier_name',
             )
             ->get();
         
@@ -293,29 +294,39 @@ class ShopController extends Controller
     }
 
     public function updateStatus(Request $request)
-{
-    
-    $order = OrderDetailModel::find($request->idOrder_Detail);
+    {
+        $order = OrderDetailModel::find($request->idOrder_Detail);
 
-    if (!$order) {
-        return back()->with('error', 'ไม่พบคำสั่งซื้อที่ต้องการอัปเดต');
-    }
-  
-    // กรณีปฏิเสธ
-    if ($request->action_type === 'decline') {
-        $order->status = 'decline';
-        $order->description_status = $request->description ?? null;
-    }
-    // กรณียืนยัน
-    else {
-        $order->status = 'confirm';
-        $order->description_status = null;
-    }
-  
-    $order->save();
+        if (!$order) {
+            return back()->with('error', 'ไม่พบคำสั่งซื้อ');
+        }
 
-    return back()->with('success', 'อัปเดตคำสั่งซื้อเรียบร้อยแล้ว');
-}
+        $actionType = $request->action_type;
+
+        switch ($actionType) {
+            case 'confirm':
+                $order->status = 'confirm';
+                $order->description_status = null;
+                break;
+
+            case 'decline':
+                $order->status = 'decline';
+                $order->description_status = $request->description ?? null;
+                break;
+
+            case 'complete':
+                $order->status = 'complete';
+                $order->description_status = null;
+                break;
+
+            default:
+                return back()->with('error', 'การกระทำไม่ถูกต้อง');
+        }
+
+        $order->save();
+
+        return back()->with('success', 'อัปเดตสถานะเรียบร้อยแล้ว');
+    }
 
 
 public function updateShipping(Request $request)
@@ -343,6 +354,16 @@ public function updateShipping(Request $request)
 
     return back()->with('success', 'อัปเดตคำสั่งซื้อเรียบร้อยแล้ว');
 }
+
+public function updateComplete(Request $request) {
+    $orderDetail = OrderDetailModel::findOrFail($request->idOrder_Detail);
+    $orderDetail->status = 'complete';
+    $orderDetail->description_status = null;
+    $orderDetail->save();
+
+    return back()->with('success', 'อัปเดตสถานะเป็นเสร็จสมบูรณ์แล้ว');
+}
+
 
 
 }

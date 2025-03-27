@@ -29,7 +29,7 @@ class OrderController extends Controller
         $cartItem = CartModel::addIngredientToCart($userAccount, $request->idShop_Ingredient, $request->quantity);
 
         if ($cartItem) {
-            return back()->with('success', 'เพิ่มสินค้าลงตะกร้าเรียบร้อย!');
+            return back()->with('success', 'เพิ่มสินค้าลงตะกร้าสำเร็จ!');
         } 
         else {
             return back()->with('error', 'ไม่สามารถเพิ่มสินค้าลงตะกร้าได้!');
@@ -117,7 +117,7 @@ class OrderController extends Controller
             $order->save();
         }
 
-        return redirect()->route('order.checkCart')->with('success', 'สั่งซื้อสำเร็จ');
+        return redirect()->back()->with('success', 'ชำระเงินเรียบร้อยแล้ว!');
     }
     public function destroy($id)
     {
