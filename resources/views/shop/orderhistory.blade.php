@@ -13,29 +13,22 @@
         <h2 class="text-center text-xl font-bold mt-4">ดูประวัติการสั่งซื้อ</h2>
         
         <div class="mt-4 space-y-4">
+
+
+            @foreach ($orderHistory as $history)
             <div class="flex justify-between items-center bg-gray-300 p-4 rounded-lg shadow">
                 <div>
-                    <p class="font-bold">Order Number: 012548454</p>
-                    <p>ราคา: 100 บาท</p>
+                    <p class="font-bold">Order Number:{{ $history->tracking_number }}</p>
+                    <p>ราคา: {{ $history->totalPrice }} บาท</p>
+                    <p>ชื่อสินค้า: {{ $history->ingredient_name }}</p>
                 </div>
                 <div class="text-right">
-                    <p>วันที่สั่งซื้อ: 25/01/2568 15:30:35</p>
-                    <p>สถานะ: จัดส่งแล้ว</p>
+                    <!-- <p>วันที่สั่งซื้อ: 25/01/2568 15:30:35</p> -->
+                    <p>สถานะ: {{ $history->order_status }}</p>
                 </div>
                 <!-- <span class="text-gray-600 text-xl">&#x25B6;</span> -->
             </div>
-            
-            <div class="flex justify-between items-center bg-gray-300 p-4 rounded-lg shadow">
-                <div>
-                    <p class="font-bold">Order Number: 045454554</p>
-                    <p>ราคา: 40 บาท</p>
-                </div>
-                <div class="text-right">
-                    <p>วันที่สั่งซื้อ: 04/02/2568 12:24:19</p>
-                    <p>สถานะ: รอสินค้า</p>
-                </div>
-                <!-- <span class="text-gray-600 text-xl">&#x25B6;</span> -->
-            </div>
+            @endforeach
         </div>
     </div>
 </body>

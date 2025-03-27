@@ -54,7 +54,6 @@
         z-index: -1;
     }
 </style>
-
 <body class="bg-gray-100 p-6">
     <!-- เพิ่ม Swiper CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />

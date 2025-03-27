@@ -193,18 +193,18 @@ Route::middleware(['auth'])->group(function () {
             Route::post('storeProduct', [ShopController::class,'storeProduct'])->name('shop.storeProduct');
             Route::post('updateProduct', [ShopController::class,'updateProduct'])->name('shop.updateProduct');
             Route::delete('destroyProduct/{idProduct}', [ShopController::class, 'destroyProduct'])->name('shop.destroyProduct');
-            Route::get('/cart', function () {
-                return view('shop.cart');
-            });
-            Route::get('/orderhistory', function () {
-                return view('shop.orderhistory');
-            });
+            Route::get('orderhistory', [ShopController::class, 'shopOrderHistory'])->name('shop.shopOrderHistory');
+
             Route::get('/orderstatus', function () {
                 return view('shop.orderstatus');
             });
-
-
+            
+            
             Route::post('addToCart', [OrderController::class, 'addTocart'])->name('order.addTocart');
+            Route::get('cart', [OrderController::class, 'checkCart'])->name('order.checkCart');
+            Route::post('order/store', [OrderController::class, 'store'])->name('order.store');
+            Route::get('/checkout', [OrderController::class, 'viewCheckout'])->name('checkout.view');
+            Route::delete('/cart/delete/{id}', [OrderController::class, 'destroy'])->name('cart.delete');
 
             Route::post('order/updatestatus', [ShopController::class, 'updateStatus'])->name('order.updateStatus');
             Route::post('order/updateShipping', [ShopController::class, 'updateShipping'])->name('order.updateShipping');

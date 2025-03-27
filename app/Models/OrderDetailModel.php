@@ -10,7 +10,10 @@ class OrderDetailModel extends Model
     use HasFactory;
     protected $table = 'Order_Detail'; // เชื่อมกับตาราง Order_Ingredient
     protected $primaryKey = 'idOrder_Detail';
-    protected $fillable = ['idShop_Ingredient','count','totalPrice','idOrder_Ingredient','pricePerUnit','weightPerUnit','unit','status', 'description_status']; // ระบุคอลัมน์ที่แก้ไขได้
+
+
+    protected $fillable = ['idShop_Ingredient','count','totalPrice','idOrder_Ingredient','pricePerUnit','weightPerUnit','unit','status','description_status','tracking_number','courier_name']; // ระบุคอลัมน์ที่แก้ไขได้
+
     public $timestamps = false; 
 
     // M-1: OrderDetail สังกัดอยู่ใน OrderIngredient

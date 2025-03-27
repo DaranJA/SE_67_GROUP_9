@@ -10,19 +10,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css"/>
     <script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <style>
-        /* Custom scrollbar for sidebar */
-        .custom-scrollbar::-webkit-scrollbar {
-            width: 8px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-track {
-            background: rgba(255,255,255,0.1);
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: rgba(255,255,255,0.3);
-            border-radius: 4px;
-        }
-    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 </head>
 
 <body class="bg-gray-100" x-data="{ sidebarOpen: false }">
@@ -44,7 +32,9 @@
                 placeholder="🔍︎ ค้นหา..." 
                 class="px-4 py-2 rounded-full text-black w-1/2 shadow-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-red-500">
         </div>
-
+        <a href="/cart" class="cursor-pointer">
+            <i class="fas fa-shopping-cart text-white-700 text-xl"></i>
+        </a>
         <!-- 🔽 Dropdown บทบาท -->
         <div class="relative" x-data="{ open: false, selectedRole: '{{ session('role', 'เลือกบทบาท') }}', roleCount: {{ count(session('user_roles', [])) }} }">
             <button @click="roleCount > 1 ? open = !open : null"
@@ -153,60 +143,66 @@
         </div>
     </div>
 
-    <script>
-        function searchFunction() {
-            let query = document.querySelector('input[placeholder="🔍︎ ค้นหา..."]').value.trim();
-            if (query) {
-                let currentUrl = window.location.href;
-                let userRole = '{{ session('role') }}';
-                
-                // ถ้าอยู่ในหน้า course ให้ไปที่หน้า search
-                if (currentUrl.includes('/course/mycourse') || currentUrl.includes('/allcourse') || currentUrl.includes('/course/all')) {
-                    if (currentUrl.includes('/course/mycourse')) {
-                        window.location.href = "{{ route('course.myCourseSearch') }}?search=" + encodeURIComponent(query);
-                    } else {
-                        window.location.href = "{{ route('course.mainSearch') }}?search=" + encodeURIComponent(query);
-                    }
-                    return;
-                }
-                
-                // ถ้าไม่ใช่หน้า course ให้ค้นหาตามบทบาท
-                @if (in_array('studio', session('user_roles', [])))
-                    if (currentUrl.includes('/studio/manage')) {
-                        let searchParams = new URLSearchParams();
-                        if (currentStatus) searchParams.append('status', currentStatus);
-                        searchParams.append('search', query);
-                        window.location.href = "{{ route('studio.manage') }}?" + searchParams.toString();
-                    } else if (currentUrl.includes('/studio/mystudios')) {
-                        window.location.href = "{{ route('mystudio.search') }}?q=" + encodeURIComponent(query);
-                    } else if (currentUrl.includes('/studio')) {
-                        window.location.href = "{{ route('studio.search') }}?q=" + encodeURIComponent(query);
-                    }
-                @elseif (in_array('chef', session('user_roles', [])))
-                    if (currentUrl.includes('/studio/mybooking')) {
-                        let searchParams = new URLSearchParams();
-                        if (currentStatus) searchParams.append('status', currentStatus);
-                        searchParams.append('search', query);
-                        window.location.href = "/studio/mybooking?" + searchParams.toString();
-                    } else if (currentUrl.includes('/studio')) {
-                        window.location.href = "{{ route('studio.search') }}?q=" + encodeURIComponent(query);
-                    } else if (currentUrl.includes('/course/mycourse')) {
-                        window.location.href = "{{ route('course.myCourseSearch') }}?search=" + encodeURIComponent(query);
-                    }
-                @elseif (in_array('user', session('user_roles', [])))
-                    // ถ้าอยู่ในหน้า course ให้ไปที่หน้า search
-                    if (currentUrl.includes('/course/mycourse') || currentUrl.includes('/allcourse') || currentUrl.includes('/course/all')) {
-                        if (currentUrl.includes('/course/mycourse')) {
-                            window.location.href = "{{ route('course.myCourseSearch') }}?search=" + encodeURIComponent(query);
-                        } else {
-                            window.location.href = "{{ route('course.mainSearch') }}?search=" + encodeURIComponent(query);
-                        }
-                    } else if (currentUrl.includes('/studio')) {
-                        window.location.href = "{{ route('studio.search') }}?q=" + encodeURIComponent(query);
-                    }
-                @endif
+</body>
+
+<script>
+    function searchFunction() {
+    let query = document.querySelector('input[placeholder="🔍︎ ค้นหา..."]').value.trim();
+    if (query) {
+        let currentUrl = window.location.href;
+        let userRole = '{{ session('role') }}';
+        
+        // ถ้าอยู่ในหน้า course/mycourse หรือ /course/all หรือ /course/all
+        if (currentUrl.includes('/course/mycourse') || currentUrl.includes('/allcourse') || currentUrl.includes('/course/main')) {
+            if (currentUrl.includes('/course/mycourse')) {
+                window.location.href = "{{ route('course.myCourseSearch') }}?search=" + encodeURIComponent(query);
+            } else if (currentUrl.includes('/course/all') || currentUrl.includes('/course/main')) {
+                window.location.href = "{{ route('course.mainSearch') }}?search=" + encodeURIComponent(query);
+            }
+            return;
+        }
+        
+        // เพิ่มเงื่อนไขที่เหลือของบทบาทต่างๆ
+        @if (in_array('studio', session('user_roles', []))){
+            if (currentUrl.includes('/studio/manage')) {
+                let searchParams = new URLSearchParams();
+                searchParams.append('search', query);
+                window.location.href = "{{ route('studio.manage') }}?" + searchParams.toString();
+            } else if (currentUrl.includes('/studio/mystudios')) {
+                window.location.href = "{{ route('mystudio.search') }}?q=" + encodeURIComponent(query);
+            } else if (currentUrl.includes('/studio')) {
+                window.location.href = "{{ route('studio.search') }}?q=" + encodeURIComponent(query);
             }
         }
+            
+        @elseif (in_array('chef', session('user_roles', []))) {
+            if (currentUrl.includes('/studio/mybooking')) {
+                let searchParams = new URLSearchParams();
+                searchParams.append('search', query);
+                window.location.href = "/studio/mybooking?" + searchParams.toString();
+            } else if (currentUrl.includes('/studio')) {
+                window.location.href = "{{ route('studio.search') }}?q=" + encodeURIComponent(query);
+            } else if (currentUrl.includes('/course/mycourse')) {
+                window.location.href = "{{ route('course.myCourseSearch') }}?search=" + encodeURIComponent(query);
+            } else if (currentUrl.includes('/course/main')) {
+                window.location.href = "{{ route('course.mainSearch') }}?search=" + encodeURIComponent(query);
+            }
+        } @elseif (in_array('user', session('user_roles', []))) {
+            // ถ้าอยู่ในหน้า course
+            if (currentUrl.includes('/course/mycourse') || currentUrl.includes('/allcourse') || currentUrl.includes('/course/main')) {
+                if (currentUrl.includes('/course/mycourse')) {
+                    window.location.href = "{{ route('course.myCourseSearch') }}?search=" + encodeURIComponent(query);
+                } else {
+                    window.location.href = "{{ route('course.mainSearch') }}?search=" + encodeURIComponent(query);
+                }
+            } else if (currentUrl.includes('/studio')) {
+                window.location.href = "{{ route('studio.search') }}?q=" + encodeURIComponent(query);
+            }
+        }
+        @endif
+    }
+}
+
 
         // เพิ่ม event listener สำหรับปุ่ม Enter
         document.addEventListener('DOMContentLoaded', function() {
@@ -237,4 +233,6 @@
         });
     </script>
 </body>
+</script>
+
 </html>

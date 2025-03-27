@@ -328,7 +328,7 @@ class CourseController extends Controller
     }
 
     public function mainSearch(Request $request)
-    {
+    {   
         try {
             $search = $request->input('search');
             
@@ -407,18 +407,11 @@ class CourseController extends Controller
                 ->orderBy('Course.price', 'asc') // เรียงราคาจากน้อยไปมาก
                 ->paginate(10);
 
-            // Debug log สำหรับผลลัพธ์
-            \Log::info('Search results:', [
-                'total_results' => $courses->count(),
-                'search_term' => $search
-            ]);
-
             $data = [
                 'courses' => $courses,
                 'message' => null,
                 'search' => $search
             ];
-
             // ตรวจสอบว่ามีข้อมูลหรือไม่
             if ($courses->isEmpty()) {
                 $data['message'] = 'ไม่พบคอร์สที่ค้นหา';
