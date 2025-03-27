@@ -455,7 +455,6 @@ class CourseController extends Controller
             'maxpeople' => $validated['maxpeople'],
             'idChef' => $chef->idChef,
             'status' => 'closing',
-            'name' => $validated['course_name'] // assuming course_name is saved to 'name'
         ]);
 
         // Associate menus with the course
@@ -570,58 +569,88 @@ class CourseController extends Controller
     }
 
     public function payment($id)
-{   
-    try {
-        \Log::info('Payment method started', ['idCourse' => $id, 'idAccount' => auth()->user()->idAccount]);
+    {   
+        try {
+            \Log::info('Payment method started', ['idCourse' => $id, 'idAccount' => auth()->user()->idAccount]);
 
-        // ตรวจสอบว่าผู้ใช้ล็อกอินหรือไม่
-        if (!auth()->check()) {
-            \Log::info('User not logged in.');
-            return redirect()->route('login.form_login')->with('error', 'กรุณาเข้าสู่ระบบก่อนชำระเงิน');
-        }
+            // ตรวจสอบว่าผู้ใช้ล็อกอินหรือไม่
+            if (!auth()->check()) {
+                \Log::info('User not logged in.');
+                return redirect()->route('login.form_login')->with('error', 'กรุณาเข้าสู่ระบบก่อนชำระเงิน');
+            }
 
-        // ตรวจสอบว่าผู้ใช้สมัครคอร์สนี้ไปแล้วหรือไม่
-        $existingRegistration = DB::table('Course_Student')
-            ->where('idCourse', $id)
-            ->where('idAccount', auth()->user()->idAccount)
-            ->first();
+            // ตรวจสอบว่าผู้ใช้สมัครคอร์สนี้ไปแล้วหรือไม่
+            $existingRegistration = DB::table('Course_Student')
+                ->where('idCourse', $id)
+                ->where('idAccount', auth()->user()->idAccount)
+                ->first();
 
-        if ($existingRegistration) {
-            \Log::info('User already registered for course.', [
-                'idCourse' => auth()->user()->idAccount,
-                'idAccount' => $id
-            ]);
-            return redirect()->route('course.main')->with('error', 'คุณได้สมัครคอร์สนี้ไปแล้ว');
-        }
+            if ($existingRegistration) {
+                \Log::info('User already registered for course.', [
+                    'idCourse' => auth()->user()->idAccount,
+                    'idAccount' => $id
+                ]);
+                return redirect()->route('course.main')->with('error', 'คุณได้สมัครคอร์สนี้ไปแล้ว');
+            }
 
-        
-        $result = DB::table('Course_Student')->insert([
-            'idCourse' => $id,
-            'idAccount' => auth()->user()->idAccount,
-            'created_at' => now()
-        ]);
-        // ตรวจสอบการเพิ่มข้อมูลในฐานข้อมูล
-        if (!$result) {
-            \Log::error('Failed to insert into Course_Student', [
+            // เพิ่มเงื่อนไขตรวจสอบจำนวนผู้สมัคร
+            $course = DB::table('Course')->where('idCourse', $id)->first();
+            if (!$course) {
+                return redirect()->route('course.main')->with('error', 'ไม่พบข้อมูลคอร์ส');
+            }
+            
+            // นับจำนวนผู้สมัครปัจจุบัน
+            $currentStudents = DB::table('Course_Student')
+                ->where('idCourse', $id)
+                ->count();
+                
+            // ตรวจสอบว่าจำนวนผู้สมัครเต็มหรือยัง
+            if ($currentStudents >= $course->maxpeople) {
+                return redirect()->route('course.main')->with('error', 'คอร์สนี้มีผู้สมัครเต็มแล้ว');
+            }
+            
+            // บันทึกข้อมูลการสมัครคอร์ส
+            $result = DB::table('Course_Student')->insert([
                 'idCourse' => $id,
-                'idAccount' => auth()->user()->idAccount
+                'idAccount' => auth()->user()->idAccount,
+                'created_at' => now()
             ]);
-            return redirect()->route('course.main')->with('error', 'เกิดข้อผิดพลาดในการบันทึกข้อมูลการสมัครคอร์ส');
+            
+            // ตรวจสอบการเพิ่มข้อมูลในฐานข้อมูล
+            if (!$result) {
+                \Log::error('Failed to insert into Course_Student', [
+                    'idCourse' => $id,
+                    'idAccount' => auth()->user()->idAccount
+                ]);
+                return redirect()->route('course.main')->with('error', 'เกิดข้อผิดพลาดในการบันทึกข้อมูลการสมัครคอร์ส');
+            }
+            
+            // ตรวจสอบอีกครั้งว่าจำนวนผู้สมัครเต็มหรือยัง (หลังจากเพิ่มผู้สมัครใหม่)
+            $updatedStudentCount = DB::table('Course_Student')
+                ->where('idCourse', $id)
+                ->count();
+                
+            // ถ้าจำนวนผู้สมัครเท่ากับหรือมากกว่าจำนวนที่รับสมัครสูงสุด ให้เปลี่ยนสถานะคอร์ส
+            if ($updatedStudentCount >= $course->maxpeople) {
+                DB::table('Course')
+                    ->where('idCourse', $id)
+                    ->update(['status' => 'closed']);
+                \Log::info('Course status changed to closed due to full capacity', ['idCourse' => $id]);
+            }
+
+            // Redirect ไปที่หน้า course.main พร้อมแจ้งเตือน
+            return redirect()->route('course.main')->with('success', 'สมัครคอร์สและชำระเงินเรียบร้อยแล้ว');
+
+        } catch (\Exception $e) {
+            // log ข้อผิดพลาดในการชำระเงิน
+            \Log::error('Payment error:', [
+                'error' => $e->getMessage(),
+                'idCourse' => $id,
+                'idAccount' => auth()->user()->idAccount ?? null
+            ]);
+            return redirect()->route('course.main')->with('error', 'เกิดข้อผิดพลาดในการชำระเงิน: ' . $e->getMessage());
         }
-
-        // Redirect ไปที่หน้า course.main พร้อมแจ้งเตือน
-        return redirect()->route('course.main')->with('success', 'สมัครคอร์สและชำระเงินเรียบร้อยแล้ว');
-
-    } catch (\Exception $e) {
-        // log ข้อผิดพลาดในการชำระเงิน
-        \Log::error('Payment error:', [
-            'error' => $e->getMessage(),
-            'idCourse' => $id,
-            'idAccount' => auth()->user()->idAccount ?? null
-        ]);
-        return redirect()->route('course.main')->with('error', 'เกิดข้อผิดพลาดในการชำระเงิน: ' . $e->getMessage());
     }
-}
     public function registeredCourses(){{
 try {
     // ดึงข้อมูลคอร์สที่ผู้ใช้สมัครแล้ว
@@ -990,6 +1019,51 @@ public function index()
             return redirect()->route('course.myCourse')->with('success', 'ปิดการรับสมัครคอร์สเรียบร้อยแล้ว');
         } catch (\Exception $e) {
             return redirect()->route('course.myCourse')->with('error', 'เกิดข้อผิดพลาดในการปิดคอร์ส: ' . $e->getMessage());
+        }
+    }
+
+    public function completeCourse($id)
+    {
+        try {
+            // ตรวจสอบการล็อกอิน
+            if (!auth()->check()) {
+                return redirect()->route('login.form_login')->with('error', 'กรุณาเข้าสู่ระบบก่อน');
+            }
+
+            // ตรวจสอบ role
+            if (session('role') !== 'chef') {
+                return redirect()->route('course.main')->with('error', 'กรุณาเข้าสู่ระบบในฐานะเชฟ');
+            }
+
+            $chefId = session('idChef');
+            
+            // ตรวจสอบว่าคอร์สนี้เป็นของเชฟที่ล็อกอินหรือไม่
+            $course = DB::table('Course')
+                ->where('idCourse', $id)
+                ->where('idChef', $chefId)
+                ->first();
+                
+            if (!$course) {
+                return redirect()->route('course.myCourse')->with('error', 'ไม่พบคอร์สหรือคุณไม่มีสิทธิ์ในการจัดการคอร์สนี้');
+            }
+            
+            // ตรวจสอบว่าคอร์สอยู่ในสถานะ closed หรือไม่
+            if ($course->status !== 'closed') {
+                return redirect()->route('course.myCourse')->with('error', 'คอร์สนี้ไม่ได้อยู่ในสถานะปิดรับสมัคร');
+            }
+            
+            // เปลี่ยนสถานะเป็น complete
+            DB::table('Course')
+                ->where('idCourse', $id)
+                ->update(['status' => 'complete']);
+                
+            return redirect()->route('course.myCourse')->with('success', 'อัปเดตสถานะคอร์สเป็นเสร็จสิ้นเรียบร้อยแล้ว');
+        } catch (\Exception $e) {
+            \Log::error('Error completing course:', [
+                'error' => $e->getMessage(),
+                'idCourse' => $id
+            ]);
+            return redirect()->route('course.myCourse')->with('error', 'เกิดข้อผิดพลาดในการอัปเดตสถานะคอร์ส: ' . $e->getMessage());
         }
     }
     /*public function register(Request $request, $id)

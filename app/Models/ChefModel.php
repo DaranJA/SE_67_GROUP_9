@@ -14,6 +14,12 @@ class ChefModel extends Model
     /**
      * ดึงข้อมูลเชฟทั้งหมด
      */
+
+    public function account()
+    {
+        return $this->belongsTo(Account::class, 'idAccount', 'idAccount');
+    }
+
     public static function getAll() {
         return DB::table('Chef')->get();
     }

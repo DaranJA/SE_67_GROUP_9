@@ -16,10 +16,21 @@
                 คอร์สของฉัน
             </button>
         </div>
+        
+        <!-- เพิ่มปุ่มสร้างคอร์สใหม่ -->
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="text-lg font-semibold text-white">กรองตามสถานะ:</h3>
+            <a href="{{ route('chef.createCourse') }}" 
+               class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg shadow-md transition-all duration-300 transform hover:scale-105 flex items-center">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                </svg>
+                สร้างคอร์สใหม่
+            </a>
+        </div>
 
         <!-- เพิ่มปุ่มกรองตามสถานะ -->
         <div class="mb-6">
-            <h3 class="text-lg font-semibold text-white mb-3">กรองตามสถานะ:</h3>
             <div class="flex flex-wrap gap-2">
                 <a href="{{ route('course.myCourse', ['status' => 'all']) }}" 
                    class="px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 
@@ -205,6 +216,22 @@
                                                 <li>คอร์สจะปิดรับสมัครอัตโนมัติเมื่อถึงวันที่ {{ \Carbon\Carbon::parse($course->deadline)->locale('th')->isoFormat('D MMMM YYYY') }}</li>
                                             </ul>
                                         </div>
+                                    @elseif($course->status == 'closed')
+                                        <!-- เพิ่มปุ่มการสอนเสร็จสิ้น -->
+                                        <form action="{{ route('chef.courses.complete', $course->id) }}" method="POST" class="mb-3">
+                                            @csrf
+                                            <button type="submit" class="w-full bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition duration-300 flex items-center justify-center font-medium">
+                                                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                                </svg>
+                                                ยืนยันการสอนเสร็จสิ้น
+                                            </button>
+                                        </form>
+                                        
+                                        <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-3 text-sm">
+                                            <p class="font-medium text-blue-800 mb-1">หมายเหตุ:</p>
+                                            <p class="text-blue-700">กดปุ่ม "ยืนยันการสอนเสร็จสิ้น" เมื่อคุณได้ทำการสอนคอร์สนี้เสร็จสิ้นแล้ว การกระทำนี้ไม่สามารถย้อนกลับได้</p>
+                                        </div>
                                     @elseif($course->status == 'complete')
                                         <!-- เพิ่มส่วนนี้: แสดงข้อมูลเพิ่มเติมสำหรับคอร์สที่เสร็จสิ้นแล้ว -->
                                         <div class="bg-gray-50 border border-gray-200 rounded-lg p-3 mb-3 text-sm">
@@ -235,7 +262,7 @@
                                     ดูรายละเอียด
                                 </a>
                                 
-                                @if(!isset($course->status) || $course->status == 'openning')
+                                @if(!isset($course->status) || $course->status == 'closing')
                                     <a href="{{ route('chef.courses.edit', $course->id) }}" 
                                         class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition duration-300 flex items-center">
                                             <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -484,7 +511,7 @@
             });
         });
     </script>
-
+    
 
 <!-- Delete Confirmation Modal -->
 <div id="deleteConfirmModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center z-50 hidden">

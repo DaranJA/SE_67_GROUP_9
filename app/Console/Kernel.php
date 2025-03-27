@@ -18,6 +18,7 @@ class Kernel extends ConsoleKernel
         // $schedule->command('inspire')->hourly();
         $schedule->command('courses:close-by-deadline')->dailyAt('00:00');
         $schedule->command('courses:complete')->dailyAt('00:00');
+        $schedule->command('courses:check-status')->hourly();
     }
 
     /**
