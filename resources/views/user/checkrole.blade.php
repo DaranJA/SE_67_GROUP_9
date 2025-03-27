@@ -290,6 +290,7 @@ $liststudio = DB::table('Studio')
     
         document.getElementById('modal-pic-idcard').src = data.idcard || '';
         document.getElementById('modal-pic-cert').src = data.cert || '';
+        document.getElementById('modal-pic-logo').src = data.logo || '';
     
         // ✅ เฉพาะ shop ที่มี logo เท่านั้น
         const logoWrapper = document.getElementById('logo-wrapper');
@@ -373,7 +374,6 @@ $liststudio = DB::table('Studio')
                                     'idcard' => asset($shop->pic_idcard),
                                     'cert' => asset($shop->pic_dbd),
                                     'logo' => asset($shop->logo)
-                                    
                                 ];
                             @endphp
 

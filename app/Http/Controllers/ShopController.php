@@ -218,7 +218,7 @@ class ShopController extends Controller
     public function shopOrderHistory() {
         $user = Auth::user();
 
-        $orderHistory = \DB::table('Order_Detail') // หรือใช้ OrderDetailModel::query()
+        $orderHistory = DB::table('Order_Detail') // หรือใช้ OrderDetailModel::query()
             ->join('Order_Ingredient', 'Order_Ingredient.idOrder_Ingredient', '=', 'Order_Detail.idOrder_Ingredient')
             ->join('Shop_Ingredient', 'Shop_Ingredient.idShop_Ingredient', '=', 'Order_Detail.idShop_Ingredient')
             ->join('Ingredient', 'Ingredient.idIngredeint', '=', 'Shop_Ingredient.idIngredeint')
