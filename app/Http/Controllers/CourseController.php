@@ -454,8 +454,7 @@ class CourseController extends Controller
             'dateclose' => $validated['dateclose'],
             'maxpeople' => $validated['maxpeople'],
             'idChef' => $chef->idChef,
-            'status' => 'closing',
-            'name' => $validated['course_name'] // assuming course_name is saved to 'name'
+            'status' => 'closing'
         ]);
 
         // Associate menus with the course
