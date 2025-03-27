@@ -14,8 +14,10 @@
     <!-- แถบด้านบน (Top Bar) -->
     <div class="bg-red-900 text-white fixed top-0 left-0 right-0 p-4 flex justify-between items-center z-50">
         <button @click="sidebarOpen = !sidebarOpen" class="text-white text-2xl">☰</button>
-        <input type="text" id="search" placeholder="🔍︎ Search" class="px-4 py-1 rounded-lg text-black w-1/2">
-        <div class="rounded-full bg-gray-300 w-8 h-8"></div>
+
+        <div class="flex-1 flex justify-center">
+            <input type="text" id="search" placeholder="🔍︎ Search" class="px-4 py-1 rounded-lg text-black w-1/2">
+        </div>
     </div>
     
     <div class="flex pt-16">

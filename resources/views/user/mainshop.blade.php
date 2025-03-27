@@ -6,6 +6,7 @@
     <title>ร้านค้า</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 <body class="bg-gray-100 p-6">
 
@@ -108,9 +109,13 @@
         $(document).on('click', '.btn-increase', function () {
             const input = $(this).siblings('.quantity');
             const hidden = $(this).closest('form').find('.selected-quantity');
+            const maxStock = parseInt($(this).closest('form').find('input[name="count"]').val(), 10); // ดึงค่าจำนวนสินค้าสูงสุดจาก hidden input
+
             let value = parseInt(input.val(), 10);
-            input.val(value + 1);
-            hidden.val(value + 1);
+            if (value < maxStock) {
+                input.val(value + 1);
+                hidden.val(value + 1);
+            }
         });
 
         $(document).on('click', '.btn-decrease', function () {
@@ -195,5 +200,16 @@
         }
     }
 </script>
+@if(session('success'))
+<script>
+    Swal.fire({
+        icon: 'success',
+        title: 'สำเร็จ!',
+        text: '{{ session('success') }}',
+        showConfirmButton: false,
+        timer: 1500
+    });
+</script>
+@endif
 </body>
 </html>
