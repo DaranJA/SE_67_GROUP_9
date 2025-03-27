@@ -43,7 +43,7 @@
                 </div>
 
                 <!-- แสดงชื่อไฟล์อยู่ใต้รูป -->
-                <p id="fileName" class="mt-2 text-gray-600 text-sm text-center"></p>
+                <!-- <p id="fileName" class="mt-2 text-gray-600 text-sm text-center"></p> -->
             </div>
             <!-- รายละเอียดสินค้า -->
             <div class="w-3/4 space-y-4">
@@ -76,7 +76,6 @@
                         </select>
                     </div>
                 </div>
-
 
                 <div class="flex gap-4">
                     <div class="flex-1">
@@ -152,7 +151,7 @@
             const reader = new FileReader();
             const imagePreview = document.getElementById("imagePreview");
             const placeholderText = document.getElementById("placeholderText");
-            const fileNameDisplay = document.getElementById("fileName");
+            // const fileNameDisplay = document.getElementById("fileName");
 
             if (input.files && input.files[0]) {
                 console.log("ไฟล์ที่เลือก:", input.files[0]); // ตรวจสอบไฟล์ที่เลือก
@@ -166,7 +165,7 @@
                 reader.readAsDataURL(input.files[0]);
 
                 // แสดงชื่อไฟล์
-                fileNameDisplay.textContent = "📂 " + input.files[0].name;
+                // fileNameDisplay.textContent = "📂 " + input.files[0].name;
             }
         }
 

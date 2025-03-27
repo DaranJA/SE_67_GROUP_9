@@ -14,8 +14,15 @@
     <div class="container mx-auto mt-10 p-6 bg-white rounded-lg shadow-lg">
         <h2 class="text-center text-2xl font-bold">🛒 ตะกร้าสินค้าของฉัน</h2>
         @if(Session::has('error'))
-            <div class="alert alert-danger">
-                {{ Session::get('error') }}
+            <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4" role="alert">
+                <strong class="font-bold">เกิดข้อผิดพลาด: </strong>
+                <span class="block sm:inline">{{ Session::get('error') }}</span>
+                <span class="absolute top-0 bottom-0 right-0 px-4 py-3 cursor-pointer" onclick="this.parentElement.remove()">
+                    <svg class="fill-current h-6 w-6 text-red-500" role="button" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                        <title>Close</title>
+                        <path d="M14.348 5.652a1 1 0 00-1.414-1.414L10 7.172 7.066 4.238A1 1 0 105.652 5.652L8.586 8.586 5.652 11.52a1 1 0 001.414 1.414L10 9.828l2.934 2.934a1 1 0 001.414-1.414L11.414 8.586l2.934-2.934z"/>
+                    </svg>
+                </span>
             </div>
         @endif
         @php

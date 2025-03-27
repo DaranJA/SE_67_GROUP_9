@@ -40,7 +40,7 @@
                 </button>
 
                 <!-- แสดงชื่อไฟล์ที่เลือก -->
-                <p id="fileName" class="mt-2 text-gray-600 text-sm text-center"></p>
+                <!-- <p id="fileName" class="mt-2 text-gray-600 text-sm text-center"></p> -->
             </div>
 
             <input type="hidden" name="idShop" value="{{ $productDetail->idShop }}">

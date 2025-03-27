@@ -62,7 +62,10 @@
                             <button type="button" class="px-3 py-1 bg-gray-300 rounded-lg hover:bg-gray-400 btn-decrease">-</button>
                             <input type="text" value="1" class="w-12 text-center border mx-2 quantity bg-gray-100" readonly>
                             <button type="button" class="px-3 py-1 bg-gray-300 rounded-lg hover:bg-gray-400 btn-increase">+</button>
-                            <button type="submit" class="bg-gray-800 text-white px-3 py-1 rounded">🛒</button>
+                            ${shop.count > 0
+                                ? `<button type="submit" class="bg-gray-800 text-white px-3 py-1 rounded">🛒</button>`
+                                : `<span class="text-red-500 font-semibold">สินค้าหมด</span>`
+                            }
                         </div>
                     </div>
                 </form>
@@ -151,7 +154,10 @@
                                 <button type="button" class="px-3 py-1 bg-gray-300 rounded-lg hover:bg-gray-400 btn-decrease">-</button>
                                 <input type="text" value="1" class="w-12 text-center border mx-2 quantity bg-gray-100" readonly>
                                 <button type="button" class="px-3 py-1 bg-gray-300 rounded-lg hover:bg-gray-400 btn-increase">+</button>
-                                <button type="submit" class="bg-gray-800 text-white px-3 py-1 rounded">🛒</button>
+                                ${shop.count > 0
+                                ? `<button type="submit" class="bg-gray-800 text-white px-3 py-1 rounded">🛒</button>`
+                                : `<span class="text-red-500 font-semibold">สินค้าหมด</span>`
+                            }
                             </div>
                         </form>
                     `;

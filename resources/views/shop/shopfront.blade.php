@@ -32,21 +32,41 @@
         
         <!-- รายการสินค้า -->
         <div class="grid grid-cols-3 gap-6 mt-6">
-            <!-- สินค้า 1 -->
             @foreach ($ShopIngredients as $ingredients)
-            <div class="bg-white p-4 rounded-lg shadow-lg">
-                <img src="{{ asset('storage/' .$ingredients->pivot->picture) }}" alt="น่องไก่" class="w-full h-32 object-cover rounded" onerror="this.src='https://placehold.co/150x150/CCCCCC/666666?text=No+Image'">
+            <form action="{{ route('order.addTocart') }}" method="POST" enctype="multipart/form-data" class="bg-white p-4 rounded-lg shadow-lg flex flex-col justify-between">
+                @csrf
+                {{-- Hidden Fields --}}
+                <input type="hidden" name="ingredient_id" value="{{ $ingredients->idIngredeint }}">
+                <input type="hidden" name="ingredient_name" value="{{ $ingredients->name }}">
+                <input type="hidden" name="idShop_Ingredient" value="{{ $ingredients->pivot->idShop_Ingredient }}">
+                <input type="hidden" name="priceperunit" value="{{ $ingredients->pivot->priceperunit }}">
+                <input type="hidden" name="unitname" value="{{ $ingredients->pivot->unitname }}">
+                <input type="hidden" name="shop_id" value="{{ $shop->idShop }}">
+                <input type="hidden" name="shop_name" value="{{ $shop->name }}">
+                <input type="hidden" name="weightperunit" value="{{ $ingredients->pivot->weightperunit }}">
+                <input type="hidden" name="descriptionIngredient" value="{{ $ingredients->pivot->descriptionIngredient }}">
+                <input type="hidden" name="count" value="{{ $ingredients->pivot->count }}">
+                <input type="hidden" name="quantity" class="selected-quantity" value="1">
+
+                {{-- Display --}}
+                <img src="{{ asset('storage/' . $ingredients->pivot->picture) }}" alt="สินค้า" class="w-full h-32 object-cover rounded" onerror="this.src='https://placehold.co/150x150?text=No+Image'">
                 <p class="font-bold mt-2">สินค้า : {{ $ingredients->name }}</p>
                 <p>ราคา : {{ $ingredients->pivot->priceperunit }} บาท / {{ $ingredients->pivot->weightperunit}} {{ $ingredients->pivot->unitname }}</p>
                 <p>คำอธิบาย : {{ $ingredients->pivot->descriptionIngredient }}</p>
                 <p>เหลือในสต็อก : {{ $ingredients->pivot->count }} หน่วย</p>
+
                 <div class="flex items-center mt-2">
-                    <button class="px-3 py-1 bg-gray-300 rounded-lg hover:bg-gray-400" onclick="decreaseQuantity(this)">-</button>
+                    <button type="button" class="px-3 py-1 bg-gray-300 rounded-lg hover:bg-gray-400 btn-decrease">-</button>
                     <input type="text" value="1" class="w-12 text-center border mx-2 quantity bg-gray-100" readonly>
-                    <button class="px-3 py-1 bg-gray-300 rounded-lg hover:bg-gray-400" onclick="increaseQuantity(this)">+</button>
+                    <button type="button" class="px-3 py-1 bg-gray-300 rounded-lg hover:bg-gray-400 btn-increase">+</button>
                 </div>
-                <button class="w-full mt-2 bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600">เพิ่มลงตะกร้า</button>
-            </div>
+
+                @if ($ingredients->pivot->count > 0)
+                    <button type="submit" class="w-full mt-2 bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600">เพิ่มลงตะกร้า</button>
+                @else
+                    <span class="w-full mt-2 text-center text-red-500 font-semibold">สินค้าหมด</span>
+                @endif
+            </form>
             @endforeach
         </div>
     </div>
@@ -71,6 +91,28 @@
                 input.value = value - 1;
             }
         }
+
+        document.querySelectorAll('.btn-increase').forEach(btn => {
+            btn.addEventListener('click', function () {
+                const input = this.previousElementSibling;
+                const hidden = this.closest('form').querySelector('.selected-quantity');
+                let value = parseInt(input.value);
+                input.value = value + 1;
+                hidden.value = value + 1;
+            });
+        });
+
+        document.querySelectorAll('.btn-decrease').forEach(btn => {
+            btn.addEventListener('click', function () {
+                const input = this.nextElementSibling;
+                const hidden = this.closest('form').querySelector('.selected-quantity');
+                let value = parseInt(input.value);
+                if (value > 1) {
+                    input.value = value - 1;
+                    hidden.value = value - 1;
+                }
+            });
+        });
     </script>
 </body>
 </html>
