@@ -4,6 +4,18 @@
 
 @section('content')
 <div class="container mx-auto px-4 py-8 max-w-5xl">
+    
+    <!-- Back Button -->
+    <div class="mb-6">
+        <a href="{{ route('course.myCourse') }}" class="inline-flex items-center px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg transition-all duration-300 transform hover:scale-105">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+            </svg>
+            กลับไปหน้าคอร์สทั้งหมด
+        </a>
+    </div>
+
+
     <!-- Animated Header -->
     <div class="text-center mb-10 animate__animated animate__fadeIn">
         <h1 class="text-4xl font-extrabold text-red-800 mb-2">สร้างคอร์สเรียนใหม่</h1>
@@ -117,16 +129,6 @@
                 </h2>
                 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div class="mb-4">
-                        <label for="course_name" class="block text-gray-700 text-sm font-bold mb-2 flex items-center">
-                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
-                            </svg>
-                            ชื่อคอร์ส:
-                        </label>
-                        <input type="text" id="course_name" name="course_name" required 
-                                class="shadow-sm border border-gray-300 rounded-lg w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent transition-all duration-300">
-                    </div>
 
                     <div class="mb-4">
                         <label for="price" class="block text-gray-700 text-sm font-bold mb-2 flex items-center">
@@ -321,15 +323,7 @@
                                         </div>
                                     </div>
                                     
-                                    <!-- เพิ่มปุ่มเลือกที่ด้านล่างของการ์ด -->
-                                    <div class="mt-auto">
-                                        <label for="booking-{{ $booking->idBook_Studio }}-bottom" class="flex items-center cursor-pointer">
-                                            <input type="checkbox" id="booking-{{ $booking->idBook_Studio }}-bottom" 
-                                                class="form-checkbox h-5 w-5 text-red-600 rounded border-gray-300 focus:ring-red-500 transition-all duration-300 studio-checkbox-sync"
-                                                data-target="booking-{{ $booking->idBook_Studio }}">
-                                            <span class="ml-2 text-sm font-medium text-gray-700">เลือกสตูดิโอนี้</span>
-                                        </label>
-                                    </div>
+                                    
                                 </div>
                             </div>
                             @endforeach
