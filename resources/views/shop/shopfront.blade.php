@@ -96,9 +96,13 @@
             btn.addEventListener('click', function () {
                 const input = this.previousElementSibling;
                 const hidden = this.closest('form').querySelector('.selected-quantity');
+                const maxStock = parseInt($(this).closest('form').find('input[name="count"]').val(), 10); // ดึงค่าจำนวนสินค้าสูงสุดจาก hidden input
+
                 let value = parseInt(input.value);
-                input.value = value + 1;
-                hidden.value = value + 1;
+                if (value < maxStock) {
+                    input.value = value + 1;
+                    hidden.value = value + 1;
+                }
             });
         });
 

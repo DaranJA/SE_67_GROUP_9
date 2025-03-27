@@ -209,6 +209,8 @@ Route::middleware(['auth'])->group(function () {
 
             Route::post('order/updatestatus', [ShopController::class, 'updateStatus'])->name('order.updateStatus');
             Route::post('order/updateShipping', [ShopController::class, 'updateShipping'])->name('order.updateShipping');
+            Route::post('order/updateComplete', [ShopController::class, 'updateComplete'])->name('order.updateComplete');
+
 
           
 

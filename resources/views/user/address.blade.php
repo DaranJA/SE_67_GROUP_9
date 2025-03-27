@@ -196,6 +196,22 @@ $location_user = DB::table('Location')
             border-radius: 10px;
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
         }
+
+       .modal-form {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    border-radius: 10px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+    width: 100%;
+    max-width: 500px;
+    color: #fff;
+    padding: 20px 70px; /* เพิ่ม padding ซ้าย-ขวาให้ชัดเจน */
+}
+.modal-form input {
+    background-color: rgba(255, 255, 255, 0.8);
+    color: #111;
+}
+
     </style>
 </head>
 <body>
@@ -236,7 +252,7 @@ $location_user = DB::table('Location')
 
 <!-- Modal for add -->
 <div id="addAddressModal" class="fixed hidden">
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+    <div class="modal-form">
         <h2 style="margin-top: 5%">📝 เพิ่มที่อยู่ใหม่</h2>
         <form action="{{ route('user.add_address') }}" method="POST">
             @csrf
@@ -256,26 +272,27 @@ $location_user = DB::table('Location')
 </div>
 <!-- Modal for edit -->
 <div id="editAddressModal" class="fixed hidden">
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+    <div class="modal-form">
         <h2 style="margin-top: 5%">✏️ แก้ไขที่อยู่</h2>
         <form action="{{ route('user.edit_address') }}" method="POST">
             @csrf
             <input type="hidden" name="idLocation" id="edit_idLocation">
 
             <label for="edit_location">🏠 ที่อยู่:</label>
-            <input type="text" name="location" id="edit_location" required>
+            <input type="text" name="location" id="edit_location" required placeholder="กรอกที่อยู่ของคุณ">
 
             <label for="edit_name">👤 ชื่อผู้รับ:</label>
-            <input type="text" name="name" id="edit_name" required>
+            <input type="text" name="name" id="edit_name" required placeholder="กรอกชื่อของคุณ">
 
             <label for="edit_phone">📞 เบอร์โทรศัพท์ผู้รับ:</label>
-            <input type="text" name="phonenumber" id="edit_phone" required>
+            <input type="text" name="phonenumber" id="edit_phone" required placeholder="กรอกเบอร์โทรศัพท์ของคุณ">
 
             <button type="submit" class="save-btn">💾 บันทึกการแก้ไขที่อยู่</button>
         </form>
         <button type="button" class="back-btn" onclick="closeEditModal()">❌ ย้อนกลับ</button>
     </div>
 </div>
+
 
 <script>
     function openModal() {

@@ -11,6 +11,7 @@ class ChefModel extends Model
     public $timestamps = false; 
     public $incrementing = true;
 
+    
     /**
      * ดึงข้อมูลเชฟทั้งหมด
      */

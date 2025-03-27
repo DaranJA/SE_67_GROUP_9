@@ -32,9 +32,13 @@
                 placeholder="🔍︎ ค้นหา..." 
                 class="px-4 py-2 rounded-full text-black w-1/2 shadow-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-red-500">
         </div>
+
+        @if (Request::is('shop/main') || Request::is('shopfrontMain*') || Request::is('shopfrontProduct*'))
         <a href="/cart" class="cursor-pointer">
             <i class="fas fa-shopping-cart text-white-700 text-xl"></i>
         </a>
+        @endif
+        
         <!-- 🔽 Dropdown บทบาท -->
         <div class="relative" x-data="{ open: false, selectedRole: '{{ session('role', 'เลือกบทบาท') }}', roleCount: {{ count(session('user_roles', [])) }} }">
             <button @click="roleCount > 1 ? open = !open : null"
@@ -121,17 +125,19 @@
             </div>
             
             <!-- เมนูเพิ่มเติมสำหรับ Chef/Studio -->
-            @if(trim(session('role')) === 'chef' || trim(session('role')) === 'studio')
-                @if (in_array('studio', session('user_roles', [])))
+            
+                @if (trim(session('role')) === 'studio')
                     <a href="{{ url('/studio') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all text-white hover:bg-opacity-50 font-medium">🏢 สตูดิโอ</a>
                     <a href="{{ route('studio.manage') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all text-white hover:bg-opacity-50 font-medium">📅 การเช่าสตูดิโอ</a>
                 @endif
                 
-                @if (in_array('chef', session('user_roles', [])))
+                @if (trim(session('role')) === 'chef')
+                    <a href="{{ url('/studio') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all text-white hover:bg-opacity-50 font-medium">🏢 สตูดิโอ</a>   
+                    <a href="{{ route('chef.booking') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all text-white hover:bg-opacity-50 font-medium">📅 การเช่าสตูดิโอ</a>
                     <a href="{{ route('chef.createCourse') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all text-white hover:bg-opacity-50 font-medium">✏️ สร้างคอร์ส</a>
                     <a href="{{ route('chef.mymenu') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all text-white hover:bg-opacity-50 font-medium">🍽 เมนูของฉัน</a>
                 @endif
-            @endif
+            
 
             <!-- ปุ่มออกจากระบบ -->
             <a href="{{ route('login.logout') }}" class="block py-3 px-4 rounded-lg hover:bg-red-700 transition-all text-white hover:bg-opacity-50 font-medium">🚪 ออกจากระบบ</a>

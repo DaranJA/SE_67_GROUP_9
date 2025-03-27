@@ -67,21 +67,23 @@
         </div>
     </div>
 
+
+    
     <!-- Options Section -->
     <div class="grid grid-cols-2 gap-6 mt-10 text-gray-800">
-        <div class="bg-white/80 p-6 rounded-xl shadow-md flex flex-col items-center hover:bg-white/90 transition-all cursor-pointer">
+        <div onclick="window.location='{{ route('chef.mymenu') }}'" class="bg-white/80 p-6 rounded-xl shadow-md flex flex-col items-center hover:bg-white/90 transition-all cursor-pointer">
             <span class="text-4xl">📋</span>
             <p class="text-lg font-semibold mt-2">เมนูของฉัน</p>
         </div>
-        <div class="bg-white/80 p-6 rounded-xl shadow-md flex flex-col items-center hover:bg-white/90 transition-all cursor-pointer">
+        <div onclick="window.location='{{ route('course.myCourse') }}'" class="bg-white/80 p-6 rounded-xl shadow-md flex flex-col items-center hover:bg-white/90 transition-all cursor-pointer">
             <span class="text-4xl">📚</span>
             <p class="text-lg font-semibold mt-2">คอร์สของฉัน</p>
         </div>
-        <div class="bg-white/80 p-6 rounded-xl shadow-md flex flex-col items-center hover:bg-white/90 transition-all cursor-pointer">
+        <div onclick="window.location='{{ route('chef.mymenu') }}'" class="bg-white/80 p-6 rounded-xl shadow-md flex flex-col items-center hover:bg-white/90 transition-all cursor-pointer">
             <span class="text-4xl">🛒</span>
             <p class="text-lg font-semibold mt-2">ตะกร้า</p>
         </div>
-        <div class="bg-white/80 p-6 rounded-xl shadow-md flex flex-col items-center hover:bg-white/90 transition-all cursor-pointer">
+        <div onclick="window.location='{{ route('chef.booking') }}'" class="bg-white/80 p-6 rounded-xl shadow-md flex flex-col items-center hover:bg-white/90 transition-all cursor-pointer">
             <span class="text-4xl">📅</span>
             <p class="text-lg font-semibold mt-2">การจองสตูดิโอ</p>
         </div>

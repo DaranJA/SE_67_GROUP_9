@@ -18,13 +18,17 @@
             @foreach ($orderHistory as $history)
             <div class="flex justify-between items-center bg-gray-300 p-4 rounded-lg shadow">
                 <div>
-                    <p class="font-bold">Tracking Number:{{ $history->tracking_number }}</p>
+                <p class="font-bold">
+                    Tracking Number: 
+                    {{ $history->tracking_number != 0 ? $history->tracking_number : '-' }}
+                </p>
                     <p>ราคา: {{ $history->totalPrice }} บาท</p>
                     <p>ชื่อสินค้า: {{ $history->ingredient_name }}</p>
                     <p>จำนวน: {{ $history->order_count }}</p>
                 </div>
                 <div class="text-right">
                     <!-- <p>วันที่สั่งซื้อ: 25/01/2568 15:30:35</p> -->
+                    <p class="font-bold">บริษัทขนส่ง:{{ $history->order_courier_name }}</p>
                     <p>สถานะ: {{ $history->order_status }}</p>
                 </div>
                 <!-- <span class="text-gray-600 text-xl">&#x25B6;</span> -->

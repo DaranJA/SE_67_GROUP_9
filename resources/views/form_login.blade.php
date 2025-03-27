@@ -304,9 +304,57 @@
                 font-size: 32px;
             }
         }
+        html {
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+}
+.site-title {
+    position: absolute;
+    top: 100px;
+    font-size: 36px;
+    font-weight: bold;
+    color: #facc15;
+    text-shadow: 2px 2px 5px rgba(0,0,0,0.6);
+    text-align: center;
+    width: 100%;
+}
+
+#loading-overlay {
+    position: fixed;
+    z-index: 9999;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-size: 20px;
+    color: #111;
+    display: none;
+}
+
+.spinner {
+    border: 6px solid #ccc;
+    border-top: 6px solid #991b1b;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    animation: spin 1s linear infinite;
+    margin-bottom: 15px;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
     </style>
 </head>
 <body>
+    <div class="container"></div>
+    <h1 class="site-title">Thai Recipe Community</h1>
     <form method="POST" action="{{ route('login.login') }}">
         @csrf
         <div class="login-container">
@@ -333,6 +381,10 @@
             </div>
             <p class="register-link">หากคุณยังไม่มีบัญชีผู้ใช้ <a href="form_register">สร้างบัญชี</a></p>
         </div>
+        <div id="loading-overlay">
+            <div class="spinner"></div>
+           
+        </div>
     </form>
 
     <script>
@@ -353,78 +405,56 @@
 
         // Rest of the existing login submission script remains the same
         document.addEventListener("DOMContentLoaded", function () {
-            let form = document.querySelector("form");
+    let form = document.querySelector("form");
 
-            form.addEventListener("submit", function (event) {
-                event.preventDefault();
+    form.addEventListener("submit", function (event) {
+        event.preventDefault();
 
-                let formData = new FormData(form);
+        let formData = new FormData(form);
 
-                fetch(form.action, {
-                    method: form.method,
-                    body: formData,
-                    headers: {
-                        "X-CSRF-TOKEN": document.querySelector('input[name="_token"]').value,
-                        "Accept": "application/json"
-                    }
-                })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.status === "success") {
-                        Swal.fire({
-                            title: 'กำลังเข้าสู่ระบบ...',
-                            allowOutsideClick: false,
-                            allowEscapeKey: false,
-                            didOpen: () => {
-                                const scrollY = window.scrollY;
-                                document.documentElement.style.position = 'fixed';
-                                document.documentElement.style.top = `-${scrollY}px`;
-                                document.documentElement.style.width = '100%';
-
-                                document.body.style.position = 'fixed';
-                                document.body.style.top = `-${scrollY}px`;
-                                document.body.style.width = '100%';
-
-                                document.body.dataset.scrollY = scrollY;
-                                Swal.showLoading();
-                            },
-                            willClose: () => {
-                                const scrollY = parseInt(document.body.dataset.scrollY || '0');
-                                document.documentElement.style.position = '';
-                                document.documentElement.style.top = '';
-                                document.documentElement.style.width = '';
-
-                                document.body.style.position = '';
-                                document.body.style.top = '';
-                                document.body.style.width = '';
-
-                                window.scrollTo(0, scrollY);
-                            }
-                        });
-
-                        setTimeout(() => {
-                            window.location.href = data.redirect;
-                        }, 1000);
-                    } else {
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'เข้าสู่ระบบไม่สำเร็จ',
-                            text: 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง',
-                            confirmButtonText: 'ลองใหม่',
-                            confirmButtonColor: '#ef4444'
-                        });
-                    }
-                })
-                .catch(error => {
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'เกิดข้อผิดพลาด',
-                        text: 'ไม่สามารถเข้าสู่ระบบได้ในขณะนี้'
-                    });
-                    console.error("❌ Error:", error);
+        fetch(form.action, {
+            method: form.method,
+            body: formData,
+            headers: {
+                "X-CSRF-TOKEN": document.querySelector('input[name="_token"]').value,
+                "Accept": "application/json"
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === "success") {
+                // Existing success handling
+                document.querySelector('.login-container').scrollIntoView({ behavior: 'instant', block: 'center' });
+                document.getElementById('loading-overlay').style.display = 'flex';
+                setTimeout(() => {
+                    window.location.href = data.redirect;
+                }, 1000);
+            } else {
+                // Scroll to the top of the login container when login fails
+                document.querySelector('.login-container').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                
+                Swal.fire({
+                    icon: 'error',
+                    title: 'เข้าสู่ระบบไม่สำเร็จ',
+                    text: 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง',
+                    confirmButtonText: 'ลองใหม่',
+                    confirmButtonColor: '#ef4444'
                 });
+            }
+        })
+        .catch(error => {
+            // Scroll to the top of the login container when an error occurs
+            document.querySelector('.login-container').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            
+            Swal.fire({
+                icon: 'error',
+                title: 'เกิดข้อผิดพลาด',
+                text: 'ไม่สามารถเข้าสู่ระบบได้ในขณะนี้'
             });
+            console.error("❌ Error:", error);
         });
+    });
+});
     </script>
 </body>
 </html>
