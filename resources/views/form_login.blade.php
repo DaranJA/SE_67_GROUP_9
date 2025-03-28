@@ -310,13 +310,9 @@
 }
 .site-title {
     position: absolute;
-<<<<<<< HEAD
-    top: 75px;
-    font-size: 44px;
-=======
-    top: 70px;
-    font-size: 42px;
->>>>>>> ccfbbe950e25d104cc967799d968a54deded0884
+top: 75px;
+font-size: 44px;
+
     font-weight: bold;
     color: #facc15;
     text-shadow: 2px 2px 5px rgba(0,0,0,0.6);
