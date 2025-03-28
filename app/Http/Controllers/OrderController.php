@@ -124,5 +124,19 @@ class OrderController extends Controller
         CartModel::removeFromCart($id);
         return redirect()->back()->with('success', 'ลบสินค้าออกจากตะกร้าแล้ว');
     }
+
+    public function confirmReceived($id)
+    {
+        $order = OrderDetailModel::findOrFail($id);
+
+        if ($order->status === 'shipping') {
+            $order->status = 'complete';
+            $order->save();
+            return back()->with('success', 'ยืนยันการได้รับสินค้าเรียบร้อยแล้ว');
+        }
+
+        return back()->with('error', 'ไม่สามารถเปลี่ยนสถานะได้');
+    }
+
 }
 

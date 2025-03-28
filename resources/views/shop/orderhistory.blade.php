@@ -30,6 +30,14 @@
                     <!-- <p>วันที่สั่งซื้อ: 25/01/2568 15:30:35</p> -->
                     <p class="font-bold">บริษัทขนส่ง:{{ $history->order_courier_name }}</p>
                     <p>สถานะ: {{ $history->order_status }}</p>
+                    @if($history->order_status === 'shipping')
+                        <form method="POST" action="{{ route('order.confirmReceived', $history->idOrder_Detail) }}">
+                            @csrf
+                            <button type="submit" class="mt-2 px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded">
+                                ยืนยันการได้รับสินค้า
+                            </button>
+                        </form>
+                    @endif
                 </div>
                 <!-- <span class="text-gray-600 text-xl">&#x25B6;</span> -->
             </div>

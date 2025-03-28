@@ -418,14 +418,11 @@ input[type="text"]:focus {
                                 @break
                     
                             @case('shipping')
-                                <button onclick="showCompleteModal({{ $order->idOrder_Detail }})"
-                                        class="bg-emerald-500 hover:bg-emerald-600 text-white px-3 py-1 rounded shadow">
-                                        ✅ ยืนยันเสร็จสมบูรณ์
-                                </button>
+                                <span class="text-green-600 font-semibold">🚚 กำลังจัดส่ง</span>
                                 @break
                     
                             @case('complete')
-                                <span class="text-green-600 font-semibold">✅ เสร็จสมบูรณ์</span>
+                                <span class="text-green-600 font-semibold">✅ จัดส่งเสร็จสิ้น</span>
                                 @break
                     
                             @case('decline')
@@ -451,8 +448,8 @@ input[type="text"]:focus {
  <!-- ✅ MODAL POPUP confirm -->
 <div id="popupConfirmModal" class="fixed inset-0 z-50 bg-black bg-opacity-50 flex items-center justify-center hidden">
     <div class="modal-box bg-white rounded-xl p-6 text-center relative shadow-xl max-w-md w-full">
-        <!-- ปุ่มปิด
-        <button onclick="hideConfirmModal()" class="close-btn absolute top-3 right-4 text-xl font-bold text-gray-400 hover:text-red-500">&times;</button> -->
+        ปุ่มปิด
+        <button onclick="hideConfirmModal()" class="close-btn absolute top-3 right-4 text-xl font-bold text-gray-400 hover:text-red-500">&times;</button>
 
         <h2 class="text-xl font-bold text-gray-800 mb-4">📦 ยืนยันคำสั่งซื้อ</h2>
         <p class="text-gray-600 mb-6">คุณต้องการยืนยันคำสั่งซื้อนี้หรือไม่?</p>
@@ -526,12 +523,12 @@ input[type="text"]:focus {
     </div>
 </div>
 
-<!-- ✅ MODAL POPUP Complete -->
+<!-- ✅ MODAL POPUP Complete
 <div id="completeModal" class="fixed inset-0 z-50 bg-black bg-opacity-50 hidden justify-center items-center">
     <div class="modal-box p-6 bg-white rounded-xl shadow-xl max-w-md w-full text-center relative">
         <!-- <button onclick="hideCompleteModal()" class="absolute top-3 right-4 text-gray-400 hover:text-red-500 text-xl font-bold">&times;</button> -->
 
-        <h2 class="text-lg font-bold text-gray-800 mb-4">🎯 ยืนยันเสร็จสมบูรณ์</h2>
+        <!-- <h2 class="text-lg font-bold text-gray-800 mb-4">🎯 ยืนยันเสร็จสมบูรณ์</h2>
         <p class="mb-4 text-gray-600">คุณต้องการอัปเดตสถานะเป็น "เสร็จสมบูรณ์" ใช่หรือไม่?</p>
 
         <form method="POST" action="{{ route('order.updateComplete') }}">
@@ -552,4 +549,4 @@ input[type="text"]:focus {
             </div>
         </form>
     </div>
-</div>
+</div> --> -->
