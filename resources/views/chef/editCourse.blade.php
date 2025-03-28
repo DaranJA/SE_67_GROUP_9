@@ -307,49 +307,7 @@
                 </div>
             </div>
             
-            <!-- Section 4: สถานะคอร์ส -->
-            <div class="mb-10 bg-gray-50 p-6 rounded-xl">
-                <h2 class="text-2xl font-bold text-red-800 mb-6 flex items-center">
-                    <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
-                    สถานะคอร์ส
-                </h2>
-                
-                <div class="bg-white p-4 rounded-lg border border-gray-200 shadow-inner">
-                    <div class="flex flex-col space-y-4">
-                        <div class="flex items-center">
-                            <input type="radio" id="status_active" name="status" value="active" 
-                                   class="h-5 w-5 text-red-600 focus:ring-red-500 border-gray-300"
-                                   checked>
-                            <label for="status_active" class="ml-2 block text-gray-700">
-                                <span class="font-medium">เปิดรับสมัคร</span>
-                                <p class="text-sm text-gray-500">คอร์สจะแสดงในหน้าค้นหาและผู้ใช้สามารถลงทะเบียนได้</p>
-                            </label>
-                        </div>
-                        
-                        <div class="flex items-center">
-                            <input type="radio" id="status_inactive" name="status" value="inactive" 
-                                   class="h-5 w-5 text-red-600 focus:ring-red-500 border-gray-300"
-                                   {{ '' }}>
-                            <label for="status_inactive" class="ml-2 block text-gray-700">
-                                <span class="font-medium">ปิดรับสมัคร</span>
-                                <p class="text-sm text-gray-500">คอร์สจะไม่แสดงในหน้าค้นหาและผู้ใช้ไม่สามารถลงทะเบียนได้</p>
-                            </label>
-                        </div>
-                        
-                        <div class="flex items-center">
-                            <input type="radio" id="status_completed" name="status" value="completed" 
-                                   class="h-5 w-5 text-red-600 focus:ring-red-500 border-gray-300"
-                                   {{ '' }}>
-                            <label for="status_completed" class="ml-2 block text-gray-700">
-                                <span class="font-medium">เสร็จสิ้น</span>
-                                <p class="text-sm text-gray-500">คอร์สเรียนเสร็จสิ้นแล้ว จะแสดงในประวัติคอร์สเท่านั้น</p>
-                            </label>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            
             
             <!-- Submit Button -->
             <div class="flex items-center justify-between">

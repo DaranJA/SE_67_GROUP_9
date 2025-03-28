@@ -25,6 +25,7 @@
         </button>
         
         <!-- ช่องค้นหา -->
+       
         <div class="flex-1 flex justify-center">
             <div class="relative w-1/2">
                 <input 
@@ -35,6 +36,7 @@
                 <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500"></i>
             </div>
         </div>
+        
 
         @if (Request::is('shop/main') || Request::is('shopfrontMain*') || Request::is('shopfrontProduct*'))
         <a href="/cart" class="cursor-pointer bg-red-700 hover:bg-red-600 transition-all duration-300 p-2 rounded-full">
@@ -134,13 +136,9 @@
                     @endif
                 
                     @if (!in_array('shop', session('user_roles', [])))
-<<<<<<< HEAD
                     <a href="{{ route('user.formshop') }}" class="block px-4 py-3 text-white hover:bg-red-600 transition-all flex items-center">
                         <i class="fas fa-shopping-bag mr-3 w-5 text-center"></i> ร้านค้า
                     </a>
-=======
-                    <a href="{{ route('user.formshop') }}" class="block px-4 py-3 text-white hover:bg-red-600 transition-all">🏪 ร้านค้า</a>
->>>>>>> ccfbbe950e25d104cc967799d968a54deded0884
                     @endif
                 
                     @if (!in_array('studio', session('user_roles', [])))
