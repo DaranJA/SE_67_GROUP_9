@@ -310,8 +310,8 @@
 }
 .site-title {
     position: absolute;
-    top: 100px;
-    font-size: 36px;
+    top: 75px;
+    font-size: 44px;
     font-weight: bold;
     color: #facc15;
     text-shadow: 2px 2px 5px rgba(0,0,0,0.6);
@@ -358,7 +358,6 @@
     <form method="POST" action="{{ route('login.login') }}">
         @csrf
         <div class="login-container">
-            <div class="site-title">Thai Recipe Community</div>
             <div class="site-subtitle">แหล่งรวมสูตรอาหารไทยและการเรียนรู้การทำอาหาร</div>
             
             <h2>เข้าสู่ระบบ</h2>

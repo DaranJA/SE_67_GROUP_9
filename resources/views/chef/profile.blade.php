@@ -79,9 +79,9 @@
             <span class="text-4xl">📚</span>
             <p class="text-lg font-semibold mt-2">คอร์สของฉัน</p>
         </div>
-        <div onclick="window.location='{{ route('chef.mymenu') }}'" class="bg-white/80 p-6 rounded-xl shadow-md flex flex-col items-center hover:bg-white/90 transition-all cursor-pointer">
+        <div onclick="window.location='{{ route('shop.main') }}'" class="bg-white/80 p-6 rounded-xl shadow-md flex flex-col items-center hover:bg-white/90 transition-all cursor-pointer">
             <span class="text-4xl">🛒</span>
-            <p class="text-lg font-semibold mt-2">ตะกร้า</p>
+            <p class="text-lg font-semibold mt-2">ร้านค้า</p>
         </div>
         <div onclick="window.location='{{ route('chef.booking') }}'" class="bg-white/80 p-6 rounded-xl shadow-md flex flex-col items-center hover:bg-white/90 transition-all cursor-pointer">
             <span class="text-4xl">📅</span>
