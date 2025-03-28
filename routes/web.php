@@ -206,6 +206,8 @@ Route::middleware(['auth'])->group(function () {
             Route::post('order/store', [OrderController::class, 'store'])->name('order.store');
             Route::get('/checkout', [OrderController::class, 'viewCheckout'])->name('checkout.view');
             Route::delete('/cart/delete/{id}', [OrderController::class, 'destroy'])->name('cart.delete');
+            Route::delete('/cart/deleteByShop/{idShop}', [OrderController::class, 'deleteByShop'])->name('cart.deleteByShop');
+
 
             Route::post('order/updatestatus', [ShopController::class, 'updateStatus'])->name('order.updateStatus');
             Route::post('order/updateShipping', [ShopController::class, 'updateShipping'])->name('order.updateShipping');

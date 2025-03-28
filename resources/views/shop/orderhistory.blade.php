@@ -11,6 +11,17 @@
     <a href="shop/main" class="absolute top-4 left-4 bg-red-800 text-white px-3 py-2 text-sm font-bold rounded-full hover:bg-red-700 transition shadow-md z-50">⬅️ย้อนกลับ</a>
         
         <h2 class="text-center text-xl font-bold mt-4">ดูประวัติการสั่งซื้อ</h2>
+        @if(session('success'))
+            <div class="mb-3 p-2 bg-green-100 border border-green-60 text-green-700 rounded text-center">
+                {{ session('success') }}
+            </div>
+        @endif
+
+        @if(session('error'))
+            <div class="mb-3 p-2 bg-red-100 border border-red-60 text-red-700 rounded text-center">
+                {{ session('error') }}
+            </div>
+        @endif
         
         <div class="mt-4 space-y-4">
 
@@ -37,9 +48,17 @@
                                 ยืนยันการได้รับสินค้า
                             </button>
                         </form>
+                    @elseif($history->order_status === 'complete')
+                        <form method="POST" action="{{ route('order.addTocart') }}">
+                            @csrf
+                            <input type="hidden" name="idShop_Ingredient" value="{{ $history->idShop_Ingredient }}">
+                            <input type="hidden" name="quantity" value="{{ $history->order_count }}">
+                            <button type="submit" class="mt-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded">
+                                ซื้ออีกครั้ง
+                            </button>
+                        </form>
                     @endif
                 </div>
-                <!-- <span class="text-gray-600 text-xl">&#x25B6;</span> -->
             </div>
             @endforeach
         </div>

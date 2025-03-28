@@ -11,6 +11,7 @@ use App\Models\ShopIngredientModel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use App\Models\ShopModel; 
 
 class OrderController extends Controller
 {
@@ -137,6 +138,24 @@ class OrderController extends Controller
 
         return back()->with('error', 'ไม่สามารถเปลี่ยนสถานะได้');
     }
+
+    public function deleteByShop($idShop)
+    {
+        $userId = auth()->id();
+
+        $deleted = CartModel::where('idAccount', $userId)
+            ->whereHas('shopIngredient', function ($query) use ($idShop) {
+                $query->where('idShop', $idShop);
+            })
+            ->delete();
+
+        if ($deleted) {
+            return back()->with('success', 'ลบสินค้าของร้านนี้ทั้งหมดออกเรียบร้อยแล้ว');
+        } else {
+            return back()->with('error', 'ไม่สามารถลบสินค้าได้');
+        }
+    }
+
 
 }
 

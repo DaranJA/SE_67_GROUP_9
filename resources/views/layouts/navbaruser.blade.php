@@ -114,7 +114,7 @@
                     <a href="{{ route('user.formchef') }}" class="block px-4 py-3 text-white hover:bg-red-600 transition-all">👨‍🍳 เชฟ</a>
                     @endif
                 
-                    @if (!in_array('shops', session('user_roles', [])))
+                    @if (!in_array('shop', session('user_roles', [])))
                     <a href="{{ route('user.formshop') }}" class="block px-4 py-3 text-white hover:bg-red-600 transition-all">🏪 ร้านค้า</a>
                     @endif
                 
