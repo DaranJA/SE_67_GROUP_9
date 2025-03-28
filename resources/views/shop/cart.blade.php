@@ -56,6 +56,13 @@
                     <input type="checkbox" class="shop-checkbox mr-2 w-5 h-5 accent-red-600 rounded-md cursor-pointer" data-shop-id="{{ $shopId }}">
                     <img src="{{ asset($shopLogo) }}" class="w-8 h-8 rounded-full mr-2" alt="โลโก้ร้าน">
                     <span class="font-bold text-lg text-red-700">{{ $shopName }}</span>
+                    <form action="{{ route('cart.deleteByShop', $shopId) }}" method="POST" onsubmit="return confirm('ต้องการลบสินค้าทั้งหมดของร้านนี้หรือไม่?')" class="ml-auto">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="ml-4 bg-red-500 hover:bg-red-600 text-white text-sm px-3 py-1 rounded shadow">
+                            🗑 ลบสินค้าทั้งร้าน
+                        </button>
+                    </form>
                 </div>
 
                 @foreach ($items as $item)
